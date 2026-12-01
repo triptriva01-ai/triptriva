@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../routes/admin_guard.dart';
+import '../../../routes/landing.dart';
 import '../constants/otp_constants.dart';
 
 /// Arguments handed to the OTP screen by the sign-in screen.
@@ -95,14 +96,11 @@ class OtpController extends GetxController {
     isVerifying.value = true;
     try {
       // AuthService stores the tokens the server returns.
-      await _authService.verifyOtp(
-        identifier: identifier,
-        code: code.value,
-      );
+      await _authService.verifyOtp(identifier: identifier, code: code.value);
       // Cache the signed-in user so AdminGuard can answer synchronously,
       // and so admins land in the admin panel rather than on Home.
-      await AdminSession.ensureLoaded();
-      await Get.offAllNamed(AdminSession.landingRoute());
+      await AdminSession.refresh();
+      await goToLanding(AdminSession.landingRoute());
     } on ApiException catch (error) {
       _error(error.message);
       code.value = '';

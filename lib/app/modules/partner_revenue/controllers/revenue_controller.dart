@@ -33,8 +33,9 @@ class RevenueController extends GetxController {
   final yearTotal = 0.0.obs;
   final yearBookings = 0.obs;
 
-  /// Month-on-month change, as a signed percentage.
-  final monthChangePercent = 0.0.obs;
+  /// Change against the same days of last month, as a signed percentage;
+  /// null when last month had no revenue to compare with.
+  final monthChangePercent = Rxn<double>();
 
   final chartValues = <double>[].obs;
   final chartLabels = <String>[].obs;
@@ -77,19 +78,24 @@ class RevenueController extends GetxController {
       if (summary is Map) {
         monthTotal.value = _toDouble(summary['thisMonthTotal']) ?? 0;
         yearTotal.value = _toDouble(summary['yearTotal']) ?? 0;
-        yearBookings.value =
-            (_toDouble(summary['totalBookingsThisYear']) ?? 0).toInt();
+        yearBookings.value = (_toDouble(summary['totalBookingsThisYear']) ?? 0)
+            .toInt();
         // Null when last month had nothing to compare against.
-        monthChangePercent.value = _toDouble(summary['growthPercent']) ?? 0;
+        monthChangePercent.value = _toDouble(summary['growthPercent']);
       }
 
-      final byListing = data['byListing'];
-      final rows = byListing is List ? byListing.whereType<Map>().toList() : [];
-      chartValues.assignAll(rows.map((row) => _toDouble(row['amount']) ?? 0));
-      chartLabels.assignAll(rows.map((row) => _shortLabel('${row['listingTitle'] ?? ''}')));
+      // Last 30 days, one point per day (zero on days without bookings).
+      final trend = data['trend'];
+      final days = trend is List ? trend.whereType<Map>().toList() : const [];
+      chartValues.assignAll(days.map((day) => _toDouble(day['amount']) ?? 0));
+      chartLabels.assignAll(
+        days.map((day) => _dayLabel('${day['date'] ?? ''}')),
+      );
 
       entries.assignAll(
-        bookings.where((booking) => !booking.isCancelled).map(
+        bookings
+            .where((booking) => !booking.isCancelled)
+            .map(
               (booking) => RevenueEntry(
                 customerName: booking.guestName,
                 listingName: booking.listingTitle,
@@ -101,21 +107,43 @@ class RevenueController extends GetxController {
     } on ApiException catch (error) {
       Get.log('Partner revenue load failed: $error');
       _reset();
-      Get.snackbar('Revenue', error.message, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Revenue',
+        error.message,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// Chart axis labels have room for a word or so.
-  static String _shortLabel(String title) =>
-      title.length <= 8 ? title : '${title.substring(0, 7)}…';
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  /// "2026-11-05" → "5 Nov" for the chart's x-axis.
+  static String _dayLabel(String isoDate) {
+    final date = DateTime.tryParse(isoDate);
+    if (date == null) return '';
+    return '${date.day} ${_months[date.month - 1]}';
+  }
 
   void _reset() {
     monthTotal.value = 0;
     yearTotal.value = 0;
     yearBookings.value = 0;
-    monthChangePercent.value = 0;
+    monthChangePercent.value = null;
     chartValues.clear();
     chartLabels.clear();
     entries.clear();

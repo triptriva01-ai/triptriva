@@ -43,11 +43,161 @@ abstract final class AdminStrings {
   static const filterAdventure = 'Advneture';
   static const filterPartner = 'Partner';
   static const filterNormal = 'Normal';
+  static const filterPending = 'Pending';
+  static const filterApproved = 'Approved';
+  static const filterRejected = 'Rejected';
+
+  static const partnerApplications = 'Partner applications';
+  static const partnerApplicationsHint = 'Review requests to become a partner';
+  // Send notification
+  static const broadcast = 'Send notification';
+  static const broadcastHint = 'Offers and announcements to app users';
+  static const broadcastWho = 'Send to';
+  static const broadcastAll = 'Everyone';
+  static const broadcastTravellers = 'Travellers';
+  static const broadcastPartners = 'Partners';
+  static const broadcastKind = 'Type';
+  static const broadcastOffer = 'Offer';
+  static const broadcastAnnouncement = 'Announcement';
+  static const broadcastTitle = 'Title';
+  static const broadcastMessage = 'Message';
+  static const broadcastLink = 'Link (optional)';
+  static const broadcastLinkHint = 'https://… opened when tapped';
+  static const broadcastSend = 'Send';
+  static const broadcastConfirmTitle = 'Send this notification?';
+  static String broadcastConfirm(String who) =>
+      'It goes to $who, in the app and on their phones. It can\'t be taken back.';
+  static String broadcastSent(int count) =>
+      'Sent to $count ${count == 1 ? 'person' : 'people'}';
+  static const broadcastNeedsText = 'Enter a title and a message.';
+  static const broadcastBadLink = 'The link must start with https://';
+
+  // Refunds
+  static const refunds = 'Refunds to process';
+  static const refundsHint = 'Refunds that could not be paid automatically';
+  static const refundsOwedTo = 'Owed to';
+  static const refundsEmpty =
+      'No refunds waiting. Everything has been paid back.';
+  static const refundViaRazorpay = 'Refund via Razorpay';
+  static const refundRecordBank = 'Paid by bank';
+  static const refundRecordTitle = 'Record a bank refund';
+  static String refundRecordBody(String amount, String guest) =>
+      'Only after you have sent $amount to $guest. Enter the bank reference (UTR).';
+  static const refundReference = 'Bank reference (UTR)';
+  static const refundRecord = 'Record refund';
+  static const refundDone = 'Refund recorded and the guest notified';
+  static const refundConfirmTitle = 'Refund through Razorpay?';
+  static String refundConfirmBody(String amount) =>
+      '$amount goes back to the card or UPI the guest paid with.';
+
+  // Partner statement
+  static const payoutHistory = 'Payout history';
+  static const statementPaid = 'Paid so far';
+  static const statementEmpty = 'No payouts yet.';
+
+  static const deleteUser = 'Delete account';
+  static const deleteUserTitle = 'Delete this account?';
+  static String deleteUserMessage(String name) =>
+      "$name's account and personal data will be removed for good. Their "
+      'past bookings stay for the accounts, without their details. This '
+      "can't be undone.";
+  static String userDeleted(String name) => "$name's account was deleted";
+  static const cantDeleteTitle = "Can't delete yet";
+  static const supportQueries = 'Support queries';
+  static const supportQueriesHint = 'Problems sent from Customer Support';
+  static const supportOpen = 'Open';
+  static const supportResolved = 'Resolved';
+  static const supportEmpty = 'No queries here';
+  static const supportEmail = 'Email';
+  static const supportCall = 'Call';
+  static const supportMarkResolved = 'Mark resolved';
+  static const supportReopen = 'Reopen';
+  static const supportNoContact = 'This person left no email or phone number.';
+  static const supportMailSubject = 'Your TripTriva support request';
+  static const supportNoMailApp = 'No email app is set up on this phone.';
+  static const supportNoPhoneApp = 'Calls are not available on this phone.';
+
+  // ── Partner payouts ──
+  static const partnerPayouts = 'Partner payouts';
+  static const partnerPayoutsHint = 'Send partners what they are owed';
+  static const payoutsHint =
+      'Send the "due now" amount from the bank to the partner, then record '
+      'the transfer reference here. Partners are told when it is recorded.';
+  static const noPayoutsDue = 'No partner is owed anything right now.';
+  static const dueNow = 'Due now';
+  static const upcoming = 'Upcoming';
+  static const toRecover = 'To recover from next payout';
+  static const noPayoutAccount =
+      'This partner has not added bank or UPI details yet.';
+  static const accountsToVerify = 'Bank accounts to verify';
+  static const accountsToVerifyHint =
+      'Send ₹1 to each account by IMPS from the TripTriva bank. Your bank app '
+      'shows the beneficiary name: it must match the partner or their '
+      'business. Then mark it verified, or reject it with a reason.';
+  static const verify = 'Verify';
+  static const verifyAccountTitle = 'Mark account verified';
+  static String verifyAccountBody(String contact, String business) =>
+      'Only if the ₹1 test went through and the name your bank showed matches '
+      '$contact or $business.';
+  static const nameShownByBank = 'Name shown by your bank';
+  static const markVerified = 'Mark verified';
+  static const rejectAccountTitle = 'Reject this account';
+  static const rejectAccountBody =
+      'The partner sees this reason and adds their account again.';
+  static const rejectReason = 'Reason';
+  static const rejectReasonRequired = 'Say why, so the partner can fix it.';
+  static String accountVerified(String name) => "$name's account is verified";
+  static String accountRejected(String name) =>
+      "$name's account was rejected; they've been told why";
+  static const nameOnApplication = 'Name on application';
+  static const waitingForAccount = 'Waiting for a verified bank account';
+  static const accountHolder = 'Account holder';
+  static const accountNumber = 'Account number';
+  static const ifsc = 'IFSC';
+  static const bankName = 'Bank';
+  static const upiId = 'UPI ID';
+  static const copy = 'Copy';
+  static const copiedTitle = 'Copied';
+  static const markPaid = 'Mark paid';
+  static const recordTransferTitle = 'Record transfer';
+  static const transferReference = 'Bank reference (UTR)';
+  static const transferReferenceRequired =
+      'Enter the reference from your bank.';
+  static String recordTransfer(String amount) => 'Record transfer of $amount';
+  static String recordTransferBody(String amount, String partner) =>
+      'Only record this after sending $amount to $partner. Enter the '
+      "reference from your bank's confirmation.";
+  static String payoutRecorded(String amount, String partner) =>
+      '$amount to $partner recorded as paid.';
+  static const approve = 'Approve';
+  static const cancel = 'Cancel';
+  static const doneTitle = 'Done';
+  static const rejectApplicationTitle = 'Reject application?';
+  static const rejectReasonHint = 'Reason (optional) — the applicant sees this';
+  static const documentOpenFailed = 'Could not open the document.';
+  static const contact = 'Contact';
+  static const address = 'Address';
+  static const documents = 'Documents';
+  static const listingTypes = 'Wants to list';
+  static const rejectionReason = 'Rejection reason';
+  static const submittedOn = 'Submitted';
+  static String applicationApproved(String name) =>
+      '$name is now a partner. They can add listings after reopening the app.';
+  static String applicationRejected(String name) =>
+      '$name was rejected and can apply again.';
+  static String documentLabel(int index) => 'Document ${index + 1}';
+
+  static const userActive = 'Active';
+  static const userInactive = 'Deactivated';
+  static const deactivate = 'Deactivate';
+  static const activate = 'Activate';
+  static const deactivateTitle = 'Deactivate this account?';
+  static const deactivateMessage =
+      'They will be signed out on every device '
+      'within 15 minutes and can no longer sign in.';
 
   static const accountsSection = 'Accounts & Personal';
-  static const paymentMethod = 'Payment Method';
   static const language = 'Language';
-  static const feedbacks = 'Feedbacks';
   static const logOut = 'Log Out';
   static const update = 'Update';
   static const changePicture = 'Change Picture';
@@ -59,9 +209,13 @@ abstract final class AdminStrings {
 
   static const empty = 'Nothing to show yet.';
   static const accessDenied = 'This area is for administrators only.';
+  static const identityLocked =
+      'Only the name can be changed here. The '
+      'admin email and phone number are fixed.';
 
   static String bookingsCount(int count) => '$count Bookings';
 
+  static const errorTitle = 'Something went wrong';
   static const pendingTitle = 'Coming soon';
   static String pendingMessage(String feature) =>
       '$feature will open once the screen is built.';

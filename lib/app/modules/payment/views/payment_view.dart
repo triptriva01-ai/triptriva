@@ -25,12 +25,16 @@ class PaymentView extends GetView<PaymentController> {
           children: [
             Container(
               height: PaymentSizes.headerHeight + top,
-              decoration: const BoxDecoration(gradient: PaymentGradients.header),
+              decoration: const BoxDecoration(
+                gradient: PaymentGradients.header,
+              ),
             ),
             Column(
               children: [
                 SizedBox(
-                  height: PaymentSizes.headerHeight + top -
+                  height:
+                      PaymentSizes.headerHeight +
+                      top -
                       PaymentSizes.sheetOverlap,
                   child: _Header(controller: controller, topInset: top),
                 ),
@@ -80,7 +84,10 @@ class _Header extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(PaymentStrings.totalAmount, style: PaymentStyle.totalLabel),
+                const Text(
+                  PaymentStrings.totalAmount,
+                  style: PaymentStyle.totalLabel,
+                ),
                 const SizedBox(height: 6),
                 Obx(
                   () => FittedBox(
@@ -114,117 +121,61 @@ class _Body extends StatelessWidget {
         PaymentSizes.pagePadding,
         PaymentSizes.pagePadding,
       ),
-      child: Obx(() {
-        final expanded = controller.expanded.value;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(PaymentStrings.paymentMethods, style: PaymentStyle.section),
-            const SizedBox(height: PaymentSizes.titleToBody),
-            _MethodCard(
-              icon: Icons.account_balance_wallet_outlined,
-              title: PaymentStrings.upi,
-              subtitle: PaymentStrings.upiSubtitle,
-              isExpanded: expanded == PaymentMethod.upi,
-              onTap: () => controller.toggle(PaymentMethod.upi),
-              child: const Text(PaymentStrings.upiHint, style: PaymentStyle.methodSubtitle),
-            ),
-            const SizedBox(height: PaymentSizes.cardGap),
-            _MethodCard(
-              icon: Icons.credit_card,
-              title: PaymentStrings.card,
-              subtitle: PaymentStrings.cardSubtitle,
-              isExpanded: expanded == PaymentMethod.card,
-              onTap: () => controller.toggle(PaymentMethod.card),
-              child: const Text(PaymentStrings.cardHint, style: PaymentStyle.methodSubtitle),
-            ),
-            const SizedBox(height: PaymentSizes.sectionGap),
-            const Text(PaymentStrings.billSummary, style: PaymentStyle.section),
-            const SizedBox(height: PaymentSizes.titleToBody),
-            Obx(() {
-              controller.bill.value; // Rebuild when the server bill lands.
-              return _BillCard(controller: controller);
-            }),
-            const SizedBox(height: 48),
-            const Center(child: _Logo()),
-          ],
-        );
-      }),
+      // The method (UPI, card, netbanking, wallet) is chosen in Razorpay's
+      // own checkout sheet after "Pay", so nothing is picked here.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(PaymentStrings.billSummary, style: PaymentStyle.section),
+          const SizedBox(height: PaymentSizes.titleToBody),
+          Obx(() {
+            controller.bill.value; // Rebuild when the server bill lands.
+            return _BillCard(controller: controller);
+          }),
+          const SizedBox(height: PaymentSizes.sectionGap),
+          const _SecureCheckoutNote(),
+          const SizedBox(height: 48),
+          const Center(child: _Logo()),
+        ],
+      ),
     );
   }
 }
 
-/// A collapsible payment method: white when closed, grey with a white
-/// inner panel when open.
-class _MethodCard extends StatelessWidget {
-  const _MethodCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.isExpanded,
-    required this.onTap,
-    required this.child,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool isExpanded;
-  final VoidCallback onTap;
-  final Widget child;
+/// Tells the traveller where they'll choose how to pay.
+class _SecureCheckoutNote extends StatelessWidget {
+  const _SecureCheckoutNote();
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+    return Container(
+      padding: const EdgeInsets.all(PaymentSizes.cardPadding),
       decoration: BoxDecoration(
-        color: isExpanded ? PaymentPalette.expanded : PaymentPalette.white,
+        color: PaymentPalette.white,
         border: Border.all(color: PaymentPalette.border),
         borderRadius: BorderRadius.circular(PaymentSizes.cardRadius),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(PaymentSizes.cardRadius),
-            child: Padding(
-              padding: const EdgeInsets.all(PaymentSizes.cardPadding),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: PaymentSizes.methodIconSize),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: PaymentStyle.methodTitle),
-                        const SizedBox(height: 4),
-                        Text(subtitle, style: PaymentStyle.methodSubtitle),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_down
-                        : Icons.keyboard_arrow_up,
-                    color: PaymentPalette.muted,
-                  ),
-                ],
-              ),
+          Icon(Icons.lock_outline, size: PaymentSizes.methodIconSize),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  PaymentStrings.secureCheckout,
+                  style: PaymentStyle.methodTitle,
+                ),
+                SizedBox(height: 4),
+                Text(
+                  PaymentStrings.secureCheckoutHint,
+                  style: PaymentStyle.methodSubtitle,
+                ),
+              ],
             ),
           ),
-          if (isExpanded)
-            Container(
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              padding: const EdgeInsets.all(PaymentSizes.cardPadding),
-              decoration: BoxDecoration(
-                color: PaymentPalette.white,
-                borderRadius: BorderRadius.circular(PaymentSizes.cardRadius),
-              ),
-              child: child,
-            ),
         ],
       ),
     );
@@ -266,7 +217,9 @@ class _BillCard extends StatelessWidget {
           _BillRow(
             label: PaymentStrings.gst,
             value: rupees(args.gst),
-            original: args.originalGst == null ? null : rupees(args.originalGst!),
+            original: args.originalGst == null
+                ? null
+                : rupees(args.originalGst!),
           ),
           _BillRow(
             label: PaymentStrings.couponDiscount,
@@ -281,7 +234,10 @@ class _BillCard extends StatelessWidget {
           Row(
             children: [
               const Expanded(
-                child: Text(PaymentStrings.toPay, style: PaymentStyle.billTotal),
+                child: Text(
+                  PaymentStrings.toPay,
+                  style: PaymentStyle.billTotal,
+                ),
               ),
               Text(controller.totalLabel, style: PaymentStyle.billTotal),
             ],
@@ -314,7 +270,9 @@ class _BillRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: isSaving ? PaymentStyle.billSaving : PaymentStyle.billLabel,
+              style: isSaving
+                  ? PaymentStyle.billSaving
+                  : PaymentStyle.billLabel,
             ),
           ),
           if (original != null) ...[
@@ -380,7 +338,9 @@ class _PayBar extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: enabled ? controller.pay : null,
-                  borderRadius: BorderRadius.circular(PaymentSizes.buttonRadius),
+                  borderRadius: BorderRadius.circular(
+                    PaymentSizes.buttonRadius,
+                  ),
                   child: SizedBox(
                     height: PaymentSizes.buttonHeight,
                     child: Center(

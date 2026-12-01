@@ -1,13 +1,14 @@
 import 'package:get/get.dart';
 
-import '../../../data/constants/dev_session.dart';
 import '../../../data/models/user.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/providers/token_store.dart';
+import '../../../data/services/app_mode.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/users_service.dart';
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
+import '../../account_settings/constants/account_settings_constants.dart';
 import '../constants/profile_constants.dart';
 
 /// Page 4 — Profile. Backs FR-01 … FR-08 of the user-side requirements.
@@ -19,59 +20,51 @@ class ProfileController extends GetxController {
   /// Index of the active bottom-nav destination (3 = Profile).
   static const profileTabIndex = 3;
 
-  final name = ProfileStrings.placeholderName.obs;
-  final phone = ProfileStrings.placeholderPhone.obs;
+  final name = ''.obs;
+  final phone = ''.obs;
   final avatarUrl = ''.obs;
   final isLoading = false.obs;
   final currentTab = profileTabIndex.obs;
 
-  /// Whether to offer the admin panel. See `admin_access.dart` — this only
-  /// decides what is drawn; the server still has to check the role.
+  /// Whether to offer the admin panel — the server's answer, cached by
+  /// [AdminSession]. Only decides what is drawn; the server checks each call.
   final isAdmin = false.obs;
 
   @override
   void onInit() {
     super.onInit();
+    // Offline, the account last seen stands in until the server answers.
+    final cached = _authService.cachedUser;
+    if (cached != null) _show(cached);
     loadProfile();
   }
 
-  /// The user currently shown. Null until [loadProfile] succeeds.
+  /// The user currently shown. Null until the signed-in account is known.
   final Rxn<User> user = Rxn<User>();
 
-  /// FR-01 — load the profile from the backend's `UsersController`.
+  /// FR-01 — the signed-in account, from `GET /api/auth/me`. Only ever the
+  /// signed-in user: with no session there is nobody to show.
   Future<void> loadProfile() async {
+    if (!_tokenStore.canRestoreSession) return;
     isLoading.value = true;
     try {
-      final loaded = await _resolveCurrentUser();
-      if (loaded != null) {
-        user.value = loaded;
-        // Keeps AdminGuard able to answer synchronously.
-        AdminSession.remember(loaded);
-        isAdmin.value = AdminSession.isAdmin;
-        name.value = loaded.name;
-        phone.value = loaded.phone;
-        avatarUrl.value = loaded.avatarUrl ?? '';
-      }
+      _show(await _authService.me());
     } on ApiException catch (error) {
-      // Server unreachable or the user was not found — keep the placeholder
-      // values so the screen still renders during development.
+      // Offline or server down: keep showing the cached account.
       Get.log('Profile load failed: $error');
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// Prefers the signed-in user. Falls back to the dev shim only when there is
-  /// no session yet, so the screen still renders before anyone has logged in.
-  Future<User?> _resolveCurrentUser() async {
-    if (_tokenStore.isLoggedIn) {
-      return _authService.me();
-    }
-    if (DevSession.hasUserId) {
-      return _usersService.getUser(DevSession.userId);
-    }
-    final users = await _usersService.getUsers(limit: 1);
-    return users.isEmpty ? null : users.first;
+  void _show(User loaded) {
+    user.value = loaded;
+    // Keeps AdminGuard able to answer synchronously.
+    AdminSession.remember(loaded);
+    isAdmin.value = AdminSession.isAdmin;
+    name.value = loaded.name;
+    phone.value = loaded.phone.isNotEmpty ? loaded.phone : loaded.email;
+    avatarUrl.value = loaded.avatarUrl ?? '';
   }
 
   /// FR-03 — edit profile. Partial update; omitted fields stay as they are.
@@ -98,7 +91,7 @@ class ProfileController extends GetxController {
       this.phone.value = updated.phone;
     } on ApiException catch (error) {
       Get.snackbar(
-        ProfileStrings.pendingTitle,
+        ProfileStrings.errorTitle,
         error.message,
         duration: ProfileDurations.snackbar,
         snackPosition: SnackPosition.BOTTOM,
@@ -126,21 +119,23 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// FR-04 — partner registration banner. Opens the partner side of the app.
-  // TODO(partner): route through onboarding/registration first for users who
-  // are not partners yet.
-  void openPartnerRegistration() => Get.toNamed(Routes.PARTNER_DASHBOARD);
+  /// FR-04 — partner banner. Switches to the partner side, still signed in:
+  /// the dashboard for an approved partner, otherwise the page to list a
+  /// business. The app reopens on the partner side from then on.
+  Future<void> openPartnerRegistration() async {
+    await AppMode.set(AppSide.partner);
+    await Get.offAllNamed(AdminSession.partnerLandingRoute());
+  }
 
   /// FR-05 — payment methods.
-  void openPaymentMethods() => Get.toNamed(Routes.PAYMENT_METHODS);
 
   void openLanguage() => Get.toNamed(Routes.LANGUAGE);
 
-  /// FR-06 — feedback module.
-  void openFeedback() => Get.toNamed(Routes.FEEDBACK);
+  void openCustomerSupport() => Get.toNamed(Routes.CUSTOMER_SUPPORT);
 
   /// FR-07 — privacy and data control.
-  void openDataPrivacy() => _pending(ProfileStrings.dataPrivacy);
+  void openDataPrivacy() =>
+      Get.toNamed(Routes.DATA_PRIVACY, arguments: AboutAudience.traveller);
 
   void onTabSelected(int index) {
     if (index == currentTab.value) {

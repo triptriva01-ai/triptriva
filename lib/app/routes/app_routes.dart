@@ -13,6 +13,7 @@ abstract class Routes {
   static const PARTNER_PROFILE = _Paths.PARTNER_PROFILE;
   static const OTP = _Paths.OTP;
   static const EDIT_PROFILE = _Paths.EDIT_PROFILE;
+  static const COMPLETE_PROFILE = _Paths.COMPLETE_PROFILE;
   static const PARTNER_MANUAL_BOOKING = _Paths.PARTNER_MANUAL_BOOKING;
   static const PARTNER_CONFIRM_CUSTOMER = _Paths.PARTNER_CONFIRM_CUSTOMER;
   static const PARTNER_EDIT_ALLOCATION = _Paths.PARTNER_EDIT_ALLOCATION;
@@ -31,15 +32,26 @@ abstract class Routes {
   static const ADMIN_PAYMENTS = _Paths.ADMIN_PAYMENTS;
   static const ADMIN_USERS = _Paths.ADMIN_USERS;
   static const ADMIN_PROFILE = _Paths.ADMIN_PROFILE;
-  static const PAYMENT_METHODS = _Paths.PAYMENT_METHODS;
   static const LANGUAGE = _Paths.LANGUAGE;
-  static const FEEDBACK = _Paths.FEEDBACK;
   static const CUSTOMER_SUPPORT = _Paths.CUSTOMER_SUPPORT;
   static const ABOUT = _Paths.ABOUT;
+  static const DATA_PRIVACY = _Paths.DATA_PRIVACY;
+  static const LEGAL = _Paths.LEGAL;
+  static const DELETE_ACCOUNT = _Paths.DELETE_ACCOUNT;
   static const SEARCH = _Paths.SEARCH;
   static const PAYMENT = _Paths.PAYMENT;
   static const BOOKING_SUCCESS = _Paths.BOOKING_SUCCESS;
   static const ADMIN_ACTIVITY_REVIEW = _Paths.ADMIN_ACTIVITY_REVIEW;
+  static const ADMIN_PARTNER_APPLICATIONS = _Paths.ADMIN_PARTNER_APPLICATIONS;
+  static const ADMIN_SUPPORT = _Paths.ADMIN_SUPPORT;
+  static const ADMIN_BROADCAST = _Paths.ADMIN_BROADCAST;
+  static const ADMIN_REFUNDS = _Paths.ADMIN_REFUNDS;
+  static const ADMIN_PARTNER_STATEMENT = _Paths.ADMIN_PARTNER_STATEMENT;
+  static const ADMIN_PAYOUTS = _Paths.ADMIN_PAYOUTS;
+  static const PARTNER_PAYOUTS = _Paths.PARTNER_PAYOUTS;
+  static const PARTNER_START = _Paths.PARTNER_START;
+  static const PARTNER_EDIT_LISTING = _Paths.PARTNER_EDIT_LISTING;
+  static const PARTNER_BANK_VERIFY = _Paths.PARTNER_BANK_VERIFY;
 }
 
 abstract class _Paths {
@@ -54,6 +66,7 @@ abstract class _Paths {
   static const PARTNER_PROFILE = '/partner-profile';
   static const OTP = '/otp';
   static const EDIT_PROFILE = '/edit-profile';
+  static const COMPLETE_PROFILE = '/complete-profile';
   static const PARTNER_MANUAL_BOOKING = '/partner-manual-booking';
   static const PARTNER_CONFIRM_CUSTOMER = '/partner-confirm-customer';
   static const PARTNER_EDIT_ALLOCATION = '/partner-edit-allocation';
@@ -72,13 +85,24 @@ abstract class _Paths {
   static const ADMIN_PAYMENTS = '/admin/payments';
   static const ADMIN_USERS = '/admin/users';
   static const ADMIN_PROFILE = '/admin/profile';
-  static const PAYMENT_METHODS = '/settings/payment-methods';
   static const LANGUAGE = '/settings/language';
-  static const FEEDBACK = '/settings/feedback';
   static const CUSTOMER_SUPPORT = '/settings/support';
   static const ABOUT = '/settings/about';
+  static const DATA_PRIVACY = '/settings/privacy';
+  static const LEGAL = '/legal';
+  static const DELETE_ACCOUNT = '/settings/privacy/delete-account';
   static const SEARCH = '/search';
   static const PAYMENT = '/payment';
   static const BOOKING_SUCCESS = '/booking-success';
   static const ADMIN_ACTIVITY_REVIEW = '/admin/activity-review';
+  static const ADMIN_PARTNER_APPLICATIONS = '/admin/partner-applications';
+  static const ADMIN_SUPPORT = '/admin/support';
+  static const ADMIN_BROADCAST = '/admin/broadcast';
+  static const ADMIN_REFUNDS = '/admin/refunds';
+  static const ADMIN_PARTNER_STATEMENT = '/admin/partner-statement';
+  static const ADMIN_PAYOUTS = '/admin/payouts';
+  static const PARTNER_PAYOUTS = '/partner-payouts';
+  static const PARTNER_START = '/partner-start';
+  static const PARTNER_EDIT_LISTING = '/partner-edit-listing';
+  static const PARTNER_BANK_VERIFY = '/partner-bank-verify';
 }

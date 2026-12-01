@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import '../../../theme/app_theme.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/admin_models.dart';
@@ -44,7 +46,7 @@ abstract class AdminBaseController extends GetxController {
   void showError(ApiException error) {
     errorMessage.value = error.message;
     Get.snackbar(
-      AdminStrings.pendingTitle,
+      AdminStrings.errorTitle,
       error.message,
       duration: AdminDurations.snackbar,
       snackPosition: SnackPosition.BOTTOM,
@@ -120,8 +122,9 @@ class AdminRevenueController extends AdminBaseController {
       ]);
 
       if (results[0] is Map<String, dynamic>) {
-        summary.value =
-            RevenueSummary.fromJson(results[0] as Map<String, dynamic>);
+        summary.value = RevenueSummary.fromJson(
+          results[0] as Map<String, dynamic>,
+        );
       }
       curve.assignAll(_points(results[1]));
       categories.assignAll(_categories(results[2]));
@@ -154,7 +157,8 @@ class AdminRevenueController extends AdminBaseController {
     if (data is! List) return const [];
     return data.whereType<Map<String, dynamic>>().map((json) {
       return (
-        label: '${json['label'] ?? json['displayName'] ?? json['category'] ?? ''}',
+        label:
+            '${json['label'] ?? json['displayName'] ?? json['category'] ?? ''}',
         value: (json['value'] ?? json['amount']) is num
             ? ((json['value'] ?? json['amount']) as num).toDouble()
             : 0.0,
@@ -183,7 +187,6 @@ class AdminRevenueController extends AdminBaseController {
   // Development placeholder — remove once `/api/admin/revenue/*` serves
   // real data.
   // -------------------------------------------------------------------
-
 }
 
 // ── Activities ────────────────────────────────────────────────────────
@@ -213,11 +216,13 @@ class AdminActivitiesController extends AdminBaseController {
     isLoading.value = true;
     try {
       final results = await Future.wait([
-        adminService.getActivities(query: {
-          'status': showPending.value ? 'pending' : 'accepted',
-          if (selectedCategory.value > 0)
-            'category': categoryTypes[selectedCategory.value],
-        }),
+        adminService.getActivities(
+          query: {
+            'status': showPending.value ? 'pending' : 'accepted',
+            if (selectedCategory.value > 0)
+              'category': categoryTypes[selectedCategory.value],
+          },
+        ),
         adminService.activityAnalytics(),
       ]);
 
@@ -225,9 +230,9 @@ class AdminActivitiesController extends AdminBaseController {
       final list = page is Map ? page['items'] : page;
       activities.assignAll(
         list is List
-            ? list
-                .whereType<Map<String, dynamic>>()
-                .map(AdminActivitySubmission.fromJson)
+            ? list.whereType<Map<String, dynamic>>().map(
+                AdminActivitySubmission.fromJson,
+              )
             : const <AdminActivitySubmission>[],
       );
 
@@ -297,7 +302,7 @@ class AdminActivitiesController extends AdminBaseController {
       Get.log('Activity review failed: $error');
       activities.insert(index, removed);
       Get.snackbar(
-        AdminStrings.pendingTitle,
+        AdminStrings.errorTitle,
         error.message,
         duration: AdminDurations.snackbar,
         snackPosition: SnackPosition.BOTTOM,
@@ -319,7 +324,6 @@ class AdminActivitiesController extends AdminBaseController {
         await reject(activity);
     }
   }
-
 }
 
 // ── Payment release ───────────────────────────────────────────────────
@@ -352,9 +356,9 @@ class AdminPaymentsController extends AdminBaseController {
         query: {'sort': sortByDate.value ? 'date' : 'user'},
       );
       payments.assignAll(
-        AdminBaseController._items(data)
-            .whereType<Map<String, dynamic>>()
-            .map(PaymentRelease.fromJson),
+        AdminBaseController._items(
+          data,
+        ).whereType<Map<String, dynamic>>().map(PaymentRelease.fromJson),
       );
     } on ApiException catch (error) {
       Get.log('Admin payments load failed: $error');
@@ -380,7 +384,6 @@ class AdminPaymentsController extends AdminBaseController {
     if (!payment.canExpand) return;
     expandedId.value = expandedId.value == payment.id ? '' : payment.id;
   }
-
 }
 
 // ── Users ─────────────────────────────────────────────────────────────
@@ -408,17 +411,19 @@ class AdminUsersController extends AdminBaseController {
   Future<void> load() async {
     isLoading.value = true;
     try {
-      final data = await adminService.getUsers(query: {
-        'type': switch (selectedFilter.value) {
-          1 => 'partner',
-          2 => 'normal',
-          _ => 'all',
+      final data = await adminService.getUsers(
+        query: {
+          'type': switch (selectedFilter.value) {
+            1 => 'partner',
+            2 => 'normal',
+            _ => 'all',
+          },
         },
-      });
+      );
       users.assignAll(
-        AdminBaseController._items(data)
-            .whereType<Map<String, dynamic>>()
-            .map(User.fromJson),
+        AdminBaseController._items(
+          data,
+        ).whereType<Map<String, dynamic>>().map(User.fromJson),
       );
     } on ApiException catch (error) {
       Get.log('Admin users load failed: $error');
@@ -434,6 +439,195 @@ class AdminUsersController extends AdminBaseController {
     load();
   }
 
-  void openUser(User user) => pending(user.name);
+  /// Details and activate / deactivate, in a bottom sheet.
+  Future<void> openUser(User user) async {
+    Map<String, dynamic> detail;
+    try {
+      final data = await adminService.getUserDetail(user.id);
+      detail = data is Map ? data.cast<String, dynamic>() : const {};
+    } on ApiException catch (error) {
+      showError(error);
+      return;
+    }
 
+    final stats = detail['stats'] is Map
+        ? (detail['stats'] as Map).cast<String, dynamic>()
+        : const <String, dynamic>{};
+    final active = '${detail['status'] ?? 'active'}' == 'active';
+
+    await Get.bottomSheet<void>(
+      _UserSheet(
+        user: user,
+        active: active,
+        stats: stats,
+        onToggle: () => _setStatus(user, active: !active),
+        onDelete: () => _delete(user),
+      ),
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    );
+  }
+
+  /// Permanently removes the account and its personal data. The server
+  /// refuses (409) while the user has upcoming trips or live listings.
+  Future<void> _delete(User user) async {
+    final name = user.name.isEmpty ? user.email : user.name;
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text(AdminStrings.deleteUserTitle),
+        content: Text(AdminStrings.deleteUserMessage(name)),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text(AdminStrings.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
+            onPressed: () => Get.back(result: true),
+            child: const Text(AdminStrings.deleteUser),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await adminService.deleteUser(user.id);
+      Get.back(); // close the sheet
+      Get.snackbar(
+        AdminStrings.doneTitle,
+        AdminStrings.userDeleted(name),
+        duration: AdminDurations.snackbar,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      await load();
+    } on ApiException catch (error) {
+      // 409: upcoming trips or live listings — the message says which.
+      Get.snackbar(
+        AdminStrings.cantDeleteTitle,
+        error.message,
+        duration: AdminDurations.snackbar,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+  Future<void> _setStatus(User user, {required bool active}) async {
+    if (!active) {
+      final confirmed = await Get.dialog<bool>(
+        AlertDialog(
+          title: const Text(AdminStrings.deactivateTitle),
+          content: const Text(AdminStrings.deactivateMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(result: false),
+              child: const Text(AdminStrings.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
+              onPressed: () => Get.back(result: true),
+              child: const Text(AdminStrings.deactivate),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    try {
+      await adminService.setUserStatus(user.id, active ? 'active' : 'inactive');
+      Get.back(); // close the sheet
+      await load();
+    } on ApiException catch (error) {
+      showError(error);
+    }
+  }
+}
+
+class _UserSheet extends StatelessWidget {
+  const _UserSheet({
+    required this.user,
+    required this.active,
+    required this.stats,
+    required this.onToggle,
+    required this.onDelete,
+  });
+
+  final User user;
+  final bool active;
+  final Map<String, dynamic> stats;
+  final VoidCallback onToggle;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    String stat(String key) => '${stats[key] ?? 0}';
+    final lines = <(String, String)>[
+      ('Email', user.email),
+      ('Phone', user.phone),
+      ('Role', user.role),
+      ('Status', active ? AdminStrings.userActive : AdminStrings.userInactive),
+      ('Bookings', stat('totalBookings')),
+      ('Upcoming', stat('upcomingBookings')),
+      ('Reviews', stat('reviewsCount')),
+      if (user.isPartner) ('Listings', stat('listingsTotal')),
+    ];
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              user.name.isEmpty ? user.email : user.name,
+              style: AdminStyle.cardTitle,
+            ),
+            const SizedBox(height: 12),
+            for (final (label, value) in lines)
+              if (value.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 90,
+                        child: Text(label, style: AdminStyle.cardMeta),
+                      ),
+                      Expanded(child: Text(value, style: AdminStyle.cardOwner)),
+                    ],
+                  ),
+                ),
+            const SizedBox(height: 16),
+            // Admins can't deactivate themselves or each other from here.
+            if (!user.isAdmin)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: onToggle,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: active ? Colors.red : AdminPalette.green,
+                  ),
+                  child: Text(
+                    active ? AdminStrings.deactivate : AdminStrings.activate,
+                  ),
+                ),
+              ),
+            if (!user.isAdmin)
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  onPressed: onDelete,
+                  style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text(AdminStrings.deleteUser),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

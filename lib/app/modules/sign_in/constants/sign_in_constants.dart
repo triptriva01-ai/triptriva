@@ -5,6 +5,14 @@ abstract final class SignInStrings {
   static const logoLight = 'trip';
   static const logoBold = 'triva';
   static const loginTitle = 'Login or Sign up';
+  static const partnerLoginTitle = 'Partner Login or Sign up';
+  static const partnerPrompt = 'Have a business to list?';
+  static const termsPrompt = 'By continuing, you agree to our';
+  static const termsLink = 'Terms & Conditions';
+  static const partnerTermsLink = 'Partner Terms & Conditions';
+  static const partnerAction = 'Login as partner';
+  static const travellerPrompt = 'Looking to book a trip?';
+  static const travellerAction = 'Login as traveller';
   static const identifierHint = 'Phone number or email';
   static const continueButton = 'Continue';
   static const orLabel = 'or';
@@ -37,12 +45,14 @@ abstract final class SignInStrings {
 
 abstract final class SignInDurations {
   static const snackbar = Duration(seconds: 3);
+  static const sideSwitch = Duration(milliseconds: 220);
 }
 
 abstract final class SignInSizes {
   static const pagePadding = 20.0;
 
   static const topSpacingFactor = 0.2;
+  static const socialToSideLink = 20.0;
   static const logoToFormFactor = 0.13;
   static const bottomSpacingFactor = 0.06;
 
@@ -130,6 +140,35 @@ abstract final class SignInStyle {
     fontWeight: FontWeight.w600,
     height: 1.17,
     letterSpacing: 0,
+  );
+
+  static const terms = TextStyle(
+    color: SignInPalette.hint,
+    fontSize: 12.5,
+    height: 1.35,
+  );
+
+  static const termsLink = TextStyle(
+    color: SignInPalette.wordmark,
+    fontWeight: FontWeight.w600,
+    decoration: TextDecoration.underline,
+    decorationColor: SignInPalette.wordmark,
+  );
+
+  static const sidePrompt = TextStyle(
+    color: SignInPalette.hint,
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 1.3,
+  );
+
+  static const sideAction = TextStyle(
+    color: SignInPalette.wordmark,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+    decoration: TextDecoration.underline,
+    decorationColor: SignInPalette.wordmark,
   );
 
   static const input = TextStyle(

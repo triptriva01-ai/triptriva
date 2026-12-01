@@ -53,9 +53,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ProfileSizes.pagePadding,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: ProfileSizes.pagePadding),
       child: Row(
         children: [
           GestureDetector(
@@ -163,11 +161,10 @@ class _AccountsSection extends StatelessWidget {
         ),
         const SizedBox(height: ProfileSizes.sectionLabelToRows),
 
-        // FR-03 — payment methods and payout details.
         ProfileSettingsRow(
-          icon: Icons.credit_card,
-          label: PartnerProfileStrings.paymentMethod,
-          onTap: controller.openPaymentMethods,
+          icon: Icons.account_balance,
+          label: PartnerProfileStrings.payouts,
+          onTap: controller.openPayouts,
         ),
         const SizedBox(height: ProfileSizes.rowToDivider),
         const ProfileSettingsDivider(),
@@ -177,15 +174,6 @@ class _AccountsSection extends StatelessWidget {
           icon: Icons.translate,
           label: PartnerProfileStrings.language,
           onTap: controller.openLanguage,
-        ),
-        const SizedBox(height: ProfileSizes.rowToDivider),
-        const ProfileSettingsDivider(),
-        const SizedBox(height: ProfileSizes.rowToDivider),
-
-        ProfileSettingsRow(
-          icon: Icons.chat_bubble,
-          label: PartnerProfileStrings.feedback,
-          onTap: controller.openFeedback,
         ),
         const SizedBox(height: ProfileSizes.rowToDivider),
         const ProfileSettingsDivider(),
@@ -213,6 +201,15 @@ class _AccountsSection extends StatelessWidget {
           icon: Icons.info,
           label: PartnerProfileStrings.about,
           onTap: controller.openAbout,
+        ),
+        const SizedBox(height: ProfileSizes.rowToDivider),
+        const ProfileSettingsDivider(),
+        const SizedBox(height: ProfileSizes.rowToDivider),
+
+        ProfileSettingsRow(
+          icon: Icons.swap_horiz,
+          label: PartnerProfileStrings.switchToTraveller,
+          onTap: controller.switchToTraveller,
         ),
 
         const SizedBox(height: ProfileSizes.rowsToLogout),

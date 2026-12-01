@@ -58,9 +58,7 @@ class _Tab extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      style: isActive
-          ? NotificationsStyle.tabActive
-          : NotificationsStyle.tab,
+      style: isActive ? NotificationsStyle.tabActive : NotificationsStyle.tab,
     );
 
     return GestureDetector(
@@ -76,9 +74,7 @@ class _Tab extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: NotificationsPalette.white,
-          borderRadius: BorderRadius.circular(
-            NotificationsSizes.tabRadius,
-          ),
+          borderRadius: BorderRadius.circular(NotificationsSizes.tabRadius),
         ),
         child: isActive
             ? ShaderMask(

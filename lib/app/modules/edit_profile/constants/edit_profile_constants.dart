@@ -6,10 +6,17 @@ abstract final class EditProfileStrings {
   static const username = 'Username';
   static const email = 'Email I’d';
   static const phone = 'Phone Number';
-  static const password = 'Password';
   static const update = 'Update';
 
-  static const passwordHint = 'Leave blank to keep current';
+  static const verifyTitle = 'Enter the code';
+  static String verifyMessage(String destination) =>
+      'We sent a 6-digit code to $destination. Enter it to confirm the change.';
+  static const verifyHint = '6-digit code';
+  static const cancel = 'Cancel';
+  static const confirm = 'Confirm';
+  static const verifyCancelled =
+      'Your other changes were saved. The '
+      'email or phone number was not changed.';
 
   static const savedTitle = 'Profile updated';
   static const savedMessage = 'Your changes have been saved.';
@@ -17,6 +24,18 @@ abstract final class EditProfileStrings {
   static const failedTitle = 'Could not save';
   static const signInRequired = 'Please sign in again to edit your profile.';
   static const nothingToSave = 'Nothing has changed.';
+
+  // The required step after a new traveller's first sign-in.
+  static const completeTitle = 'Complete your profile';
+  static const completeIntro =
+      'Add your name and email address to '
+      'continue. We’ll send a code to confirm the email.';
+  static const continueLabel = 'Continue';
+  static const signOut = 'Sign out';
+  static const requiredTitle = 'Almost there';
+  static const nameRequired = 'Please enter your name.';
+  static const emailRequired = 'Please enter your email address.';
+  static const emailInvalid = 'Please enter a valid email address.';
 }
 
 abstract final class EditProfileDurations {
@@ -138,9 +157,7 @@ abstract final class EditProfileStyle {
     letterSpacing: 0,
   );
 
-  static final hint = input.copyWith(
-    color: EditProfilePalette.fieldBorder,
-  );
+  static final hint = input.copyWith(color: EditProfilePalette.fieldBorder);
 
   static const button = TextStyle(
     color: EditProfilePalette.white,

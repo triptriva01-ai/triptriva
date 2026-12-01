@@ -11,11 +11,12 @@ class CategorySelector extends StatelessWidget {
 
   final HomeController controller;
 
-  // TODO(design): replace with the artwork PNGs from the Figma file.
-  static const _icons = <IconData>[
-    Icons.holiday_village,
-    Icons.directions_boat,
-    Icons.paragliding,
+  /// Artwork per category, in [HomeController.categories] order:
+  /// Stay, House Boat, Adventure.
+  static const _artwork = <String>[
+    'assets/images/categories/stay.png',
+    'assets/images/categories/houseboat.png',
+    'assets/images/categories/adventure.png',
   ];
 
   @override
@@ -29,7 +30,7 @@ class CategorySelector extends StatelessWidget {
             for (var index = 0; index < controller.categories.length; index++)
               Expanded(
                 child: _CategoryItem(
-                  icon: _icons[index],
+                  artwork: _artwork[index],
                   label: controller.categories[index],
                   isActive: selected == index,
                   onTap: () => controller.selectCategory(index),
@@ -44,13 +45,13 @@ class CategorySelector extends StatelessWidget {
 
 class _CategoryItem extends StatelessWidget {
   const _CategoryItem({
-    required this.icon,
+    required this.artwork,
     required this.label,
     required this.isActive,
     required this.onTap,
   });
 
-  final IconData icon;
+  final String artwork;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
@@ -61,10 +62,18 @@ class _CategoryItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: HomeSizes.categoryIconSize,
-          color: isActive ? HomePalette.green : HomePalette.categoryInactive,
+        // Fixed height, flexible width: the houseboat is wider than the
+        // balloon and the bed, and keeps its shape.
+        SizedBox(
+          height: HomeSizes.categoryIconSize,
+          width: HomeSizes.categoryIconSize * 1.6,
+          child: Image.asset(
+            artwork,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            // The label beside it already names the category.
+            excludeFromSemantics: true,
+          ),
         ),
         const SizedBox(height: HomeSizes.categoryIconToLabel),
         isActive
@@ -99,9 +108,7 @@ class _CategoryItem extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: HomeGradients.categoryWhiteFade(),
-                  borderRadius: BorderRadius.circular(
-                    HomeSizes.categoryRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(HomeSizes.categoryRadius),
                 ),
                 child: Center(child: content),
               ),

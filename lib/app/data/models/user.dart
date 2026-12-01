@@ -1,3 +1,5 @@
+import '../constants/api_endpoints.dart';
+
 /// Mirrors `Triptriva.API.DTOs.Users.UserResponse`.
 ///
 /// ASP.NET Core serialises with camelCase by default, so the JSON keys are
@@ -16,6 +18,8 @@ class User {
     this.isActive = true,
     this.createdAt,
     this.updatedAt,
+    this.canAccessAdminPanel,
+    this.needsPayoutAccount,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -25,11 +29,18 @@ class User {
       email: '${json['email'] ?? ''}',
       phone: '${json['phone'] ?? ''}',
       role: '${json['role'] ?? 'normal'}',
-      avatarUrl: json['avatarUrl'] as String?,
+      // Uploads come back as "/media/avatars/…"; images need the full URL.
+      avatarUrl: _absolute(json['avatarUrl'] as String?),
       language: '${json['language'] ?? 'en'}',
       isActive: json['isActive'] != false,
       createdAt: DateTime.tryParse('${json['createdAt']}'),
       updatedAt: DateTime.tryParse('${json['updatedAt']}'),
+      canAccessAdminPanel: json['canAccessAdminPanel'] is bool
+          ? json['canAccessAdminPanel'] as bool
+          : null,
+      needsPayoutAccount: json['needsPayoutAccount'] is bool
+          ? json['needsPayoutAccount'] as bool
+          : null,
     );
   }
 
@@ -45,6 +56,19 @@ class User {
   final bool isActive;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
+  /// The server's answer to "may this account open the admin panel?" — only
+  /// on `GET /api/auth/me`; null on other responses (unknown).
+  final bool? canAccessAdminPanel;
+
+  /// A partner who must verify a bank account before using the partner app —
+  /// only on `GET /api/auth/me` for partners; null elsewhere (unknown).
+  final bool? needsPayoutAccount;
+
+  static String? _absolute(String? url) {
+    final resolved = ApiConfig.mediaUrl(url);
+    return resolved.isEmpty ? null : resolved;
+  }
 
   bool get isPartner => role == 'partner';
   bool get isAdmin => role == 'admin';

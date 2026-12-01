@@ -50,7 +50,8 @@ class QuickUpdatesView extends GetView<QuickUpdatesController> {
                   );
                 }
 
-                final showPricing = controller.selectedTab.value ==
+                final showPricing =
+                    controller.selectedTab.value ==
                     QuickUpdateTab.pricesAndDiscount;
 
                 return ListView.separated(

@@ -37,9 +37,7 @@ class ListingDetailView extends GetView<ListingDetailController> {
             }
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(
-                  ListingDetailSizes.pagePadding,
-                ),
+                padding: const EdgeInsets.all(ListingDetailSizes.pagePadding),
                 child: Text(
                   controller.errorMessage.value,
                   textAlign: TextAlign.center,
@@ -57,9 +55,7 @@ class ListingDetailView extends GetView<ListingDetailController> {
             label: ListingDetailStrings.checkSlots,
             leadingIcon: Icons.calendar_month,
             note: detail?.cancellationNote,
-            onPressed: detail == null
-                ? null
-                : controller.checkSlotAvailability,
+            onPressed: detail == null ? null : controller.checkSlotAvailability,
           );
         }),
       ),

@@ -16,10 +16,12 @@ class BookingService extends GetxService {
   Future<dynamic> getDetail(String id) =>
       _api.getRequest(BookingEndpoints.detail(id));
 
-  Future<dynamic> cancel(String id, {String? reason}) => _api.postRequest(
-        BookingEndpoints.cancel(id),
-        body: {'reason': ?reason},
-      );
+  /// `{available, availableFrom, availableUntil, name, phone?, reason?}`.
+  Future<dynamic> getPartnerContact(String id) =>
+      _api.getRequest(BookingEndpoints.partnerContact(id));
+
+  Future<dynamic> cancel(String id, {String? reason}) =>
+      _api.postRequest(BookingEndpoints.cancel(id), body: {'reason': ?reason});
 
   /// The invoice as PDF bytes.
   Future<List<int>> getInvoice(String id) =>
@@ -38,19 +40,18 @@ class BookingService extends GetxService {
     required String paymentId,
     required String signature,
     String? method,
-  }) =>
-      _api.postRequest(
-        BookingEndpoints.paymentConfirm(id),
-        body: {
-          'orderId': orderId,
-          'paymentId': paymentId,
-          'signature': signature,
-          'method': ?method,
-        },
-      );
+  }) => _api.postRequest(
+    BookingEndpoints.paymentConfirm(id),
+    body: {
+      'orderId': orderId,
+      'paymentId': paymentId,
+      'signature': signature,
+      'method': ?method,
+    },
+  );
 
   Future<dynamic> sandboxCheckout(String orderId) => _api.postRequest(
-        BookingEndpoints.sandboxCheckout,
-        body: {'orderId': orderId},
-      );
+    BookingEndpoints.sandboxCheckout,
+    body: {'orderId': orderId},
+  );
 }

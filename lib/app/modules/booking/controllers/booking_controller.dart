@@ -127,8 +127,18 @@ class BookingController extends GetxController {
   /// "30 July Sun 2026" — the label on the check-in / check-out cards.
   static String formatLong(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return '${date.day} ${months[date.month - 1]} '
@@ -266,7 +276,8 @@ class BookingController extends GetxController {
             _toDouble(data['discountedPrice']) ?? discountedPrice.value;
         couponDiscount.value = _toDouble(data['couponDiscount']) ?? 0;
         finalAmount.value = _toDouble(data['finalAmount']);
-        savings.value = _toDouble(data['savings']) ??
+        savings.value =
+            _toDouble(data['savings']) ??
             (basePrice.value - discountedPrice.value) + couponDiscount.value;
       }
     } on ApiException catch (error) {
@@ -342,11 +353,13 @@ class BookingController extends GetxController {
           ? (booking!['pricing'] as Map).cast<String, dynamic>()
           : const <String, dynamic>{};
       final detail = listing.value;
-      final tripFee = _toDouble(pricing['discountedPrice']) ??
+      final tripFee =
+          _toDouble(pricing['discountedPrice']) ??
           discountedPrice.value * totalDays;
       final originalFee =
           _toDouble(pricing['basePrice']) ?? basePrice.value * totalDays;
-      final coupon = _toDouble(pricing['couponDiscount']) ?? couponDiscount.value;
+      final coupon =
+          _toDouble(pricing['couponDiscount']) ?? couponDiscount.value;
       final bookingId = booking?['id']?.toString();
       if (bookingId == null || bookingId.isEmpty) {
         throw const ApiException(message: 'The booking could not be started.');
@@ -368,7 +381,7 @@ class BookingController extends GetxController {
     } on ApiException catch (error) {
       Get.log('Booking failed: $error');
       Get.snackbar(
-        BookingStrings.pendingTitle,
+        BookingStrings.errorTitle,
         error.message,
         duration: BookingDurations.snackbar,
         snackPosition: SnackPosition.BOTTOM,

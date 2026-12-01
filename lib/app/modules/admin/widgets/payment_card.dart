@@ -20,16 +20,16 @@ class PaymentCard extends StatelessWidget {
   final VoidCallback onToggle;
 
   Color get _stageColor => switch (payment.stage) {
-        PaymentStage.pending => AdminPalette.stagePending,
-        PaymentStage.advancePaid => AdminPalette.stageAdvance,
-        PaymentStage.completed => AdminPalette.stageComplete,
-      };
+    PaymentStage.pending => AdminPalette.stagePending,
+    PaymentStage.advancePaid => AdminPalette.stageAdvance,
+    PaymentStage.completed => AdminPalette.stageComplete,
+  };
 
   String get _headlineLabel => switch (payment.stage) {
-        PaymentStage.pending => AdminStrings.advancePending,
-        PaymentStage.advancePaid => AdminStrings.advancePaid,
-        PaymentStage.completed => AdminStrings.fullAmountPaid,
-      };
+    PaymentStage.pending => AdminStrings.advancePending,
+    PaymentStage.advancePaid => AdminStrings.advancePaid,
+    PaymentStage.completed => AdminStrings.fullAmountPaid,
+  };
 
   /// The amount is greyed out until something has actually been paid.
   Color get _headlineColor => payment.stage == PaymentStage.pending
@@ -147,10 +147,10 @@ class _ProgressTrack extends StatelessWidget {
   final PaymentStage stage;
 
   Color get _color => switch (stage) {
-        PaymentStage.pending => AdminPalette.stagePending,
-        PaymentStage.advancePaid => AdminPalette.stageAdvance,
-        PaymentStage.completed => AdminPalette.stageComplete,
-      };
+    PaymentStage.pending => AdminPalette.stagePending,
+    PaymentStage.advancePaid => AdminPalette.stageAdvance,
+    PaymentStage.completed => AdminPalette.stageComplete,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -168,9 +168,7 @@ class _ProgressTrack extends StatelessWidget {
               child: Container(
                 height: AdminSizes.progressTrackHeight,
                 decoration: BoxDecoration(
-                  color: index <= reached
-                      ? _color
-                      : AdminPalette.hairline,
+                  color: index <= reached ? _color : AdminPalette.hairline,
                   borderRadius: BorderRadius.circular(23),
                 ),
               ),

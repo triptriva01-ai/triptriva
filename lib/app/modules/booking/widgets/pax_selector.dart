@@ -31,9 +31,7 @@ class PaxSelector extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: BookingPalette.white,
-            borderRadius: BorderRadius.circular(
-              BookingSizes.paxCardRadius,
-            ),
+            borderRadius: BorderRadius.circular(BookingSizes.paxCardRadius),
           ),
           child: Text('$value', style: BookingStyle.paxValue),
         ),
@@ -51,10 +49,7 @@ class PaxSelector extends StatelessWidget {
             trackShape: const RoundedRectSliderTrackShape(),
           ),
           child: Slider(
-            value: value.toDouble().clamp(
-                  min.toDouble(),
-                  max.toDouble(),
-                ),
+            value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
             min: min.toDouble(),
             max: max.toDouble(),
             // One stop per person: the count is always a whole number.

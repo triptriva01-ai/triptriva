@@ -53,27 +53,25 @@ class ListingHero extends StatelessWidget {
               onTap: controller.goBack,
             ),
           ),
-          if (showActions) Positioned(
-            right: ListingDetailSizes.headerInset,
-            top: topInset + 12,
-            child: Row(
-              children: [
-                _CircleButton(
-                  icon: Icons.ios_share,
-                  onTap: controller.share,
-                ),
-                const SizedBox(width: ListingDetailSizes.circleButtonGap),
-                Obx(
-                  () => _CircleButton(
-                    icon: controller.isWishlisted.value
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    onTap: controller.toggleWishlist,
+          if (showActions)
+            Positioned(
+              right: ListingDetailSizes.headerInset,
+              top: topInset + 12,
+              child: Row(
+                children: [
+                  _CircleButton(icon: Icons.ios_share, onTap: controller.share),
+                  const SizedBox(width: ListingDetailSizes.circleButtonGap),
+                  Obx(
+                    () => _CircleButton(
+                      icon: controller.isWishlisted.value
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                      onTap: controller.toggleWishlist,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           Positioned(
             left: 0,
             right: 0,

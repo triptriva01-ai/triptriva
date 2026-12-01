@@ -21,6 +21,13 @@ class PartnerBookingCard extends StatelessWidget {
   /// Null once the booking is confirmed — the action becomes a static label.
   final VoidCallback? onConfirm;
 
+  /// "Arriving today" / "New today", or null.
+  String? get _todayLabel => booking.isToday
+      ? 'Arriving today'
+      : booking.bookedToday
+          ? 'New today'
+          : null;
+
   @override
   Widget build(BuildContext context) {
     final completed = booking.isCompleted;
@@ -53,6 +60,24 @@ class PartnerBookingCard extends StatelessWidget {
               PartnerAvatar(imageUrl: customerAvatarUrl, size: 30),
             ],
           ),
+          if (_todayLabel case final label?) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE4F2EE),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFF1F7A63),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Row(
             children: [

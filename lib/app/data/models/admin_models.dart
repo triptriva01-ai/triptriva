@@ -15,9 +15,93 @@ int? _toInt(dynamic value) {
 }
 
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
+
+/// A request to become a partner, from `/api/admin/partner-applications`.
+class PartnerApplication {
+  const PartnerApplication({
+    required this.id,
+    required this.status,
+    required this.businessName,
+    this.listingTypes = const [],
+    this.contactName = '',
+    this.contactPhone = '',
+    this.contactEmail = '',
+    this.address = '',
+    this.gstin = '',
+    this.pan = '',
+    this.identityDocumentType = '',
+    this.documentUrls = const [],
+    this.description = '',
+    this.submittedAt = '',
+    this.rejectionReason = '',
+  });
+
+  factory PartnerApplication.fromJson(Map<String, dynamic> json) {
+    String text(String key) => '${json[key] ?? ''}'.trim();
+    List<String> strings(String key) => json[key] is List
+        ? (json[key] as List).map((e) => '$e').toList()
+        : const [];
+
+    return PartnerApplication(
+      id: text('applicationId'),
+      status: text('status'),
+      businessName: text('businessName'),
+      listingTypes: strings('listingTypes').map(_categoryLabel).toList(),
+      contactName: text('contactName'),
+      contactPhone: text('contactPhone'),
+      contactEmail: text('contactEmail'),
+      address: [
+        text('addressLine'),
+        text('city'),
+        text('state'),
+        text('pincode'),
+      ].where((part) => part.isNotEmpty).join(', '),
+      gstin: text('gstin'),
+      pan: text('pan'),
+      identityDocumentType: text('identityDocumentType'),
+      documentUrls: strings('documentUrls'),
+      description: text('description'),
+      submittedAt: _shortDate(json['submittedAt']),
+      rejectionReason: text('rejectionReason'),
+    );
+  }
+
+  final String id;
+
+  /// `pending`, `approved` or `rejected`.
+  final String status;
+  final String businessName;
+  final List<String> listingTypes;
+  final String contactName;
+  final String contactPhone;
+  final String contactEmail;
+  final String address;
+  final String gstin;
+  final String pan;
+  final String identityDocumentType;
+
+  /// Private references ("doc:documents/…"); open with
+  /// `AdminService.getPartnerDocument`, never as a public URL.
+  final List<String> documentUrls;
+  final String description;
+  final String submittedAt;
+  final String rejectionReason;
+
+  bool get isPending => status == 'pending';
+}
 
 /// ISO date → "Sep 12, 2026"; anything else as it came.
 String _shortDate(dynamic value) {
@@ -28,11 +112,11 @@ String _shortDate(dynamic value) {
 
 /// `houseboat` → "House Boat".
 String _categoryLabel(String value) => switch (value.toLowerCase()) {
-      'houseboat' => 'House Boat',
-      'stay' => 'Stay',
-      'adventure' => 'Adventure',
-      _ => value,
-    };
+  'houseboat' => 'House Boat',
+  'stay' => 'Stay',
+  'adventure' => 'Adventure',
+  _ => value,
+};
 
 /// The two stat cards at the top of the Revenue dashboard.
 class RevenueSummary {
@@ -99,7 +183,8 @@ class AdminBooking {
   factory AdminBooking.fromJson(Map<String, dynamic> json) {
     return AdminBooking(
       id: '${json['id'] ?? json['bookingId'] ?? ''}',
-      title: '${json['title'] ?? json['customerName'] ?? json['guestName'] ?? ''}',
+      title:
+          '${json['title'] ?? json['customerName'] ?? json['guestName'] ?? ''}',
       listingName: '${json['listingName'] ?? json['listingTitle'] ?? ''}',
       category: _categoryLabel('${json['category'] ?? ''}'),
       imageUrl: '${json['imageUrl'] ?? ''}',
@@ -201,7 +286,8 @@ class PaymentRelease {
         '${json['stage'] ?? json['paymentStatus'] ?? json['status'] ?? ''}',
       ),
       advanceAmount: _toDouble(json['advanceAmount']) ?? 0,
-      secondAmount: _toDouble(json['secondAmount'] ?? json['refundAmount']) ?? 0,
+      secondAmount:
+          _toDouble(json['secondAmount'] ?? json['refundAmount']) ?? 0,
       totalAmount: _toDouble(json['totalAmount'] ?? json['grossAmount']) ?? 0,
       date: '${json['date'] ?? _shortDate(json['bookingDate'])}',
       timeSlot: '${json['timeSlot'] ?? json['paymentMethod'] ?? ''}',
@@ -233,9 +319,128 @@ class PaymentRelease {
       'paid' ||
       'captured' ||
       'refunded' ||
-      'partially_refunded' =>
-        PaymentStage.completed,
+      'partially_refunded' => PaymentStage.completed,
       _ => PaymentStage.pending,
     };
   }
+}
+
+/// A query sent from the app's Customer Support page, with who sent it.
+class SupportQuery {
+  const SupportQuery({
+    required this.id,
+    required this.message,
+    required this.status,
+    required this.createdAt,
+    required this.senderName,
+    required this.senderEmail,
+    required this.senderPhone,
+    required this.senderRole,
+    required this.senderDeleted,
+    this.platform = '',
+    this.resolvedAt,
+  });
+
+  factory SupportQuery.fromJson(Map<String, dynamic> json) {
+    String text(String key) => '${json[key] ?? ''}';
+    return SupportQuery(
+      id: text('id'),
+      message: text('message'),
+      status: text('status'),
+      createdAt:
+          DateTime.tryParse(text('createdAt'))?.toLocal() ?? DateTime.now(),
+      resolvedAt: DateTime.tryParse(text('resolvedAt'))?.toLocal(),
+      senderName: text('senderName'),
+      senderEmail: text('senderEmail'),
+      senderPhone: text('senderPhone'),
+      senderRole: text('senderRole'),
+      senderDeleted: json['senderDeleted'] == true,
+      platform: text('platform'),
+    );
+  }
+
+  final String id;
+  final String message;
+
+  /// new | reviewed (reopened) | resolved.
+  final String status;
+  final DateTime createdAt;
+  final DateTime? resolvedAt;
+  final String senderName;
+  final String senderEmail;
+  final String senderPhone;
+
+  /// normal (traveller) | partner | admin.
+  final String senderRole;
+  final bool senderDeleted;
+
+  /// android | ios.
+  final String platform;
+
+  bool get isResolved => status == 'resolved';
+
+  String get senderLabel => senderDeleted
+      ? 'Deleted account'
+      : senderName.isNotEmpty
+          ? senderName
+          : 'TripTriva user';
+
+  String get roleLabel => switch (senderRole) {
+        'partner' => 'Partner',
+        'admin' => 'Admin',
+        'normal' => 'Traveller',
+        _ => '',
+      };
+}
+
+/// A refund still owed to a guest (the automatic one failed).
+class PendingRefund {
+  const PendingRefund({
+    required this.bookingId,
+    required this.listingTitle,
+    required this.guestName,
+    required this.guestEmail,
+    required this.guestPhone,
+    required this.amountPaid,
+    required this.refundAmount,
+    this.bookingDate,
+    this.cancelledAt,
+    this.paymentMethod = '',
+    this.paymentReference = '',
+  });
+
+  factory PendingRefund.fromJson(Map<String, dynamic> json) {
+    String text(String key) => '${json[key] ?? ''}';
+    double money(String key) =>
+        json[key] is num ? (json[key] as num).toDouble() : 0;
+    return PendingRefund(
+      bookingId: text('bookingId'),
+      listingTitle: text('listingTitle'),
+      guestName: text('guestName'),
+      guestEmail: text('guestEmail'),
+      guestPhone: text('guestPhone'),
+      amountPaid: money('amountPaid'),
+      refundAmount: money('refundAmount'),
+      bookingDate: DateTime.tryParse(text('bookingDate')),
+      cancelledAt: DateTime.tryParse(text('cancelledAt'))?.toLocal(),
+      paymentMethod: text('paymentMethod'),
+      paymentReference: text('paymentReference'),
+    );
+  }
+
+  final String bookingId;
+  final String listingTitle;
+  final String guestName;
+  final String guestEmail;
+  final String guestPhone;
+  final double amountPaid;
+  final double refundAmount;
+  final DateTime? bookingDate;
+  final DateTime? cancelledAt;
+  final String paymentMethod;
+
+  /// The Razorpay payment id ("pay_…") to refund against.
+  final String paymentReference;
+
+  bool get paidOnline => paymentReference.startsWith('pay_');
 }

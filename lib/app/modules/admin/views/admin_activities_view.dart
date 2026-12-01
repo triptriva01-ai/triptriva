@@ -63,10 +63,7 @@ class AdminActivitiesView extends GetView<AdminActivitiesController> {
                         centreValue: '${total.round()}',
                         centreLabel: AdminStrings.total,
                       ),
-                      SizedBox(
-                        width: 140,
-                        child: DonutLegend(slices: slices),
-                      ),
+                      SizedBox(width: 140, child: DonutLegend(slices: slices)),
                     ],
                   );
                 }),
@@ -204,9 +201,7 @@ class _Tab extends StatelessWidget {
             Container(
               height: 1,
               width: 149,
-              decoration: const BoxDecoration(
-                gradient: AdminGradients.prime,
-              ),
+              decoration: const BoxDecoration(gradient: AdminGradients.prime),
             ),
           ],
         ],

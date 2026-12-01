@@ -61,7 +61,8 @@ class ResolvedPlace {
 
   factory ResolvedPlace.fromJson(Map<String, dynamic> json) {
     return ResolvedPlace(
-      point: GeoPoint.tryParse(json['latitude'], json['longitude']) ??
+      point:
+          GeoPoint.tryParse(json['latitude'], json['longitude']) ??
           const GeoPoint(0, 0),
       formattedAddress: '${json['formattedAddress'] ?? ''}',
       addressLine: '${json['addressLine'] ?? ''}',

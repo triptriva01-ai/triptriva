@@ -115,7 +115,7 @@ class WishlistController extends GetxController {
       Get.log('Wishlist remove failed: $error');
       listings.insert(index, removed);
       Get.snackbar(
-        WishlistStrings.pendingTitle,
+        WishlistStrings.errorTitle,
         error.message,
         duration: WishlistDurations.snackbar,
         snackPosition: SnackPosition.BOTTOM,

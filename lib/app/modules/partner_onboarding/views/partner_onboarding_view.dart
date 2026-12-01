@@ -64,23 +64,27 @@ class PartnerOnboardingView extends GetView<PartnerOnboardingController> {
       OnboardingStep.slots => SlotsStep(controller: controller),
       OnboardingStep.standOutIntro => const OnboardingIntroStep(stepIndex: 1),
       OnboardingStep.listingName => ListingNameStep(controller: controller),
-      OnboardingStep.listingDetails =>
-        ListingDetailsStep(controller: controller),
+      OnboardingStep.listingDetails => ListingDetailsStep(
+        controller: controller,
+      ),
       OnboardingStep.facilities => FacilitiesStep(controller: controller),
       OnboardingStep.photos => PhotosStep(controller: controller),
       OnboardingStep.pricingIntro => const OnboardingIntroStep(stepIndex: 2),
       OnboardingStep.basePrice => BasePriceStep(controller: controller),
-      OnboardingStep.seasonPricing =>
-        SeasonPricingStep(controller: controller),
+      OnboardingStep.seasonPricing => SeasonPricingStep(controller: controller),
       OnboardingStep.discounts => DiscountsStep(controller: controller),
       OnboardingStep.bookingType => BookingTypeStep(controller: controller),
+      OnboardingStep.cancellationPolicy => CancellationPolicyStep(
+        controller: controller,
+      ),
       OnboardingStep.finishIntro => const OnboardingIntroStep(stepIndex: 3),
       OnboardingStep.aboutYou => AboutYouStep(controller: controller),
       OnboardingStep.proof => ProofStep(controller: controller),
       OnboardingStep.phoneEntry => PhoneEntryStep(controller: controller),
       OnboardingStep.identityType => IdentityTypeStep(controller: controller),
-      OnboardingStep.identityCapture =>
-        IdentityCaptureStep(controller: controller),
+      OnboardingStep.identityCapture => IdentityCaptureStep(
+        controller: controller,
+      ),
     };
   }
 }

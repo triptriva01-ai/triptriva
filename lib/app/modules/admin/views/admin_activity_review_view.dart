@@ -113,7 +113,10 @@ class _DecisionBar extends StatelessWidget {
                       child: const SizedBox(
                         height: 50,
                         child: Center(
-                          child: Text(AdminStrings.accept, style: AdminStyle.cta),
+                          child: Text(
+                            AdminStrings.accept,
+                            style: AdminStyle.cta,
+                          ),
                         ),
                       ),
                     ),

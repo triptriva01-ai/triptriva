@@ -9,11 +9,7 @@ import '../../../widgets/maps/app_maps.dart';
 
 /// "Our Facilities" / "Our Policies" — a wash card of bulleted lines.
 class BulletSection extends StatelessWidget {
-  const BulletSection({
-    required this.title,
-    required this.items,
-    super.key,
-  });
+  const BulletSection({required this.title, required this.items, super.key});
 
   final String title;
   final List<String> items;
@@ -27,8 +23,7 @@ class BulletSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var index = 0; index < items.length; index++) ...[
-            if (index > 0)
-              const SizedBox(height: ListingDetailSizes.bulletGap),
+            if (index > 0) const SizedBox(height: ListingDetailSizes.bulletGap),
             BulletRow(label: items[index]),
           ],
         ],
@@ -68,9 +63,7 @@ class LocationSection extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              ListingDetailSizes.mapRadius,
-            ),
+            borderRadius: BorderRadius.circular(ListingDetailSizes.mapRadius),
             child: Container(
               // A bounded box holding a map image, never text.
               height: ListingDetailSizes.mapHeight,

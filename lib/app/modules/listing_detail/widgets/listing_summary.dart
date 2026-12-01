@@ -127,10 +127,7 @@ class _RatingBlock extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${detail.reviewCount}',
-              style: ListingDetailStyle.score,
-            ),
+            Text('${detail.reviewCount}', style: ListingDetailStyle.score),
             const SizedBox(height: 8),
             const Text('reviews', style: ListingDetailStyle.ratingCaption),
           ],

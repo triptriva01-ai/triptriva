@@ -1,4 +1,7 @@
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../data/services/listing_links.dart';
 
 import '../../../data/models/admin_models.dart';
 import '../../../data/models/listing.dart';
@@ -38,6 +41,10 @@ class ListingDetailController extends GetxController {
   /// listing: no nearby rail, wishlist or review paging.
   bool _isAdminReview = false;
 
+  /// Opened from a share page's "Book now": go on to the booking screen as
+  /// soon as the listing has loaded.
+  bool _bookOnLoad = false;
+
   @override
   void onInit() {
     super.onInit();
@@ -56,6 +63,7 @@ class ListingDetailController extends GetxController {
       detail.value = ListingDetail(id: args.id, name: args.name);
     } else if (args is Map) {
       listingId = '${args['id'] ?? ''}';
+      _bookOnLoad = args['book'] == true;
     } else if (args is String) {
       listingId = args;
     }
@@ -94,6 +102,10 @@ class ListingDetailController extends GetxController {
       final data = await _propertyService.getDetail(listingId);
       if (data is Map<String, dynamic>) {
         detail.value = ListingDetail.fromJson(data);
+        if (_bookOnLoad) {
+          _bookOnLoad = false;
+          checkSlotAvailability();
+        }
       }
     } on ApiException catch (error) {
       Get.log('Listing detail load failed: $error');
@@ -129,16 +141,17 @@ class ListingDetailController extends GetxController {
   }
 
   static String _nearbyTitle(String type) => switch (type) {
-        'houseboat' => 'Near By House Boats',
-        'adventure' => 'Near By Adventures',
-        _ => 'Near By Stays',
-      };
+    'houseboat' => 'Near By House Boats',
+    'adventure' => 'Near By Adventures',
+    _ => 'Near By Stays',
+  };
 
   Future<void> _loadWishlisted() async {
     try {
       final data = await _wishlistService.isWishlisted(listingId);
       if (data is Map) {
-        isWishlisted.value = data['isWishlisted'] == true ||
+        isWishlisted.value =
+            data['isWishlisted'] == true ||
             data['inWishlist'] == true ||
             data['exists'] == true;
       }
@@ -176,11 +189,11 @@ class ListingDetailController extends GetxController {
   }
 
   static String _apiFilter(ReviewFilter filter) => switch (filter) {
-        ReviewFilter.recent => 'recent',
-        ReviewFilter.positive => 'positive',
-        ReviewFilter.negative => 'negative',
-        _ => 'all',
-      };
+    ReviewFilter.recent => 'recent',
+    ReviewFilter.positive => 'positive',
+    ReviewFilter.negative => 'negative',
+    _ => 'all',
+  };
 
   /// Reviews matching the current filter.
   ///
@@ -249,15 +262,57 @@ class ListingDetailController extends GetxController {
       point: current.point,
       address: current.address,
     );
-    if (!opened) _pending('Maps');
+    if (!opened) {
+      _notice('Maps', "Couldn't open a maps app on this phone.");
+    }
   }
 
-  void share() => _pending('Sharing');
+  /// Shares the listing through the phone's share sheet (WhatsApp, SMS, …):
+  /// the server's message, which ends with the listing's triptriva.com page —
+  /// that page shows a preview card and opens the app if it is installed.
+  Future<void> share() async {
+    final listing = detail.value;
+    if (listing == null) return;
+    final id = listing.id.isNotEmpty ? listing.id : listingId;
+    // The server's link and message; else the same link built here (an
+    // older server). A wrong type in it still works: the site redirects.
+    final url = listing.shareUrl.isNotEmpty
+        ? listing.shareUrl
+        : id.isEmpty
+        ? ''
+        : ListingLinks.linkFor(id: id, type: listing.type, title: listing.name);
+    final text = listing.shareText.isNotEmpty
+        ? listing.shareText
+        : url.isNotEmpty
+        ? 'Check out ${listing.name} on Triptriva: $url'
+        : _fallbackShareText(listing);
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: text, subject: listing.name),
+      );
+    } catch (error) {
+      Get.log('Share failed: $error');
+      _notice('Share', "Couldn't open sharing on this phone.");
+    }
+  }
 
-  void _pending(String feature) {
+  /// Before the details have loaded (or from an older server): no link yet.
+  static String _fallbackShareText(ListingDetail listing) {
+    final price = listing.price > 0
+        ? 'From ₹${listing.price.toStringAsFixed(listing.price % 1 == 0 ? 0 : 2)}'
+        : '';
+    return [
+      '${listing.name} on TripTriva',
+      if (listing.address.isNotEmpty) listing.address,
+      if (price.isNotEmpty) price,
+      'Book it in the TripTriva app.',
+    ].join('\n');
+  }
+
+  void _notice(String title, String message) {
     Get.snackbar(
-      ListingDetailStrings.pendingTitle,
-      ListingDetailStrings.pendingMessage(feature),
+      title,
+      message,
       duration: ListingDetailDurations.snackbar,
       snackPosition: SnackPosition.BOTTOM,
     );

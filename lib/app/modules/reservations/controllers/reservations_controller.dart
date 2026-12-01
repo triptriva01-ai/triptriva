@@ -3,9 +3,11 @@ import 'package:get/get.dart';
 
 import '../../../data/models/booking.dart';
 import '../../../data/providers/api_exception.dart';
+import '../../../data/providers/offline_cache.dart';
 import '../../../data/services/booking_service.dart';
 import '../../../routes/app_pages.dart';
 import '../../../widgets/app_bottom_nav.dart';
+import '../../../utils/dispose_later.dart';
 
 /// Which bookings the list is showing (FR-01).
 enum BookingFilter { all, booked, completed }
@@ -22,6 +24,13 @@ class ReservationsController extends GetxController {
   final isLoading = false.obs;
   final errorMessage = ''.obs;
 
+  /// True while the list is the saved copy because the server can't be
+  /// reached.
+  final isOffline = false.obs;
+
+  /// The saved copy: every booking from the last unfiltered load.
+  static const cacheKey = 'bookings';
+
   /// Only bookings on this day, when set.
   final dateFilter = Rxn<DateTime>();
   final currentTab = AppBottomNav.reservations.obs;
@@ -35,9 +44,8 @@ class ReservationsController extends GetxController {
 
   @override
   void onClose() {
-    searchController
-      ..removeListener(_syncSearchQuery)
-      ..dispose();
+    searchController.removeListener(_syncSearchQuery);
+    disposeLater([searchController]);
     super.onClose();
   }
 
@@ -45,31 +53,50 @@ class ReservationsController extends GetxController {
 
   Future<void> loadBookings() async {
     isLoading.value = true;
+    final date = dateFilter.value;
+    final day = date == null
+        ? null
+        : '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+              '${date.day.toString().padLeft(2, '0')}';
     try {
-      final date = dateFilter.value;
       final data = await _bookingService.getBookings(
-        query: {
-          'status': selectedFilter.value.name,
-          'limit': 50,
-          if (date != null)
-            'date': '${date.year}-${date.month.toString().padLeft(2, '0')}-'
-                '${date.day.toString().padLeft(2, '0')}',
-        },
+        query: {'status': selectedFilter.value.name, 'limit': 50, 'date': ?day},
       );
       // A page (`{items: [...]}`) from the API.
       final items = data is Map ? data['items'] : data;
-      bookings.assignAll(
-        items is List
-            ? items.whereType<Map<String, dynamic>>().map(Booking.fromJson)
-            : const <Booking>[],
-      );
+      final rows = items is List
+          ? items.whereType<Map<String, dynamic>>().toList()
+          : const <Map<String, dynamic>>[];
+      bookings.assignAll(rows.map(Booking.fromJson));
       errorMessage.value = '';
+      isOffline.value = false;
+      // The full list is what's worth keeping for offline use.
+      if (selectedFilter.value == BookingFilter.all && day == null) {
+        await OfflineCache.maybe?.write(cacheKey, rows);
+      }
     } on ApiException catch (error) {
       Get.log('Bookings load failed: $error');
       errorMessage.value = error.message;
+      if (error.isNetworkError) await _showSaved(day);
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// No connection: show the bookings saved last time. The tab and search
+  /// filters work on them as usual ([visibleGroups]); the day filter is
+  /// applied here.
+  Future<void> _showSaved(String? day) async {
+    final saved = await OfflineCache.maybe?.read(cacheKey);
+    if (saved is! List) return;
+    bookings.assignAll(
+      saved
+          .whereType<Map>()
+          .map((row) => row.cast<String, dynamic>())
+          .where((row) => day == null || '${row['date']}'.startsWith(day))
+          .map(Booking.fromJson),
+    );
+    isOffline.value = true;
   }
 
   /// Bookings for the active tab and search term, grouped by date header.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../data/models/user.dart';
 import '../../../data/providers/api_exception.dart';
@@ -10,6 +11,7 @@ import '../../../routes/app_pages.dart';
 import '../constants/admin_constants.dart';
 import '../widgets/admin_nav.dart';
 import 'admin_controller.dart';
+import '../../../utils/dispose_later.dart';
 
 /// Admin profile, and the edit form behind it.
 class AdminProfileController extends AdminBaseController {
@@ -38,9 +40,7 @@ class AdminProfileController extends AdminBaseController {
 
   @override
   void onClose() {
-    nameController.dispose();
-    emailController.dispose();
-    phoneController.dispose();
+    disposeLater([nameController, emailController, phoneController]);
     super.onClose();
   }
 
@@ -84,15 +84,29 @@ class AdminProfileController extends AdminBaseController {
     final current = user.value;
     if (current == null || isSaving.value) return;
 
+    // The admin email is what grants access to this panel, and email/phone
+    // are sign-in identities, so only the name is edited here.
+    if (emailController.text.trim().toLowerCase() !=
+            current.email.toLowerCase() ||
+        phoneController.text.trim() != current.phone) {
+      _fillForm(current);
+      Get.snackbar(
+        AdminStrings.errorTitle,
+        AdminStrings.identityLocked,
+        duration: AdminDurations.snackbar,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     isSaving.value = true;
     try {
       final data = await adminService.updateProfile({
         'name': nameController.text.trim(),
-        'email': emailController.text.trim(),
-        'phone': phoneController.text.trim(),
       });
-      if (data is Map<String, dynamic>) {
-        final updated = User.fromJson(data);
+      final profile = data is Map ? (data['profile'] ?? data) : null;
+      if (profile is Map) {
+        final updated = User.fromJson(profile.cast<String, dynamic>());
         user.value = updated;
         AdminSession.remember(updated);
       }
@@ -100,7 +114,7 @@ class AdminProfileController extends AdminBaseController {
     } on ApiException catch (error) {
       Get.log('Admin profile update failed: $error');
       Get.snackbar(
-        AdminStrings.pendingTitle,
+        AdminStrings.errorTitle,
         error.message,
         duration: AdminDurations.snackbar,
         snackPosition: SnackPosition.BOTTOM,
@@ -110,8 +124,38 @@ class AdminProfileController extends AdminBaseController {
     }
   }
 
-  /// Needs `image_picker` wiring like the traveller edit-profile screen.
-  void changePicture() => pending(AdminStrings.changePicture);
+  final isUploadingPhoto = false.obs;
+
+  Future<void> changePicture() async {
+    if (isUploadingPhoto.value) return;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        // The server caps photos at 5 MB.
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+
+      isUploadingPhoto.value = true;
+      final data = await adminService.updateProfileImage(picked.path);
+      if (data is Map) {
+        final updated = User.fromJson(data.cast<String, dynamic>());
+        user.value = updated;
+        AdminSession.remember(updated);
+      }
+    } on ApiException catch (error) {
+      Get.snackbar(
+        AdminStrings.errorTitle,
+        error.message,
+        duration: AdminDurations.snackbar,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isUploadingPhoto.value = false;
+    }
+  }
 
   Future<void> logout() async {
     try {

@@ -30,10 +30,7 @@ class AboutYouStep extends StatelessWidget {
           onChanged: (_) => controller.step.refresh(),
         ),
         const SizedBox(height: 26),
-        const _FieldLabel(
-          icon: Icons.mail_outline,
-          label: "partner's mail ID",
-        ),
+        const _FieldLabel(icon: Icons.mail_outline, label: "partner's mail ID"),
         const SizedBox(height: 12),
         PartnerTextField(
           hint: 'you@example.com',
@@ -92,8 +89,7 @@ class ProofStep extends StatelessWidget {
             children: [
               _ProofRow(
                 title: 'Add your number',
-                description:
-                    'We will sent you an otp to confirm your number.',
+                description: 'We will sent you an otp to confirm your number.',
                 isDone: controller.isPhoneVerified.value,
                 onTap: () => controller.goTo(OnboardingStep.phoneEntry),
               ),
@@ -253,8 +249,8 @@ class PhoneEntryStep extends StatelessWidget {
           final error = controller.otpError.value;
           final devCode = controller.otpDevCode.value;
           final wait = controller.secondsUntilResend.value;
-          final busy = controller.isSendingOtp.value ||
-              controller.isVerifyingOtp.value;
+          final busy =
+              controller.isSendingOtp.value || controller.isVerifyingOtp.value;
           // Read so the button re-evaluates as the number is typed.
           controller.step.value;
 
@@ -264,10 +260,13 @@ class PhoneEntryStep extends StatelessWidget {
               if (sent) ...[
                 const SizedBox(height: 30),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  decoration:
-                      PartnerDecoration.card(border: PartnerPalette.border),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 20,
+                  ),
+                  decoration: PartnerDecoration.card(
+                    border: PartnerPalette.border,
+                  ),
                   child: TextField(
                     controller: controller.phoneCode,
                     autofocus: true,
@@ -336,12 +335,12 @@ class PhoneEntryStep extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : sent
-                          ? (controller.phoneCode.text.length == 6
-                              ? controller.verifyPhoneOtp
-                              : null)
-                          : (controller.canSendOtp
-                              ? controller.sendPhoneOtp
-                              : null),
+                      ? (controller.phoneCode.text.length == 6
+                            ? controller.verifyPhoneOtp
+                            : null)
+                      : (controller.canSendOtp
+                            ? controller.sendPhoneOtp
+                            : null),
                 ),
               ),
             ],
@@ -380,9 +379,11 @@ class IdentityTypeStep extends StatelessWidget {
           style: TextStyle(color: PartnerPalette.black, fontSize: 18),
         ),
         const SizedBox(height: 20),
-        for (var index = 0;
-            index < PartnerOnboardingController.identityDocuments.length;
-            index++) ...[
+        for (
+          var index = 0;
+          index < PartnerOnboardingController.identityDocuments.length;
+          index++
+        ) ...[
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => controller.selectDocument(index),
@@ -443,6 +444,7 @@ class IdentityCaptureStep extends StatelessWidget {
       final isLicence = controller.capturingLicence.value;
       final preview = controller.capturedPreviewPath.value;
       final busy = controller.isUploadingDocument.value;
+      final agreed = controller.documentConsent.value;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -450,8 +452,8 @@ class IdentityCaptureStep extends StatelessWidget {
             title: isLicence
                 ? 'Activity licence'
                 : index == null
-                    ? 'Capture your document'
-                    : PartnerOnboardingController.identityDocuments[index],
+                ? 'Capture your document'
+                : PartnerOnboardingController.identityDocuments[index],
             subtitle: 'Capture the front side',
             alignment: CrossAxisAlignment.start,
           ),
@@ -499,7 +501,12 @@ class IdentityCaptureStep extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 20),
+          DocumentConsentBox(
+            agreed: agreed,
+            onChanged: (value) => controller.documentConsent.value = value,
+          ),
+          const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: PartnerPrimaryButton(
@@ -510,7 +517,9 @@ class IdentityCaptureStep extends StatelessWidget {
                 size: 20,
                 color: PartnerPalette.white,
               ),
-              onPressed: busy ? null : () => _pick(ImageSource.camera),
+              onPressed: busy || !agreed
+                  ? null
+                  : () => _pick(ImageSource.camera),
             ),
           ),
           const SizedBox(height: 16),
@@ -524,16 +533,79 @@ class IdentityCaptureStep extends StatelessWidget {
                 size: 20,
                 color: PartnerPalette.white,
               ),
-              onPressed: busy ? null : () => _pick(ImageSource.gallery),
+              onPressed: busy || !agreed
+                  ? null
+                  : () => _pick(ImageSource.gallery),
             ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Only the TRIPTRIVA team sees this photo, to verify your listing.',
-            style: TextStyle(color: PartnerPalette.mutedStrong, fontSize: 13),
           ),
         ],
       );
     });
+  }
+}
+
+/// Plain-language notice plus an unticked box: consent under the DPDP Act
+/// has to be informed and given by a clear action, never pre-ticked.
+class DocumentConsentBox extends StatelessWidget {
+  const DocumentConsentBox({
+    required this.agreed,
+    required this.onChanged,
+    super.key,
+  });
+
+  static const notice =
+      'We use this photo only to verify you and your business. It is stored '
+      'privately, only the TripTriva team can open it, and it is deleted when '
+      'you delete your account. Please do not upload Aadhaar.';
+  static const agreement =
+      'I agree to TripTriva keeping my ID and licence photos for verification.';
+
+  final bool agreed;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          notice,
+          style: TextStyle(
+            color: PartnerPalette.bodyDark,
+            fontSize: 13,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        InkWell(
+          onTap: () => onChanged(!agreed),
+          borderRadius: BorderRadius.circular(8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Checkbox(
+                value: agreed,
+                onChanged: (value) => onChanged(value ?? false),
+                activeColor: PartnerPalette.green,
+              ),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text(
+                    agreement,
+                    style: TextStyle(
+                      color: PartnerPalette.black,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

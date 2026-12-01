@@ -13,10 +13,10 @@ abstract final class SearchStrings {
   static const noMoreSearch = 'No more Search';
 
   static String stays(int count) => '$count+ Stays';
-  static String people(int count) =>
-      count == 1 ? '1 person' : '$count people';
+  static String people(int count) => count == 1 ? '1 person' : '$count people';
   static const searchFor = 'Search for this place';
-  static const noResults = 'No matches. Try another place or clear the filters.';
+  static const noResults =
+      'No matches. Try another place or clear the filters.';
   static const removeRecent = 'Remove from recent searches?';
 
   static const pendingTitle = 'Coming soon';
@@ -78,11 +78,17 @@ abstract final class SearchPalette {
 
 abstract final class SearchShadows {
   static final field = [
-    BoxShadow(color: SearchPalette.black.withValues(alpha: 0.2), blurRadius: 13),
+    BoxShadow(
+      color: SearchPalette.black.withValues(alpha: 0.2),
+      blurRadius: 13,
+    ),
   ];
 
   static final card = [
-    BoxShadow(color: SearchPalette.black.withValues(alpha: 0.2), blurRadius: 13),
+    BoxShadow(
+      color: SearchPalette.black.withValues(alpha: 0.2),
+      blurRadius: 13,
+    ),
   ];
 }
 

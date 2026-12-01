@@ -9,7 +9,11 @@ import 'detail_card.dart';
 /// "About" — the listing description, clipped with a white fade until the
 /// traveller taps "View more".
 class AboutSection extends StatelessWidget {
-  const AboutSection({required this.about, required this.controller, super.key});
+  const AboutSection({
+    required this.about,
+    required this.controller,
+    super.key,
+  });
 
   final String about;
   final BookingDetailController controller;
@@ -129,16 +133,10 @@ class RelatedListingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      listing.name,
-                      style: BookingDetailStyle.listingName,
-                    ),
+                    Text(listing.name, style: BookingDetailStyle.listingName),
                     if (listing.address.isNotEmpty) ...[
                       const SizedBox(height: 20),
-                      Text(
-                        listing.address,
-                        style: BookingDetailStyle.address,
-                      ),
+                      Text(listing.address, style: BookingDetailStyle.address),
                     ],
                   ],
                 ),

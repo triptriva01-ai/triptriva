@@ -19,7 +19,7 @@ import 'token_store.dart';
 /// service classes only depend on the public method signatures below.
 class ApiClient extends GetConnect {
   ApiClient({TokenStore? tokenStore})
-      : _tokenStore = tokenStore ?? Get.find<TokenStore>();
+    : _tokenStore = tokenStore ?? Get.find<TokenStore>();
 
   final TokenStore _tokenStore;
 
@@ -67,10 +67,9 @@ class ApiClient extends GetConnect {
 
     _isRefreshing = true;
     try {
-      final response = await post(
-        AuthEndpoints.refreshToken,
-        {'refreshToken': refresh},
-      );
+      final response = await post(AuthEndpoints.refreshToken, {
+        'refreshToken': refresh,
+      });
 
       final status = response.statusCode ?? 0;
       final body = response.body;
@@ -107,7 +106,9 @@ class ApiClient extends GetConnect {
     final client = HttpClient();
     try {
       Future<HttpClientResponse> send() async {
-        final request = await client.getUrl(Uri.parse('${ApiConfig.baseUrl}$path'));
+        final request = await client.getUrl(
+          Uri.parse('${ApiConfig.baseUrl}$path'),
+        );
         final token = _tokenStore.accessToken;
         if (token != null) {
           request.headers.set('Authorization', 'Bearer $token');
@@ -126,7 +127,8 @@ class ApiClient extends GetConnect {
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw ApiException(
-          message: _extractMessage(_tryJson(bytes)) ??
+          message:
+              _extractMessage(_tryJson(bytes)) ??
               'Request failed (${response.statusCode}).',
           statusCode: response.statusCode,
         );
@@ -149,10 +151,7 @@ class ApiClient extends GetConnect {
     }
   }
 
-  Future<dynamic> getRequest(
-    String path, {
-    Map<String, dynamic>? query,
-  }) async {
+  Future<dynamic> getRequest(String path, {Map<String, dynamic>? query}) async {
     final response = await get(path, query: _stringifyQuery(query));
     return _handle(response);
   }

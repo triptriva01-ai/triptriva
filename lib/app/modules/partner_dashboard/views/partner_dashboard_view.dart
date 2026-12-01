@@ -93,6 +93,12 @@ class _BookingList extends StatelessWidget {
       // list scrolls, outside this scope, so it must not read them directly.
       final bookings = controller.visibleBookings;
       final selectedCategory = controller.selectedCategory.value;
+      final emptyMessage =
+          controller.selectedBookingTab.value == BookingTab.today
+          ? (selectedCategory == 0
+                ? 'No guests arriving and no new bookings today'
+                : 'Nothing today in this category')
+          : 'No bookings in this category';
       // Read so this scope rebuilds when a guest is checked in.
       controller.confirmedIds.length;
 
@@ -107,10 +113,14 @@ class _BookingList extends StatelessWidget {
           const SizedBox(height: 18),
           Expanded(
             child: bookings.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No bookings in this category',
-                      style: PartnerStyle.rowCaption,
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        emptyMessage,
+                        textAlign: TextAlign.center,
+                        style: PartnerStyle.rowCaption,
+                      ),
                     ),
                   )
                 : ListView.separated(

@@ -33,9 +33,9 @@ class NotificationsController extends GetxController {
       final items = data is Map ? data['items'] : data;
       notifications.assignAll(
         items is List
-            ? items
-                .whereType<Map<String, dynamic>>()
-                .map(AppNotification.fromJson)
+            ? items.whereType<Map<String, dynamic>>().map(
+                AppNotification.fromJson,
+              )
             : const <AppNotification>[],
       );
       errorMessage.value = '';

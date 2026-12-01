@@ -96,7 +96,8 @@ class _Avatar extends StatelessWidget {
           return Image.network(
             url,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => const _DefaultAvatar(),
+            errorBuilder: (context, error, stackTrace) =>
+                const _DefaultAvatar(),
           );
         }),
       ),

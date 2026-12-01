@@ -14,6 +14,7 @@ class PartnerBooking {
     this.amount = 0,
     this.listingType = '',
     this.checkedInAt,
+    this.createdAt,
   });
 
   factory PartnerBooking.fromJson(Map<String, dynamic> json) {
@@ -29,6 +30,7 @@ class PartnerBooking {
       status: '${json['status'] ?? ''}'.toLowerCase(),
       amount: (json['amount'] as num?)?.toDouble() ?? 0,
       checkedInAt: DateTime.tryParse('${json['checkedInAt'] ?? ''}')?.toLocal(),
+      createdAt: DateTime.tryParse('${json['createdAt'] ?? ''}')?.toLocal(),
     );
   }
 
@@ -52,6 +54,9 @@ class PartnerBooking {
   /// When the partner checked the guest in at the venue; null until then.
   final DateTime? checkedInAt;
 
+  /// When the guest booked (the partner's local time).
+  final DateTime? createdAt;
+
   bool get isCheckedIn => checkedInAt != null;
 
   /// Completed, or confirmed with the date already passed — the same rule as
@@ -62,13 +67,23 @@ class PartnerBooking {
     return status == 'confirmed' &&
         date.isBefore(DateTime(now.year, now.month, now.day));
   }
+
   bool get isCancelled => status == 'cancelled';
 
-  bool get isToday {
+  /// The guest arrives (or the activity runs) today.
+  bool get isToday => _isTodayDate(date);
+
+  /// The guest booked today — a new booking, whatever day it is for.
+  bool get bookedToday {
+    final created = createdAt;
+    return created != null && _isTodayDate(created);
+  }
+
+  static bool _isTodayDate(DateTime value) {
     final now = DateTime.now();
-    return date.year == now.year &&
-        date.month == now.month &&
-        date.day == now.day;
+    return value.year == now.year &&
+        value.month == now.month &&
+        value.day == now.day;
   }
 
   /// "10:00 - 16:00", or empty for a whole-day booking.
@@ -79,23 +94,25 @@ class PartnerBooking {
   String get dateLabel => '${date.day} ${_months[date.month - 1]} ${date.year}';
 
   /// Short reference a guest can read out — the tail of the booking id.
-  String get shortRef =>
-      id.length <= 6 ? id.toUpperCase() : id.substring(id.length - 6).toUpperCase();
+  String get shortRef => id.length <= 6
+      ? id.toUpperCase()
+      : id.substring(id.length - 6).toUpperCase();
 
   PartnerBooking withListingType(String type) => PartnerBooking(
-        id: id,
-        listingId: listingId,
-        listingTitle: listingTitle,
-        guestName: guestName,
-        date: date,
-        slotStartTime: slotStartTime,
-        slotEndTime: slotEndTime,
-        pax: pax,
-        status: status,
-        amount: amount,
-        listingType: type,
-        checkedInAt: checkedInAt,
-      );
+    id: id,
+    listingId: listingId,
+    listingTitle: listingTitle,
+    guestName: guestName,
+    date: date,
+    slotStartTime: slotStartTime,
+    slotEndTime: slotEndTime,
+    pax: pax,
+    status: status,
+    amount: amount,
+    listingType: type,
+    checkedInAt: checkedInAt,
+    createdAt: createdAt,
+  );
 
   /// The backend sends the booked day as midnight UTC. Keep that calendar
   /// date as-is: converting to local time would move it a day west of UTC.
@@ -106,7 +123,17 @@ class PartnerBooking {
   }
 
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 }

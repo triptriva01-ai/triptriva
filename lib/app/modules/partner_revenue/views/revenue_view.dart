@@ -52,30 +52,31 @@ class RevenueView extends GetView<RevenueController> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                        Expanded(
-                          child: _MetricCard(
-                            label: 'This month total',
-                            value: RevenueController.formatRupees(
-                              controller.monthTotal.value,
-                            ),
-                            footer: _ChangeFooter(
-                              percent: controller.monthChangePercent.value,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _MetricCard(
-                            label: 'Year total',
-                            value: RevenueController.formatRupees(
-                              controller.yearTotal.value,
-                            ),
-                            footer: Text(
-                              '${controller.yearBookings.value} Bookings',
-                              style: PartnerStyle.metricLabel,
+                          Expanded(
+                            child: _MetricCard(
+                              label: 'This month total',
+                              value: RevenueController.formatRupees(
+                                controller.monthTotal.value,
+                              ),
+                              footer: _ChangeFooter(
+                                percent: controller.monthChangePercent.value,
+                                hasRevenue: controller.monthTotal.value > 0,
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _MetricCard(
+                              label: 'Year total',
+                              value: RevenueController.formatRupees(
+                                controller.yearTotal.value,
+                              ),
+                              footer: Text(
+                                '${controller.yearBookings.value} Bookings',
+                                style: PartnerStyle.metricLabel,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -193,12 +194,46 @@ class _MetricCard extends StatelessWidget {
 }
 
 class _ChangeFooter extends StatelessWidget {
-  const _ChangeFooter({required this.percent});
+  const _ChangeFooter({required this.percent, required this.hasRevenue});
 
-  final double percent;
+  /// Against the same days of last month; null when last month had nothing
+  /// to compare with.
+  final double? percent;
+
+  /// Whether this month has any revenue yet.
+  final bool hasRevenue;
 
   @override
   Widget build(BuildContext context) {
+    final percent = this.percent;
+    if (percent == null) {
+      // No percentage without last month's figure: say what it means.
+      return Row(
+        children: [
+          Icon(
+            hasRevenue ? Icons.fiber_new_outlined : Icons.remove,
+            size: 14,
+            color: hasRevenue
+                ? PartnerPalette.positive
+                : PartnerPalette.mutedStrong,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              hasRevenue ? 'First earnings vs last month' : 'No earnings yet',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PartnerStyle.metricLabel.copyWith(
+                color: hasRevenue
+                    ? PartnerPalette.positive
+                    : PartnerPalette.mutedStrong,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     final isUp = percent >= 0;
     final colour = isUp ? PartnerPalette.positive : PartnerPalette.danger;
 
@@ -247,9 +282,13 @@ class _ChartCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Revenue trend',
-                  style: TextStyle(color: Color(0xFF1A1B1F), fontSize: 16),
+                const Flexible(
+                  child: Text(
+                    'Revenue trend · last 30 days',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Color(0xFF1A1B1F), fontSize: 16),
+                  ),
                 ),
                 Row(
                   children: [
@@ -281,9 +320,10 @@ class _ChartCard extends StatelessWidget {
             child: RevenueChart(
               values: controller.chartValues.toList(),
               labels: controller.chartLabels.toList(),
+              // Today, at the right-hand end.
               highlightIndex: controller.chartValues.isEmpty
                   ? null
-                  : controller.chartValues.length ~/ 2,
+                  : controller.chartValues.length - 1,
             ),
           ),
         ],

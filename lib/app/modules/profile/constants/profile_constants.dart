@@ -10,9 +10,8 @@ abstract final class ProfileStrings {
   static const partnerBrandBold = 'triva';
   static const partnerTrail = ' partner';
   static const accountsSection = 'Accounts & Personal';
-  static const paymentMethod = 'Payment Method';
   static const language = 'Language';
-  static const feedback = 'Feedback';
+  static const customerSupport = 'Customer Support';
   static const dataPrivacy = 'Data Control & Privacy';
   static const logout = 'Log Out';
 
@@ -21,10 +20,7 @@ abstract final class ProfileStrings {
   static const navWishlist = 'Wishlist';
   static const navProfile = 'Profile';
 
-  /// Shown until `GET /api/users/profile` returns real data.
-  static const placeholderName = 'Fahad';
-  static const placeholderPhone = '8795647558';
-
+  static const errorTitle = 'Something went wrong';
   static const pendingTitle = 'Coming soon';
   static String pendingMessage(String feature) =>
       '$feature will open once the screen is built.';

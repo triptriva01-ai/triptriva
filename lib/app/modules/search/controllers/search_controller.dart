@@ -10,7 +10,9 @@ import '../../../data/services/search_service.dart';
 import '../../../data/services/wishlist_service.dart';
 import '../../../routes/app_pages.dart';
 import '../../../widgets/app_bottom_nav.dart';
+import '../../../widgets/voice_search_sheet.dart';
 import '../constants/search_constants.dart';
+import '../../../utils/dispose_later.dart';
 
 /// Opens the search screen already showing results, e.g. "View all" or a
 /// banner that targets a search.
@@ -88,7 +90,12 @@ class AppSearchController extends GetxController {
       final text = args.title ?? args.query ?? '';
       textController.text = text;
       query.value = text;
-      _runSearch(query: args.query, type: args.type, sort: args.sort, title: text);
+      _runSearch(
+        query: args.query,
+        type: args.type,
+        sort: args.sort,
+        title: text,
+      );
     }
   }
 
@@ -101,8 +108,7 @@ class AppSearchController extends GetxController {
   @override
   void onClose() {
     _debounce?.cancel();
-    textController.dispose();
-    focusNode.dispose();
+    disposeLater([textController, focusNode]);
     super.onClose();
   }
 
@@ -116,18 +122,22 @@ class AppSearchController extends GetxController {
       final recentData = data[0];
       if (recentData is List) {
         recent.assignAll(
-          recentData.whereType<Map<String, dynamic>>().map(
+          recentData
+              .whereType<Map<String, dynamic>>()
+              .map(
                 (json) => RecentSearch(
                   id: '${json['id'] ?? ''}',
                   label: '${json['query'] ?? ''}',
                 ),
-              ).where((item) => item.label.isNotEmpty),
+              )
+              .where((item) => item.label.isNotEmpty),
         );
       }
       final popular = data[1];
       if (popular is List && popular.isNotEmpty && popular.first is Map) {
-        mostSearched.value =
-            SearchSuggestion(name: '${(popular.first as Map)['name'] ?? ''}');
+        mostSearched.value = SearchSuggestion(
+          name: '${(popular.first as Map)['name'] ?? ''}',
+        );
       }
     } on ApiException catch (error) {
       Get.log('Search picks load failed: $error');
@@ -155,9 +165,11 @@ class AppSearchController extends GetxController {
       suggestions.assignAll(
         data is List
             ? data
-                .map((item) => item is Map ? '${item['name'] ?? ''}' : '$item')
-                .where((name) => name.isNotEmpty)
-                .map((name) => SearchSuggestion(name: name))
+                  .map(
+                    (item) => item is Map ? '${item['name'] ?? ''}' : '$item',
+                  )
+                  .where((name) => name.isNotEmpty)
+                  .map((name) => SearchSuggestion(name: name))
             : const <SearchSuggestion>[],
       );
     } on ApiException catch (error) {
@@ -230,9 +242,9 @@ class AppSearchController extends GetxController {
   }
 
   Future<void> openAvailable() => _show(
-        SearchStrings.available,
-        () => _searchService.available(date: _isoDate(date.value)),
-      );
+    SearchStrings.available,
+    () => _searchService.available(date: _isoDate(date.value)),
+  );
 
   Future<void> addDates() async {
     final context = Get.context;
@@ -285,17 +297,16 @@ class AppSearchController extends GetxController {
     String? type,
     String? sort,
     required String title,
-  }) =>
-      _show(title, () {
-        final params = <String, dynamic>{
-          'q': ?query,
-          'category': ?type,
-          'date': ?_isoDate(date.value),
-          'pax': ?pax.value,
-          'limit': 40,
-        };
-        return _searchService.search(params);
-      }, afterwards: query == null ? null : loadPicks);
+  }) => _show(title, () {
+    final params = <String, dynamic>{
+      'q': ?query,
+      'category': ?type,
+      'date': ?_isoDate(date.value),
+      'pax': ?pax.value,
+      'limit': 40,
+    };
+    return _searchService.search(params);
+  }, afterwards: query == null ? null : loadPicks);
 
   Future<void> _show(
     String title,
@@ -330,7 +341,7 @@ class AppSearchController extends GetxController {
   static String? _isoDate(DateTime? date) => date == null
       ? null
       : '${date.year}-${date.month.toString().padLeft(2, '0')}-'
-          '${date.day.toString().padLeft(2, '0')}';
+            '${date.day.toString().padLeft(2, '0')}';
 
   void openListing(Listing listing) =>
       Get.toNamed(Routes.LISTING_DETAIL, arguments: listing);
@@ -351,12 +362,15 @@ class AppSearchController extends GetxController {
 
   void goBack() => Get.back();
 
-  void startVoiceSearch() => Get.snackbar(
-        SearchStrings.pendingTitle,
-        SearchStrings.pendingMessage('Voice search'),
-        duration: SearchDurations.snackbar,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+  /// Listens, puts what was said in the field and searches for it.
+  Future<void> startVoiceSearch() async {
+    focusNode.unfocus();
+    final heard = await VoiceSearch.listen();
+    if (heard == null) return;
+    textController.text = heard;
+    query.value = heard;
+    submit(heard);
+  }
 
   void onTabSelected(int index) {
     switch (index) {

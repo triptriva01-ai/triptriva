@@ -39,7 +39,8 @@ class Booking {
       people: _toInt(json['people'] ?? json['pax']) ?? 0,
       date: when == null ? '${json['date'] ?? ''}' : _dayMonth(when),
       timeSlot: '${json['timeSlot'] ?? json['slot'] ?? slot}',
-      groupLabel: '${json['groupLabel'] ?? (when == null ? '' : _monthDay(when))}',
+      groupLabel:
+          '${json['groupLabel'] ?? (when == null ? '' : _monthDay(when))}',
       status: _toStatus(json['status']),
       rawStatus: '${json['status'] ?? ''}',
       listingId: '${json['listingId'] ?? ''}',
@@ -64,8 +65,18 @@ class Booking {
   bool get isCompleted => status == BookingStatus.completed;
 
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   /// "11 Mar".

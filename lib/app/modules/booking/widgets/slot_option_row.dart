@@ -37,13 +37,9 @@ class SlotOptionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           decoration: BoxDecoration(
             color: BookingPalette.white,
-            borderRadius: BorderRadius.circular(
-              BookingSizes.slotRowRadius,
-            ),
+            borderRadius: BorderRadius.circular(BookingSizes.slotRowRadius),
             border: Border.all(
-              color: isSelected
-                  ? BookingPalette.green
-                  : BookingPalette.border,
+              color: isSelected ? BookingPalette.green : BookingPalette.border,
               width: isSelected ? 2 : 1,
             ),
           ),
@@ -110,13 +106,9 @@ class RefreshingRoomRow extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: BookingPalette.white,
-          borderRadius: BorderRadius.circular(
-            BookingSizes.slotRowRadius,
-          ),
+          borderRadius: BorderRadius.circular(BookingSizes.slotRowRadius),
           border: Border.all(
-            color: isSelected
-                ? BookingPalette.green
-                : BookingPalette.border,
+            color: isSelected ? BookingPalette.green : BookingPalette.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -124,13 +116,9 @@ class RefreshingRoomRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              isSelected
-                  ? Icons.check_circle
-                  : Icons.radio_button_unchecked,
+              isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
               size: 18,
-              color: isSelected
-                  ? BookingPalette.green
-                  : BookingPalette.border,
+              color: isSelected ? BookingPalette.green : BookingPalette.border,
             ),
             const SizedBox(width: 12),
             Flexible(

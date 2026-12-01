@@ -57,7 +57,8 @@ class _FilterRowState extends State<FilterRow> {
               children: [
                 _FilterChip(
                   icon: Icons.tune,
-                  isActive: open == HomeFilterPanel.filter ||
+                  isActive:
+                      open == HomeFilterPanel.filter ||
                       controller.selectedCapacity.value != null,
                   onTap: controller.openFilters,
                 ),
@@ -112,7 +113,9 @@ class _FilterRowState extends State<FilterRow> {
           ),
           CompositedTransformFollower(
             link: _link,
-            targetAnchor: alignRight ? Alignment.bottomRight : Alignment.bottomLeft,
+            targetAnchor: alignRight
+                ? Alignment.bottomRight
+                : Alignment.bottomLeft,
             followerAnchor: alignRight ? Alignment.topRight : Alignment.topLeft,
             offset: Offset(
               alignRight ? -HomeSizes.pagePadding : HomeSizes.pagePadding,
@@ -167,7 +170,9 @@ class _FilterChip extends StatelessWidget {
           child: SizedBox(
             height: HomeSizes.filterHeight,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: label == null ? 19 : 14),
+              padding: EdgeInsets.symmetric(
+                horizontal: label == null ? 19 : 14,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,

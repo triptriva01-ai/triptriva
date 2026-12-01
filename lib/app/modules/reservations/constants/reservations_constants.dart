@@ -8,6 +8,11 @@ abstract final class ReservationsStrings {
   static const tabCompleted = 'Completed';
   static const bookingIdPrefix = 'Booking ID : ';
   static const emptyMessage = 'No bookings to show yet.';
+  static const offlineNotice =
+      "You're offline. Showing your reservations as of the last time you "
+      'were connected.';
+  static const offlineEmpty =
+      "You're offline. Connect to the internet to load your reservations.";
 
   static String people(int count) => '$count People';
 

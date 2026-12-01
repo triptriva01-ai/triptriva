@@ -2,6 +2,12 @@ import 'package:get/get.dart';
 
 import '../controllers/admin_controller.dart';
 import '../../listing_detail/controllers/listing_detail_controller.dart';
+import '../controllers/admin_partner_applications_controller.dart';
+import '../controllers/admin_support_controller.dart';
+import '../controllers/admin_broadcast_controller.dart';
+import '../controllers/admin_refunds_controller.dart';
+import '../controllers/admin_partner_statement_controller.dart';
+import '../controllers/admin_payouts_controller.dart';
 import '../controllers/admin_profile_controller.dart';
 
 class AdminRevenueBinding extends Bindings {
@@ -41,9 +47,55 @@ class AdminActivityReviewBinding extends Bindings {
   }
 }
 
+class AdminPartnerApplicationsBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminPartnerApplicationsController>(
+      AdminPartnerApplicationsController.new,
+    );
+  }
+}
+
+class AdminPayoutsBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminPayoutsController>(AdminPayoutsController.new);
+  }
+}
+
 class AdminProfileBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<AdminProfileController>(AdminProfileController.new);
+  }
+}
+
+class AdminSupportBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminSupportController>(AdminSupportController.new);
+  }
+}
+
+class AdminBroadcastBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminBroadcastController>(AdminBroadcastController.new);
+  }
+}
+
+class AdminRefundsBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminRefundsController>(AdminRefundsController.new);
+  }
+}
+
+class AdminPartnerStatementBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminPartnerStatementController>(
+      AdminPartnerStatementController.new,
+    );
   }
 }

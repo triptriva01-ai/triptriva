@@ -9,9 +9,9 @@ class NotificationService extends GetxService {
 
   /// All notifications. Filter: type (all/offers).
   Future<dynamic> getNotifications({String? type}) => _api.getRequest(
-        NotificationEndpoints.notifications,
-        query: {'type': type},
-      );
+    NotificationEndpoints.notifications,
+    query: {'type': type},
+  );
 
   Future<dynamic> markRead(String id) =>
       _api.putRequest(NotificationEndpoints.read(id));

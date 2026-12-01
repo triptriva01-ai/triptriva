@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
+import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
 
 import '../../../data/models/geo_place.dart';
@@ -14,6 +15,8 @@ import '../../../data/services/geo_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/media_service.dart';
 import '../../../data/services/partner_service.dart';
+import '../../../widgets/trip_loader.dart';
+import '../../../utils/dispose_later.dart';
 
 /// Every screen in the "Add Activity" wizard, in the order the partner walks
 /// through them. The four headline steps from the design each expand into
@@ -39,6 +42,7 @@ enum OnboardingStep {
   seasonPricing,
   discounts,
   bookingType,
+  cancellationPolicy,
   // 4 — Finish up and publish.
   finishIntro,
   aboutYou,
@@ -51,6 +55,47 @@ enum OnboardingStep {
 
 /// How a guest's reservation is accepted.
 enum PartnerBookingType { reviewFirst, instant }
+
+/// What [PartnerOnboardingController.publish] achieved.
+enum _PublishOutcome { listingSubmitted, applicationSent, applicationPending }
+
+/// The refund plan guests get when they cancel. Values match the backend's
+/// `cancellationPolicy`; the tiers are applied there (RefundCalculator).
+enum PartnerCancellationPolicy {
+  flexible(
+    title: 'Flexible policy',
+    badge: 'Customer-friendly',
+    tiers: [
+      ('7+ days before check-in', 100),
+      ('3–6 days', 75),
+      ('24–72 hours', 50),
+      ('Less than 24 hours', 0),
+      ('No-show', 0),
+    ],
+  ),
+  moderate(
+    title: 'Moderate policy',
+    tiers: [
+      ('7+ days', 100),
+      ('3–6 days', 50),
+      ('24–72 hours', 25),
+      ('Less than 24 hours', 0),
+      ('No-show', 0),
+    ],
+  );
+
+  const PartnerCancellationPolicy({
+    required this.title,
+    required this.tiers,
+    this.badge,
+  });
+
+  final String title;
+  final String? badge;
+
+  /// (when the guest cancels, % of the payment refunded).
+  final List<(String, int)> tiers;
+}
 
 /// Partner listing creation — Sheet2 Page 01 and the screens behind
 /// "Get started".
@@ -95,11 +140,13 @@ class PartnerOnboardingController extends GetxController {
     }
     _searchDebounce = Timer(const Duration(milliseconds: 350), () async {
       try {
-        suggestions.assignAll(await Get.find<GeoService>().autocomplete(
-          text.trim(),
-          sessionToken: _placesSession,
-          near: pinnedPoint.value,
-        ));
+        suggestions.assignAll(
+          await Get.find<GeoService>().autocomplete(
+            text.trim(),
+            sessionToken: _placesSession,
+            near: pinnedPoint.value,
+          ),
+        );
         locationError.value = '';
       } on ApiException catch (error) {
         suggestions.clear();
@@ -113,8 +160,10 @@ class PartnerOnboardingController extends GetxController {
   Future<void> selectSuggestion(PlaceSuggestion suggestion) async {
     suggestions.clear();
     try {
-      final place = await Get.find<GeoService>()
-          .place(suggestion.placeId, sessionToken: _placesSession);
+      final place = await Get.find<GeoService>().place(
+        suggestion.placeId,
+        sessionToken: _placesSession,
+      );
       _applyPlace(place);
     } on ApiException catch (error) {
       locationError.value = error.message;
@@ -192,7 +241,13 @@ class PartnerOnboardingController extends GetxController {
   ].obs;
 
   // ── Step 2: making it stand out ─────────────────────────────────────
-  static const essentialFacilities = ['Wifi', 'TV', 'Parking space', 'Gym', 'Air condition'];
+  static const essentialFacilities = [
+    'Wifi',
+    'TV',
+    'Parking space',
+    'Gym',
+    'Air condition',
+  ];
   static const foodFacilities = ['Breakfast', 'Meal', 'Dinner'];
   final selectedFacilities = <String>{}.obs;
 
@@ -222,6 +277,8 @@ class PartnerOnboardingController extends GetxController {
 
   final bookingType = PartnerBookingType.reviewFirst.obs;
 
+  final cancellationPolicy = PartnerCancellationPolicy.flexible.obs;
+
   // ── Step 4: verification ────────────────────────────────────────────
   final partnerNameField = TextEditingController();
   final partnerEmailField = TextEditingController();
@@ -245,12 +302,18 @@ class PartnerOnboardingController extends GetxController {
   String _otpPhone = '';
   Timer? _resendTicker;
 
+  /// Aadhaar isn't offered: a private company can't require it, and keeping
+  /// copies of it brings Aadhaar Act duties we don't need.
   static const identityDocuments = [
     'Driving licence',
-    'Aadhaar card',
-    'Pan card',
+    'PAN card',
     'Passport',
+    'Voter ID',
   ];
+
+  /// The partner's explicit agreement to TripTriva keeping their ID and
+  /// licence photos for verification (DPDP Act s.6). Uploading needs it.
+  final documentConsent = false.obs;
   final selectedDocument = RxnInt();
   final isIdentityVerified = false.obs;
   final isLicenceVerified = false.obs;
@@ -278,24 +341,21 @@ class PartnerOnboardingController extends GetxController {
       OnboardingStep.location ||
       OnboardingStep.address ||
       OnboardingStep.planDetails ||
-      OnboardingStep.slots =>
-        1,
+      OnboardingStep.slots => 1,
       OnboardingStep.standOutIntro ||
       OnboardingStep.listingName ||
       OnboardingStep.listingDetails ||
       OnboardingStep.facilities ||
-      OnboardingStep.photos =>
-        2,
+      OnboardingStep.photos => 2,
       OnboardingStep.pricingIntro ||
       OnboardingStep.basePrice ||
       OnboardingStep.seasonPricing ||
       OnboardingStep.discounts ||
-      OnboardingStep.bookingType =>
-        3,
+      OnboardingStep.bookingType ||
+      OnboardingStep.cancellationPolicy => 3,
       OnboardingStep.finishIntro ||
       OnboardingStep.aboutYou ||
-      OnboardingStep.proof =>
-        4,
+      OnboardingStep.proof => 4,
       _ => null,
     };
   }
@@ -323,10 +383,11 @@ class PartnerOnboardingController extends GetxController {
       OnboardingStep.photos => photoPaths.length >= minimumPhotos,
       OnboardingStep.aboutYou =>
         partnerNameField.text.trim().isNotEmpty &&
-            partnerEmailField.text.trim().isNotEmpty,
-      OnboardingStep.proof => isPhoneVerified.value &&
-          isIdentityVerified.value &&
-          isLicenceVerified.value,
+            isValidEmail(partnerEmailField.text),
+      OnboardingStep.proof =>
+        isPhoneVerified.value &&
+            isIdentityVerified.value &&
+            isLicenceVerified.value,
       _ => true,
     };
   }
@@ -335,7 +396,7 @@ class PartnerOnboardingController extends GetxController {
   void onClose() {
     _resendTicker?.cancel();
     _searchDebounce?.cancel();
-    for (final field in [
+    disposeLater([
       phoneCode,
       locationQuery,
       addressLine1,
@@ -349,9 +410,7 @@ class PartnerOnboardingController extends GetxController {
       partnerNameField,
       partnerEmailField,
       phoneNumber,
-    ]) {
-      field.dispose();
-    }
+    ]);
     super.onClose();
   }
 
@@ -404,10 +463,10 @@ class PartnerOnboardingController extends GetxController {
   /// The draft is restored the next time the wizard opens.
   Future<void> saveAndExit() async {
     try {
-      await _draftStorage.write(
-        key: _draftKey,
-        value: jsonEncode(_draftJson()),
-      );
+      final key = await _draftKey();
+      if (key != null) {
+        await _draftStorage.write(key: key, value: jsonEncode(_draftJson()));
+      }
     } catch (error) {
       Get.log('Saving the onboarding draft failed: $error');
     }
@@ -417,8 +476,18 @@ class PartnerOnboardingController extends GetxController {
 
   // ── Draft ───────────────────────────────────────────────────────────
 
-  static const _draftKey = 'triptriva.partnerOnboardingDraft';
   static const _draftStorage = FlutterSecureStorage();
+
+  /// The one shared key drafts used to be saved under. Whose draft it holds
+  /// can't be told, so it's deleted rather than shown to anyone.
+  static const _legacyDraftKey = 'triptriva.partnerOnboardingDraft';
+
+  /// Each account has its own draft, so someone else signing in on this
+  /// phone starts their own application. Null when no one is signed in.
+  static Future<String?> _draftKey() async {
+    final userId = (await AdminSession.ensureLoaded())?.id ?? '';
+    return userId.isEmpty ? null : '$_legacyDraftKey.$userId';
+  }
 
   @override
   void onInit() {
@@ -427,51 +496,57 @@ class PartnerOnboardingController extends GetxController {
   }
 
   Map<String, dynamic> _draftJson() => {
-        'step': step.value.name,
-        'activityType': selectedActivityType.value,
-        'location': locationQuery.text,
-        'address1': addressLine1.text,
-        'address2': addressLine2.text,
-        'city': city.text,
-        'state': state.text,
-        'pincode': pincode.text,
-        'precise': showPreciseLocation.value,
-        'guests': guests.value,
-        'bedrooms': bedrooms.value,
-        'beds': beds.value,
-        'bathrooms': bathrooms.value,
-        'slots': [
-          for (final slot in slots) {'start': slot.start, 'end': slot.end},
-        ],
-        'facilities': selectedFacilities.toList(),
-        'photos': photoPaths.toList(),
-        'title': listingTitle.text,
-        'description': listingDescription.text,
-        'instructions': instructions.toList(),
-        'basePrice': basePriceValue.value,
-        'seasonPercent': seasonPercent.value,
-        'startingDiscount': startingDiscountPercent.value,
-        'offSeasonDiscount': offSeasonDiscountPercent.value,
-        'seasonDays': seasonDays.toList(),
-        'offSeasonDays': offSeasonDays.toList(),
-        'bookingType': bookingType.value.name,
-        'partnerName': partnerNameField.text,
-        'partnerEmail': partnerEmailField.text,
-        'phone': phoneNumber.text,
-        'dialCode': dialCode.value,
-        'phoneVerified': isPhoneVerified.value,
-        'document': selectedDocument.value,
-        'identityUrl': _identityDocumentUrl,
-        'lat': pinnedPoint.value?.latitude,
-        'lng': pinnedPoint.value?.longitude,
-        'licenceUrl': _licenceDocumentUrl,
-      };
+    'step': step.value.name,
+    'activityType': selectedActivityType.value,
+    'location': locationQuery.text,
+    'address1': addressLine1.text,
+    'address2': addressLine2.text,
+    'city': city.text,
+    'state': state.text,
+    'pincode': pincode.text,
+    'precise': showPreciseLocation.value,
+    'guests': guests.value,
+    'bedrooms': bedrooms.value,
+    'beds': beds.value,
+    'bathrooms': bathrooms.value,
+    'slots': [
+      for (final slot in slots) {'start': slot.start, 'end': slot.end},
+    ],
+    'facilities': selectedFacilities.toList(),
+    'photos': photoPaths.toList(),
+    'title': listingTitle.text,
+    'description': listingDescription.text,
+    'instructions': instructions.toList(),
+    'basePrice': basePriceValue.value,
+    'seasonPercent': seasonPercent.value,
+    'startingDiscount': startingDiscountPercent.value,
+    'offSeasonDiscount': offSeasonDiscountPercent.value,
+    'seasonDays': seasonDays.toList(),
+    'offSeasonDays': offSeasonDays.toList(),
+    'bookingType': bookingType.value.name,
+    'cancellationPolicy': cancellationPolicy.value.name,
+    'partnerName': partnerNameField.text,
+    'partnerEmail': partnerEmailField.text,
+    'phone': phoneNumber.text,
+    'dialCode': dialCode.value,
+    'phoneVerified': isPhoneVerified.value,
+    'document': selectedDocument.value,
+    'identityUrl': _identityDocumentUrl,
+    'documentConsent': documentConsent.value,
+    'lat': pinnedPoint.value?.latitude,
+    'lng': pinnedPoint.value?.longitude,
+    'licenceUrl': _licenceDocumentUrl,
+  };
 
   Future<void> _restoreDraft() async {
     Map<String, dynamic> d;
     try {
-      final raw = await _draftStorage.read(key: _draftKey);
-      if (raw == null || raw.isEmpty) return;
+      await _draftStorage.delete(key: _legacyDraftKey);
+      final key = await _draftKey();
+      if (key == null) return;
+      final raw = await _draftStorage.read(key: key);
+      // Left the wizard while the draft was loading: its fields are gone.
+      if (isClosed || raw == null || raw.isEmpty) return;
       d = (jsonDecode(raw) as Map).cast<String, dynamic>();
     } catch (error) {
       Get.log('Reading the onboarding draft failed: $error');
@@ -487,8 +562,9 @@ class PartnerOnboardingController extends GetxController {
         ? (d[key] as List).whereType<String>().toList()
         : const [];
 
-    selectedActivityType.value =
-        d['activityType'] is int ? d['activityType'] as int : null;
+    selectedActivityType.value = d['activityType'] is int
+        ? d['activityType'] as int
+        : null;
     locationQuery.text = text('location');
     addressLine1.text = text('address1');
     addressLine2.text = text('address2');
@@ -517,15 +593,23 @@ class PartnerOnboardingController extends GetxController {
     instructions.assignAll(strings('instructions'));
     basePriceValue.value = number('basePrice', basePriceValue.value);
     seasonPercent.value = number('seasonPercent', seasonPercent.value);
-    startingDiscountPercent.value =
-        number('startingDiscount', startingDiscountPercent.value);
-    offSeasonDiscountPercent.value =
-        number('offSeasonDiscount', offSeasonDiscountPercent.value);
+    startingDiscountPercent.value = number(
+      'startingDiscount',
+      startingDiscountPercent.value,
+    );
+    offSeasonDiscountPercent.value = number(
+      'offSeasonDiscount',
+      offSeasonDiscountPercent.value,
+    );
     seasonDays.assignAll(strings('seasonDays'));
     offSeasonDays.assignAll(strings('offSeasonDays'));
     bookingType.value = PartnerBookingType.values.firstWhere(
       (type) => type.name == d['bookingType'],
       orElse: () => PartnerBookingType.reviewFirst,
+    );
+    cancellationPolicy.value = PartnerCancellationPolicy.values.firstWhere(
+      (policy) => policy.name == d['cancellationPolicy'],
+      orElse: () => PartnerCancellationPolicy.flexible,
     );
     partnerNameField.text = text('partnerName');
     partnerEmailField.text = text('partnerEmail');
@@ -533,8 +617,13 @@ class PartnerOnboardingController extends GetxController {
     if (text('dialCode').isNotEmpty) dialCode.value = text('dialCode');
     isPhoneVerified.value = d['phoneVerified'] == true;
     selectedDocument.value = d['document'] is int ? d['document'] as int : null;
-    _identityDocumentUrl = text('identityUrl');
-    _licenceDocumentUrl = text('licenceUrl');
+    // Only private references ("doc:…"): photos uploaded before documents
+    // became private had public links, which the server no longer accepts.
+    String document(String key) =>
+        text(key).startsWith('doc:') ? text(key) : '';
+    _identityDocumentUrl = document('identityUrl');
+    _licenceDocumentUrl = document('licenceUrl');
+    documentConsent.value = d['documentConsent'] == true;
     pinnedPoint.value = GeoPoint.tryParse(d['lat'], d['lng']);
     isIdentityVerified.value = _identityDocumentUrl.isNotEmpty;
     isLicenceVerified.value = _licenceDocumentUrl.isNotEmpty;
@@ -547,15 +636,15 @@ class PartnerOnboardingController extends GetxController {
     step.value = switch (saved) {
       OnboardingStep.phoneEntry ||
       OnboardingStep.identityType ||
-      OnboardingStep.identityCapture =>
-        OnboardingStep.proof,
+      OnboardingStep.identityCapture => OnboardingStep.proof,
       _ => saved,
     };
   }
 
   Future<void> _clearDraft() async {
     try {
-      await _draftStorage.delete(key: _draftKey);
+      final key = await _draftKey();
+      if (key != null) await _draftStorage.delete(key: key);
     } catch (error) {
       Get.log('Clearing the onboarding draft failed: $error');
     }
@@ -575,15 +664,15 @@ class PartnerOnboardingController extends GetxController {
     }
   }
 
-  void adjustGuests(int delta) => guests.value = (guests.value + delta).clamp(1, 50);
+  void adjustGuests(int delta) =>
+      guests.value = (guests.value + delta).clamp(1, 50);
   void adjustBedrooms(int delta) =>
       bedrooms.value = (bedrooms.value + delta).clamp(0, 30);
   void adjustBeds(int delta) => beds.value = (beds.value + delta).clamp(0, 50);
   void adjustBathrooms(int delta) =>
       bathrooms.value = (bathrooms.value + delta).clamp(0, 30);
 
-  void addSlot() =>
-      slots.add((start: '00 : 00 AM', end: '00 : 00 AM'));
+  void addSlot() => slots.add((start: '00 : 00 AM', end: '00 : 00 AM'));
 
   void removeSlot(int index) {
     if (slots.length > 1) {
@@ -620,6 +709,9 @@ class PartnerOnboardingController extends GetxController {
 
   void selectBookingType(PartnerBookingType type) => bookingType.value = type;
 
+  void selectCancellationPolicy(PartnerCancellationPolicy policy) =>
+      cancellationPolicy.value = policy;
+
   void toggleSeasonDay(String key, {required bool offSeason}) {
     final target = offSeason ? offSeasonDays : seasonDays;
     if (target.contains(key)) {
@@ -645,11 +737,20 @@ class PartnerOnboardingController extends GetxController {
   /// Uploads the photo of the ID or licence (purpose "document"); it is
   /// attached to the partner application for the admin to review.
   Future<void> uploadDocument(String path) async {
+    if (!documentConsent.value) {
+      _snack(
+        'Your agreement is needed',
+        'Tick the box to agree before uploading.',
+      );
+      return;
+    }
     capturedPreviewPath.value = path;
     isUploadingDocument.value = true;
     try {
-      final result =
-          await Get.find<MediaService>().upload(path, purpose: 'document');
+      final result = await Get.find<MediaService>().upload(
+        path,
+        purpose: 'document',
+      );
       final url = result is Map ? '${result['fileUrl'] ?? ''}' : '';
       if (url.isEmpty) {
         _snack('Upload failed', 'Please try again.');
@@ -762,13 +863,15 @@ class PartnerOnboardingController extends GetxController {
     return index == null ? 'stay' : _backendTypes[index];
   }
 
-  /// Sends the finished listing for review. Admin approval is what actually
-  /// makes it visible to travellers.
+  /// Sends the finished listing for review — or, for someone who isn't a
+  /// partner yet, a partner application carrying the business, which goes
+  /// live when an admin approves it.
   ///
-  /// Only partners can list. A user who isn't one yet gets a partner
-  /// application from the details they entered here instead; they add the
-  /// listing once an admin approves them.
+  /// The TripTriva loader covers the screen until the server has answered
+  /// (photo uploads included), so nothing else can be tapped meanwhile.
   Future<void> publish() async {
+    if (isSubmitting.value) return;
+
     final problem = _validate();
     if (problem != null) {
       _snack('Check your details', problem);
@@ -776,50 +879,76 @@ class PartnerOnboardingController extends GetxController {
     }
 
     isSubmitting.value = true;
+    _PublishOutcome outcome;
     try {
-      final me = await _partnerService.getProfile();
-
-      if (me['isPartner'] != true) {
-        await _applyToBecomePartner('${me['applicationStatus'] ?? 'none'}');
-        return;
-      }
-
-      // An approval after sign-in isn't on the current access token yet;
-      // a fresh one carries the partner role.
-      await _authService.refreshSession();
-
-      final imageUrls = await _uploadPhotos();
-      await _partnerService.createListing(_listingPayload(imageUrls));
-
-      _partnerService.clearCache();
-      await _clearDraft();
-      Get.back(result: true);
-      _snack(
-        'Submitted',
-        'Your listing is under review. We will notify you once it is approved.',
-      );
+      outcome = await TripLoader.during(_submit);
     } on ApiException catch (error) {
-      _snack('Could not submit', error.message);
+      _snack('Could not submit', friendlySubmitError(error.message));
+      return;
     } finally {
       isSubmitting.value = false;
     }
+
+    // Navigate only once the loader has closed: closing the wizard from
+    // inside it would pop the loader instead.
+    switch (outcome) {
+      case _PublishOutcome.listingSubmitted:
+        Get.back(result: true);
+        _snack(
+          'Submitted',
+          'Your listing is under review. We will notify you once it is approved.',
+        );
+      case _PublishOutcome.applicationSent:
+        Get.back(result: true);
+        _snack(
+          'Application sent',
+          'We are reviewing your business. Once approved, it goes live for '
+              'guests automatically.',
+        );
+      case _PublishOutcome.applicationPending:
+        _snack(
+          'Application in review',
+          'Your partner application is still being reviewed. You can add '
+              'listings once it is approved.',
+        );
+    }
   }
 
-  Future<void> _applyToBecomePartner(String status) async {
-    if (status == 'pending') {
-      _snack(
-        'Application in review',
-        'Your partner application is still being reviewed. You can add '
-            'listings once it is approved.',
-      );
-      return;
+  /// The network part of [publish]; runs under the loader.
+  Future<_PublishOutcome> _submit() async {
+    final me = await _partnerService.getProfile();
+
+    if (me['isPartner'] != true) {
+      if ('${me['applicationStatus'] ?? 'none'}' == 'pending') {
+        return _PublishOutcome.applicationPending;
+      }
+      await _applyToBecomePartner();
+      return _PublishOutcome.applicationSent;
     }
 
+    // An approval after sign-in isn't on the current access token yet;
+    // a fresh one carries the partner role.
+    await _authService.refreshSession();
+
+    final imageUrls = await _uploadPhotos();
+    await _partnerService.createListing(_listingPayload(imageUrls));
+
+    _partnerService.clearCache();
+    await _clearDraft();
+    return _PublishOutcome.listingSubmitted;
+  }
+
+  Future<void> _applyToBecomePartner() async {
+    // The business goes with the application: approval publishes it, so the
+    // partner doesn't have to submit it again afterwards.
+    final imageUrls = await _uploadPhotos();
+
     await _partnerService.apply({
+      'listing': _listingPayload(imageUrls),
       'businessName': listingTitle.text.trim(),
       'listingTypes': [_backendType],
       'contactName': partnerNameField.text.trim(),
-      'contactPhone': '+${dialCode.value}${phoneNumber.text.trim()}',
+      'contactPhone': '+${dialCode.value}$_phoneDigits',
       'contactEmail': partnerEmailField.text.trim(),
       'addressLine': _addressLine,
       'city': city.text.trim(),
@@ -831,21 +960,10 @@ class PartnerOnboardingController extends GetxController {
         if (_identityDocumentUrl.isNotEmpty) _identityDocumentUrl,
         if (_licenceDocumentUrl.isNotEmpty) _licenceDocumentUrl,
       ],
+      'documentConsent': documentConsent.value,
     });
 
-    // The listing itself is only created after approval: keep what was
-    // entered so "Add Activity" reopens with it filled in.
-    try {
-      await _draftStorage.write(key: _draftKey, value: jsonEncode(_draftJson()));
-    } catch (error) {
-      Get.log('Saving the onboarding draft failed: $error');
-    }
-    Get.back(result: true);
-    _snack(
-      'Application sent',
-      'We are reviewing your partner application. Once approved, open Add '
-          'Activity again — your details are saved — and publish.',
-    );
+    await _clearDraft();
   }
 
   /// Photos go up first: a listing may only reference the partner's own uploads.
@@ -865,16 +983,18 @@ class PartnerOnboardingController extends GetxController {
     return index == null ? null : identityDocuments[index];
   }
 
-  String get _addressLine => [addressLine1.text, addressLine2.text]
-      .map((line) => line.trim())
-      .where((line) => line.isNotEmpty)
-      .join(', ');
+  String get _addressLine => [
+    addressLine1.text,
+    addressLine2.text,
+  ].map((line) => line.trim()).where((line) => line.isNotEmpty).join(', ');
 
   /// Mirrors the backend's rules so the partner gets a clear message before
   /// anything is uploaded.
   String? _validate() {
     final title = listingTitle.text.trim();
-    if (title.length < 5) return 'The listing name needs at least 5 characters.';
+    if (title.length < 5) {
+      return 'The listing name needs at least 5 characters.';
+    }
     if (listingDescription.text.trim().length < 20) {
       return 'The description needs at least 20 characters.';
     }
@@ -884,8 +1004,47 @@ class PartnerOnboardingController extends GetxController {
       return 'Enter a 6-digit PIN code.';
     }
     if (basePriceValue.value <= 0) return 'Set a base price.';
+    if (listingDescription.text.trim().length > descriptionMaxLength) {
+      return 'Keep the description under $descriptionMaxLength characters.';
+    }
+    if (partnerNameField.text.trim().isEmpty) return 'Enter your name.';
+    if (!isValidEmail(partnerEmailField.text)) {
+      return 'Enter a valid email address, like name@example.com.';
+    }
+    if (_phoneDigits.length < 10) {
+      return 'Enter your 10-digit mobile number.';
+    }
     return null;
   }
+
+  /// The server names fields ("contactPhone must be…"); say it in plain words.
+  static String friendlySubmitError(String message) {
+    final m = message.toLowerCase();
+    if (m.contains('pincode'))
+      return 'Enter a 6-digit PIN code in your address.';
+    if (m.contains('contactphone'))
+      return 'Check your mobile number: 10 digits.';
+    if (m.contains('contactemail')) {
+      return 'Enter a valid email address, like name@example.com.';
+    }
+    if (m.contains('contactname')) return 'Enter your name.';
+    if (m.contains('city')) return 'Enter the city in your address.';
+    if (m.contains('state')) return 'Enter the state in your address.';
+    if (m.contains('description')) {
+      return 'Keep the description under $descriptionMaxLength characters.';
+    }
+    if (m.contains('businessname')) return 'Check the listing name.';
+    return message;
+  }
+
+  /// Longest description an application accepts (the server's limit).
+  static const descriptionMaxLength = 1000;
+
+  /// The mobile number without spaces or dashes — what was verified.
+  String get _phoneDigits => phoneNumber.text.replaceAll(RegExp(r'\D'), '');
+
+  static bool isValidEmail(String value) =>
+      RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(value.trim());
 
   Map<String, dynamic> _listingPayload(List<String> imageUrls) {
     final slotTimes = slots
@@ -912,6 +1071,7 @@ class PartnerOnboardingController extends GetxController {
       'images': imageUrls,
       'amenities': selectedFacilities.toList(),
       'houseRules': instructions.toList(),
+      'cancellationPolicy': cancellationPolicy.value.name,
       // The first slot's window, as the listing's check-in/out times.
       if (slotTimes.isNotEmpty) 'checkInTime': slotTimes.first.start,
       if (slotTimes.isNotEmpty) 'checkOutTime': slotTimes.first.end,
@@ -921,8 +1081,10 @@ class PartnerOnboardingController extends GetxController {
   /// "09 : 30 PM" → "21:30"; null for the untouched "00 : 00 AM" placeholder
   /// or anything unparseable.
   static String? _to24h(String value) {
-    final match = RegExp(r'^(\d{1,2})\s*:\s*(\d{2})\s*(AM|PM)$', caseSensitive: false)
-        .firstMatch(value.trim());
+    final match = RegExp(
+      r'^(\d{1,2})\s*:\s*(\d{2})\s*(AM|PM)$',
+      caseSensitive: false,
+    ).firstMatch(value.trim());
     if (match == null) return null;
     var hour = int.parse(match.group(1)!);
     final minute = int.parse(match.group(2)!);

@@ -29,11 +29,10 @@ class SlotService extends GetxService {
     required String listingId,
     required String date,
     required String slotId,
-  }) =>
-      _api.postRequest(
-        SlotEndpoints.freeze,
-        body: {'listingId': listingId, 'date': date, 'slotId': slotId},
-      );
+  }) => _api.postRequest(
+    SlotEndpoints.freeze,
+    body: {'listingId': listingId, 'date': date, 'slotId': slotId},
+  );
 
   Future<dynamic> getFreezeStatus(String freezeId) =>
       _api.getRequest(SlotEndpoints.freezeStatus(freezeId));

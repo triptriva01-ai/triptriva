@@ -82,14 +82,13 @@ class _SplashStage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         CustomPaint(
-          painter: _DashesPainter(
-            t: t,
-            scale: scale,
-          ),
+          painter: _DashesPainter(t: t, scale: scale),
         ),
         for (var i = 0; i < _orbitIcons.length; i++)
           _orbitIcon(_orbitIcons[i], i),
-        CustomPaint(painter: _BurstPainter(t: t, scale: scale)),
+        CustomPaint(
+          painter: _BurstPainter(t: t, scale: scale),
+        ),
         _pin(),
         _wordmark(),
       ],
@@ -99,7 +98,8 @@ class _SplashStage extends StatelessWidget {
   /// Tent, paraglider, compass and houseboat: fly in from further out, hold,
   /// then get pulled into the pin.
   Widget _orbitIcon(_OrbitIcon icon, int index) {
-    final inStart = SplashTimeline.orbitInStart + index * SplashTimeline.stagger;
+    final inStart =
+        SplashTimeline.orbitInStart + index * SplashTimeline.stagger;
     final flyIn = _phase(
       inStart,
       inStart + SplashTimeline.orbitInLength,
@@ -183,23 +183,23 @@ class _SplashStage extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Transform.translate(
-                offset: Offset(-slide, 0),
-                child: Text(
-                  'trip',
-                  style: style.copyWith(fontWeight: FontWeight.w300),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Transform.translate(
+                  offset: Offset(-slide, 0),
+                  child: Text(
+                    'trip',
+                    style: style.copyWith(fontWeight: FontWeight.w300),
+                  ),
                 ),
-              ),
-              Transform.translate(
-                offset: Offset(slide, 0),
-                child: Text(
-                  'trivia',
-                  style: style.copyWith(fontWeight: FontWeight.w700),
+                Transform.translate(
+                  offset: Offset(slide, 0),
+                  child: Text(
+                    'trivia',
+                    style: style.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-            ],
+              ],
             ),
           ),
         ),

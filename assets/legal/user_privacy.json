@@ -1,0 +1,339 @@
+{
+ "title": "TripTriva - User Privacy Policy",
+ "blocks": [
+  {
+   "type": "paragraph",
+   "text": "This Privacy Policy explains what personal data TripTriva collects from Users, why, who it is shared with, and the rights you have over it. It is issued under the Digital Personal Data Protection Act, 2023 (\"DPDP Act\") and the Information Technology Act, 2000 and its rules. It applies to the TripTriva app, website and related services (\"Services\"), and should be read with the User Terms & Conditions."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva Private Limited (\"TripTriva\", \"we\", \"us\") is the Data Fiduciary for your personal data."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva Private Limited"
+  },
+  {
+   "type": "paragraph",
+   "text": "Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524"
+  },
+  {
+   "type": "paragraph",
+   "text": "CIN: U79110KL2026PTC106204"
+  },
+  {
+   "type": "paragraph",
+   "text": "By creating an account or using the Services, you consent to the processing described here. You can withdraw that consent at any time (see section 6)."
+  },
+  {
+   "type": "paragraph",
+   "text": "If you also list a stay or activity on TripTriva as a Partner, the Partner Privacy Policy covers the business, identity, licence and payout details you give for that."
+  },
+  {
+   "type": "heading",
+   "text": "1. Personal data we collect"
+  },
+  {
+   "type": "paragraph",
+   "text": "We collect only what we need to run your account and bookings."
+  },
+  {
+   "type": "table",
+   "rows": [
+    [
+     "Type",
+     "What it includes",
+     "Where it comes from"
+    ],
+    [
+     "Account",
+     "Name, email address, mobile number, profile photo, preferred language",
+     "You, when you sign up or edit your profile"
+    ],
+    [
+     "Sign-in",
+     "One-time codes (OTP); your Google or Apple account name and email if you use those",
+     "You, Google, Apple"
+    ],
+    [
+     "Bookings",
+     "Listing booked, dates, time slot, number of guests, amount paid, cancellations, refunds, booking ID",
+     "Created when you book"
+    ],
+    [
+     "Payments",
+     "Payment status and reference from our payment provider; saved methods: card network, last 4 digits, expiry, name on card, UPI ID",
+     "You and our payment provider. Full card numbers, CVV and UPI PINs are entered on the payment provider's page and never reach TripTriva"
+    ],
+    [
+     "Location",
+     "Your device location, only while the app is open and only if you allow it",
+     "Your device"
+    ],
+    [
+     "Photos",
+     "Pictures you choose or take for your profile or a review",
+     "Your device, with your permission"
+    ],
+    [
+     "Activity",
+     "Searches, wishlist, reviews and ratings, notifications",
+     "Your use of the app"
+    ],
+    [
+     "Support",
+     "Messages you send to Customer Support or the Grievance Officer",
+     "You"
+    ],
+    [
+     "Device",
+     "Device and app version, push notification token, and technical logs",
+     "Your device"
+    ]
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "We do not collect sensitive data such as health, religion, caste, biometric or financial account passwords."
+  },
+  {
+   "type": "heading",
+   "text": "2. How we use your data"
+  },
+  {
+   "type": "paragraph",
+   "text": "We use your personal data on the basis of your consent, or for a legitimate use the DPDP Act allows (such as meeting a legal duty). We use it to:"
+  },
+  {
+   "type": "paragraph",
+   "text": "• Create and secure your account, and sign you in."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Show stays and activities near you, if you allow location."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Make, confirm, change and cancel bookings, and send confirmations and reminders."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Take payments, issue invoices, and process refunds."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Answer your support requests and grievances."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Prevent fraud, misuse and unauthorised access."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Keep tax, accounting and legal records, and respond to lawful requests from authorities."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Improve the app using usage information."
+  },
+  {
+   "type": "paragraph",
+   "text": "We do not sell your personal data, and we do not use it for third-party advertising."
+  },
+  {
+   "type": "heading",
+   "text": "3. Who we share it with"
+  },
+  {
+   "type": "paragraph",
+   "text": "We share personal data only as needed to deliver the Services, and each recipient may use it only for that purpose."
+  },
+  {
+   "type": "table",
+   "rows": [
+    [
+     "Recipient",
+     "What they receive",
+     "Why"
+    ],
+    [
+     "The Partner you book with",
+     "Your name, phone number, booking details and number of guests",
+     "To host you and deliver the service"
+    ],
+    [
+     "Payment provider (Razorpay)",
+     "Payment amount and the details you enter on its page",
+     "To take payments and send refunds back to the method you paid with"
+    ],
+    [
+     "Sign-in providers (Google, Apple)",
+     "Only what is needed to confirm your sign-in",
+     "If you choose to sign in with them"
+    ],
+    [
+     "Maps and location services (Google)",
+     "Search text and map locations",
+     "To show places and directions"
+    ],
+    [
+     "SMS and email providers",
+     "Your phone number or email address and the message",
+     "To send one-time codes and booking messages"
+    ],
+    [
+     "Cloud hosting and IT providers",
+     "Data stored on or passing through their systems",
+     "To run the app securely"
+    ],
+    [
+     "Government and law enforcement",
+     "Data a law or a lawful order requires",
+     "To comply with law"
+    ]
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "Foreign nationals: Partners must report your stay to the authorities (Form C) using the details you provide at check-in."
+  },
+  {
+   "type": "paragraph",
+   "text": "If TripTriva is merged, acquired or restructured, your data may pass to the new owner under this Policy."
+  },
+  {
+   "type": "heading",
+   "text": "4. How long we keep it"
+  },
+  {
+   "type": "paragraph",
+   "text": "We keep personal data only while your account is active or a law requires it."
+  },
+  {
+   "type": "table",
+   "rows": [
+    [
+     "Data",
+     "Kept for"
+    ],
+    [
+     "Account, wishlist, search history, saved payment methods, notifications, support messages",
+     "Until you delete your account"
+    ],
+    [
+     "One-time sign-in codes",
+     "A few minutes"
+    ],
+    [
+     "Booking, payment, invoice and refund records",
+     "Up to 8 years, as required by tax and company law, without your profile"
+    ],
+    [
+     "Reviews",
+     "Stay on the listing after you delete your account, shown as \"Triptriva guest\""
+    ],
+    [
+     "Data needed for a dispute, investigation or legal claim",
+     "Until it is resolved"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "5. Security and storage"
+  },
+  {
+   "type": "paragraph",
+   "text": "We protect your data with encrypted connections (HTTPS), access controls and restricted staff access. Sign-in tokens on your phone are kept in the device's secure storage. No system is completely secure, so please keep your phone and sign-in codes private."
+  },
+  {
+   "type": "paragraph",
+   "text": "So you can see your profile and reservations without an internet connection, the app keeps a copy of them in its private storage on your phone. Other apps cannot read it, and it is deleted when you sign out or delete your account."
+  },
+  {
+   "type": "paragraph",
+   "text": "Your data is stored on servers in [India / country of hosting — to confirm]. If a personal data breach affects you, we will tell you and the Data Protection Board of India as the DPDP Act requires."
+  },
+  {
+   "type": "heading",
+   "text": "6. Your rights"
+  },
+  {
+   "type": "paragraph",
+   "text": "Under the DPDP Act you can:"
+  },
+  {
+   "type": "table",
+   "rows": [
+    [
+     "Right",
+     "How to use it"
+    ],
+    [
+     "Know what we hold and who we shared it with",
+     "Email the Grievance Officer; we reply within 30 days"
+    ],
+    [
+     "Correct or update your data",
+     "Profile → Edit Profile, or email the Grievance Officer"
+    ],
+    [
+     "Delete your account and personal data",
+     "Profile → Data Control & Privacy → Delete my account. Upcoming trips must be completed or cancelled first"
+    ],
+    [
+     "Withdraw consent",
+     "Delete your account, or turn off location and photo permissions in your phone settings. This does not affect processing already done"
+    ],
+    [
+     "Nominate someone to act for you if you die or become incapacitated",
+     "Email the Grievance Officer"
+    ],
+    [
+     "Raise a grievance",
+     "Contact the Grievance Officer (section 8)"
+    ]
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "If you are not satisfied with our response, you may complain to the Data Protection Board of India."
+  },
+  {
+   "type": "heading",
+   "text": "7. Children, permissions and changes"
+  },
+  {
+   "type": "paragraph",
+   "text": "Children: You must be 18 or older to create an account. Minors may take part only on a booking made by a parent or guardian, who provides any details needed about them. We do not knowingly create accounts for children; if we learn of one, we delete it."
+  },
+  {
+   "type": "paragraph",
+   "text": "App permissions: The app asks for location, and on iPhone for camera and photos. Each is optional and can be changed any time in your phone settings. Turning one off only disables the feature that needs it."
+  },
+  {
+   "type": "paragraph",
+   "text": "Cookies and analytics: Our website may use essential cookies, and we may use basic analytics to understand how the app is used. We do not use them for third-party advertising."
+  },
+  {
+   "type": "paragraph",
+   "text": "Changes: We may update this Policy. We will tell you about material changes in the app or by email before they take effect."
+  },
+  {
+   "type": "heading",
+   "text": "8. Grievance Officer and contact"
+  },
+  {
+   "type": "paragraph",
+   "text": "Grievance Officer: [Name], [Designation], grievance@triptriva.com, [Phone]. We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva Private Limited, Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524. Email: [Official Support Email] | Phone: [Official Support Number]"
+  },
+  {
+   "type": "paragraph",
+   "text": "© 2026 TripTriva Private Limited. All Rights Reserved."
+  }
+ ]
+}

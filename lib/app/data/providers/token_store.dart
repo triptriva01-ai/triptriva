@@ -1,6 +1,8 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 
+import 'offline_cache.dart';
+
 /// Holds the auth tokens used by [ApiClient] to authenticate requests, and
 /// persists them so the user stays signed in across app restarts.
 ///
@@ -63,9 +65,12 @@ class TokenStore extends GetxService {
     await _storage.write(key: _accessKey, value: accessToken);
   }
 
+  /// Ends the session on this phone, including the offline copy of the
+  /// account's data.
   Future<void> clear() async {
     _accessToken = null;
     _refreshToken = null;
+    await OfflineCache.maybe?.clear();
 
     try {
       await _storage.delete(key: _accessKey);

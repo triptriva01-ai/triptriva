@@ -250,7 +250,11 @@ class _BookingIdRow extends StatelessWidget {
 
     return Column(
       children: [
-        const Divider(color: BookingDetailPalette.rule, thickness: 2, height: 2),
+        const Divider(
+          color: BookingDetailPalette.rule,
+          thickness: 2,
+          height: 2,
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Row(
@@ -284,7 +288,11 @@ class _BookingIdRow extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(color: BookingDetailPalette.rule, thickness: 2, height: 2),
+        const Divider(
+          color: BookingDetailPalette.rule,
+          thickness: 2,
+          height: 2,
+        ),
         if (detail.checkInCode.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -354,7 +362,11 @@ class _ReviewPrompt extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Divider(color: BookingDetailPalette.rule, thickness: 2, height: 2),
+        const Divider(
+          color: BookingDetailPalette.rule,
+          thickness: 2,
+          height: 2,
+        ),
       ],
     );
   }
@@ -375,8 +387,7 @@ class _BulletCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var index = 0; index < items.length; index++) ...[
-            if (index > 0)
-              const SizedBox(height: BookingDetailSizes.bulletGap),
+            if (index > 0) const SizedBox(height: BookingDetailSizes.bulletGap),
             BulletRow(label: items[index]),
           ],
         ],

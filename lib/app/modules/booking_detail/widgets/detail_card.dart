@@ -53,7 +53,11 @@ class DetailLinkRow extends StatelessWidget {
 
 /// Square listing photo with a neutral placeholder.
 class DetailThumbnail extends StatelessWidget {
-  const DetailThumbnail({required this.imageUrl, required this.size, super.key});
+  const DetailThumbnail({
+    required this.imageUrl,
+    required this.size,
+    super.key,
+  });
 
   final String imageUrl;
   final double size;

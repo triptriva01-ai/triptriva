@@ -33,7 +33,8 @@ class Listing {
       rating: _toDouble(json['rating']) ?? _toDouble(json['avgRating']) ?? 0,
       price: price,
       originalPrice: original,
-      discountPercent: _toInt(json['discountPercent']) ??
+      discountPercent:
+          _toInt(json['discountPercent']) ??
           (original != null && original > price && original > 0
               ? ((original - price) * 100 / original).round()
               : null),
