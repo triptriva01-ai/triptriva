@@ -5,7 +5,4 @@ abstract final class PartnerStrings {
   static const allBookings = 'All Bookings';
   static const emptyMessage = 'Currently no activities available';
   static const addManualSlot = 'Add Manual Slot';
-
-  /// Shown until `GET /api/partners/me` returns real data.
-  static const placeholderName = 'Akhil';
 }

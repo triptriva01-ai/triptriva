@@ -77,8 +77,7 @@ class ManualBookingView extends GetView<ManualBookingController> {
                       final selectedKey = selected == null
                           ? null
                           : ManualBookingController.keyFor(selected);
-                      final availability =
-                          Map<String, SlotAvailability>.from(
+                      final availability = Map<String, SlotAvailability>.from(
                         controller.availability,
                       );
 
@@ -87,11 +86,8 @@ class ManualBookingView extends GetView<ManualBookingController> {
                         onPreviousMonth: controller.previousMonth,
                         onNextMonth: controller.nextMonth,
                         onDayTap: controller.selectDate,
-                        styleFor: (day) => _styleForDay(
-                          day,
-                          selectedKey,
-                          availability,
-                        ),
+                        styleFor: (day) =>
+                            _styleForDay(day, selectedKey, availability),
                       );
                     }),
                     const SizedBox(height: 24),
@@ -133,15 +129,16 @@ class ManualBookingView extends GetView<ManualBookingController> {
 
     return switch (availability[key] ?? SlotAvailability.open) {
       SlotAvailability.fullyFilled => const DayStyle(
-          fill: PartnerPalette.hairline,
-          textColor: PartnerPalette.white,
-        ),
-      SlotAvailability.offer =>
-        const DayStyle(textColor: PartnerPalette.headerGreen),
-      SlotAvailability.season =>
-        const DayStyle(textColor: PartnerPalette.blue),
-      SlotAvailability.closed =>
-        const DayStyle(textColor: PartnerPalette.hairline),
+        fill: PartnerPalette.hairline,
+        textColor: PartnerPalette.white,
+      ),
+      SlotAvailability.offer => const DayStyle(
+        textColor: PartnerPalette.headerGreen,
+      ),
+      SlotAvailability.season => const DayStyle(textColor: PartnerPalette.blue),
+      SlotAvailability.closed => const DayStyle(
+        textColor: PartnerPalette.hairline,
+      ),
       SlotAvailability.open => const DayStyle(),
     };
   }
@@ -184,8 +181,9 @@ class _ListingPicker extends StatelessWidget {
                   ChoiceChip(
                     label: Text(listing.name),
                     selected: listing.id == selected?.id,
-                    selectedColor:
-                        PartnerPalette.headerGreen.withValues(alpha: 0.15),
+                    selectedColor: PartnerPalette.headerGreen.withValues(
+                      alpha: 0.15,
+                    ),
                     onSelected: (_) => controller.selectListing(listing),
                   ),
               ],
@@ -227,8 +225,9 @@ class _Sessions extends StatelessWidget {
                           : '${session.label}  ·  full',
                     ),
                     selected: session.id == selectedId,
-                    selectedColor:
-                        PartnerPalette.headerGreen.withValues(alpha: 0.15),
+                    selectedColor: PartnerPalette.headerGreen.withValues(
+                      alpha: 0.15,
+                    ),
                     onSelected: session.isAvailable
                         ? (_) => controller.selectSession(session)
                         : null,

@@ -3,12 +3,20 @@
     <!-- "Choose current location" on the partner address picker. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Phone notifications (Android 13+ asks the user), and buzzing for a
+         partner's new-booking alarm. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Voice search (asked the first time the mic is tapped). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Trip reminders survive a phone restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- usesCleartextTraffic: the dev API server speaks plain HTTP on port
          5080 and Android 9+ blocks cleartext by default.
          TODO(release): remove it and serve the API over HTTPS, or narrow it
          with a network security config. -->
     <application
-        android:label="trip_trivia"
+        android:label="TripTriva"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:usesCleartextTraffic="true">
@@ -33,6 +41,31 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Shared listing links open the app (Android App Links). Verified
+                 against https://triptriva.com/.well-known/assetlinks.json,
+                 served by share-web once ANDROID_PACKAGE and the signing
+                 fingerprint are set there. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="triptriva.com"/>
+                <data android:host="www.triptriva.com"/>
+                <data android:pathPrefix="/stay/"/>
+                <data android:pathPrefix="/houseboat/"/>
+                <data android:pathPrefix="/adventure/"/>
+            </intent-filter>
+            <!-- triptriva://listing/<id>?action=book — the share page's "Book now". -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="triptriva" android:host="listing"/>
+            </intent-filter>
+            <!-- The app opens these links itself (ListingLinks); Flutter's own
+                 deep-link routing would try "/stay/…" as a route name. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Google Maps SDK key, from MAPS_API_KEY in android/local.properties
              (see android/app/build.gradle.kts). Restrict it in Google Cloud to
@@ -40,6 +73,29 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${mapsApiKey}"/>
+        <!-- Fire scheduled trip reminders, and re-schedule them after a restart. -->
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- Notifications Android draws itself (app closed) go on this channel,
+             which the app creates at start-up. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="general"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_green"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -55,6 +111,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Voice search uses the phone's speech recognition service. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- Admin "Email" button on support queries (mailto: links). -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="mailto"/>
         </intent>
         <!-- Customer Support "call" buttons (url_launcher tel: links). -->
         <intent>

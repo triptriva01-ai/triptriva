@@ -65,21 +65,15 @@ class _Settings extends StatelessWidget {
         ),
         const SizedBox(height: 30),
         _SettingsRow(
-          icon: Icons.credit_card,
-          label: AdminStrings.paymentMethod,
-          onTap: () => Get.toNamed(Routes.PAYMENT_METHODS),
-        ),
-        const _RowDivider(),
-        _SettingsRow(
           icon: Icons.language,
           label: AdminStrings.language,
           onTap: () => Get.toNamed(Routes.LANGUAGE),
         ),
         const _RowDivider(),
         _SettingsRow(
-          icon: Icons.chat_bubble_outline,
-          label: AdminStrings.feedbacks,
-          onTap: () => Get.toNamed(Routes.FEEDBACK),
+          icon: Icons.campaign_outlined,
+          label: AdminStrings.broadcast,
+          onTap: () => Get.toNamed(Routes.ADMIN_BROADCAST),
         ),
         const _RowDivider(),
         const SizedBox(height: 40),
@@ -124,16 +118,17 @@ class _EditForm extends StatelessWidget {
           controller: controller.nameController,
         ),
         const SizedBox(height: 22),
+        // Fixed: the admin email is what opens this panel.
         _Field(
           label: AdminStrings.fieldEmail,
           controller: controller.emailController,
-          keyboardType: TextInputType.emailAddress,
+          readOnly: true,
         ),
         const SizedBox(height: 22),
         _Field(
           label: AdminStrings.fieldPhone,
           controller: controller.phoneController,
-          keyboardType: TextInputType.phone,
+          readOnly: true,
         ),
         const SizedBox(height: 40),
         Center(
@@ -178,9 +173,7 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AdminGradients.profileCard,
         borderRadius: BorderRadius.circular(AdminSizes.sheetRadius),
-        boxShadow: const [
-          BoxShadow(color: Color(0x1A000000), blurRadius: 24),
-        ],
+        boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 24)],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -190,9 +183,7 @@ class _ProfileCard extends StatelessWidget {
             decoration: const BoxDecoration(
               color: AdminPalette.white,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: Color(0x1A000000), blurRadius: 24),
-              ],
+              boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 24)],
             ),
             child: AdminAvatar(imageUrl: avatarUrl, size: 138),
           ),
@@ -346,12 +337,12 @@ class _Field extends StatelessWidget {
   const _Field({
     required this.label,
     required this.controller,
-    this.keyboardType,
+    this.readOnly = false,
   });
 
   final String label;
   final TextEditingController controller;
-  final TextInputType? keyboardType;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -374,8 +365,13 @@ class _Field extends StatelessWidget {
           ),
           child: TextField(
             controller: controller,
-            keyboardType: keyboardType,
-            style: AdminStyle.fieldValue,
+            keyboardType: TextInputType.name,
+            readOnly: readOnly,
+            style: readOnly
+                ? AdminStyle.fieldValue.copyWith(
+                    color: AdminPalette.navInactive,
+                  )
+                : AdminStyle.fieldValue,
             decoration: const InputDecoration(
               isDense: true,
               border: InputBorder.none,

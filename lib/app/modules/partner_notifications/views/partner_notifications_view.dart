@@ -6,8 +6,7 @@ import '../../../widgets/partner/partner_theme.dart';
 import '../controllers/partner_notifications_controller.dart';
 
 /// Partner notification centre — booking, payment and offer updates.
-class PartnerNotificationsView
-    extends GetView<PartnerNotificationsController> {
+class PartnerNotificationsView extends GetView<PartnerNotificationsController> {
   const PartnerNotificationsView({super.key});
 
   @override
@@ -18,22 +17,20 @@ class PartnerNotificationsView
         child: Column(
           children: [
             const SizedBox(height: 12),
-            PartnerPageHeader(
-              title: 'Notification',
-              onBack: controller.goBack,
-            ),
+            PartnerPageHeader(title: 'Notification', onBack: controller.goBack),
             const SizedBox(height: 30),
             Obx(
               () => Row(
                 children: [
-                  for (var index = 0;
-                      index < NotificationTab.values.length;
-                      index++)
+                  for (
+                    var index = 0;
+                    index < NotificationTab.values.length;
+                    index++
+                  )
                     Expanded(
                       child: _Tab(
                         label: index == 0 ? 'All' : 'Offers',
-                        isActive:
-                            controller.selectedTab.value.index == index,
+                        isActive: controller.selectedTab.value.index == index,
                         onTap: () => controller.selectTabAt(index),
                       ),
                     ),
@@ -140,9 +137,7 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: PartnerSizes.pagePadding,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: PartnerSizes.pagePadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

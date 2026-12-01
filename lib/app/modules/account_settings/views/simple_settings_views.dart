@@ -1,102 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/partner/partner_primary_button.dart';
 import '../../../widgets/partner/partner_theme.dart';
 import '../constants/account_settings_constants.dart';
 import '../controllers/account_settings_controllers.dart';
 import '../widgets/settings_widgets.dart';
-
-// ─────────────────────────────── Feedback ───────────────────────────────
-
-class FeedbackView extends GetView<FeedbackController> {
-  const FeedbackView({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return SettingsPage(
-      title: AccountSettingsStrings.feedbackTitle,
-      onBack: controller.goBack,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: PartnerSizes.pagePadding,
-        ),
-        children: [
-          SettingsMessageBox(
-            controller: controller.message,
-            hint: AccountSettingsStrings.feedbackHint,
-            maxLength: AccountSettingsStrings.maxMessageLength,
-            minHeight: 277,
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _GradientOutlineButton(
-                  label: AccountSettingsStrings.reset,
-                  onPressed: controller.reset,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Obx(
-                  () => PartnerPrimaryButton(
-                    label: controller.isSending.value
-                        ? '…'
-                        : AccountSettingsStrings.enter,
-                    height: 49,
-                    expand: true,
-                    onPressed:
-                        controller.canSubmit ? controller.submit : null,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Outlined pill whose label carries the brand gradient ("Reset").
-class _GradientOutlineButton extends StatelessWidget {
-  const _GradientOutlineButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(40),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 49),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFD5D5D5)),
-            borderRadius: BorderRadius.circular(40),
-          ),
-          child: ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: PartnerGradients.prime.createShader,
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: PartnerPalette.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // ─────────────────────────────── Language ───────────────────────────────
 
@@ -193,35 +101,22 @@ class CustomerSupportView extends GetView<CustomerSupportController> {
   }
 }
 
-/// Stand-in for the call-centre photo in the design: brand-tinted panel with
-/// a headset, so the page needs no bundled stock image.
+/// The call-centre photo at the top of the Customer Support page.
 class _SupportBanner extends StatelessWidget {
   const _SupportBanner();
 
+  static const asset = 'assets/images/support/customer_support.png';
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 200,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            PartnerPalette.green.withValues(alpha: 0.15),
-            PartnerPalette.blue.withValues(alpha: 0.25),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Center(
-        child: ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: PartnerGradients.prime.createShader,
-          child: const Icon(
-            Icons.support_agent,
-            size: 110,
-            color: PartnerPalette.white,
-          ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: AspectRatio(
+        aspectRatio: 3 / 2,
+        child: Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          semanticLabel: AccountSettingsStrings.supportTitle,
         ),
       ),
     );

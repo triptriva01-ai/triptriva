@@ -6,6 +6,7 @@ import '../../../routes/app_pages.dart';
 import '../../../data/models/partner_activity.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
+import '../../../utils/dispose_later.dart';
 
 /// Why a day is shaded on the manual-booking calendar (Sheet2 Page 2.1).
 enum SlotAvailability { open, fullyFilled, offer, season, closed }
@@ -79,8 +80,7 @@ class ManualBookingController extends GetxController {
 
   @override
   void onClose() {
-    customerName.dispose();
-    customerPhone.dispose();
+    disposeLater([customerName, customerPhone]);
     super.onClose();
   }
 
@@ -99,7 +99,7 @@ class ManualBookingController extends GetxController {
       final wanted = Get.arguments is Map ? Get.arguments['listingId'] : null;
       selectedListing.value =
           listings.firstWhereOrNull((listing) => listing.id == wanted) ??
-              listings.firstOrNull;
+          listings.firstOrNull;
       await _loadMonth();
     } on ApiException catch (error) {
       _snack(error.message);
@@ -264,7 +264,7 @@ class ManualBookingController extends GetxController {
         code.isEmpty
             ? '${customerName.text.trim()} is booked in.'
             : '${customerName.text.trim()} is booked in. '
-                'Check-in code: $code',
+                  'Check-in code: $code',
         snackPosition: SnackPosition.BOTTOM,
         duration: const Duration(seconds: 6),
       );
@@ -282,8 +282,8 @@ class ManualBookingController extends GetxController {
   void openHelp() => Get.toNamed(Routes.CUSTOMER_SUPPORT);
 
   void _snack(String message) => Get.snackbar(
-        'Manual booking',
-        message,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+    'Manual booking',
+    message,
+    snackPosition: SnackPosition.BOTTOM,
+  );
 }

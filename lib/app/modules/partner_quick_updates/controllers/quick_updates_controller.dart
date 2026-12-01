@@ -4,6 +4,7 @@ import '../../../data/models/partner_activity.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
 import '../../../routes/app_pages.dart';
+import '../../../data/providers/offline_cache.dart';
 import '../../../widgets/partner/partner_bottom_nav.dart';
 import '../constants/quick_updates_constants.dart';
 
@@ -14,7 +15,7 @@ enum QuickUpdateTab { pricesAndDiscount, slotAllocation }
 class QuickUpdatesController extends GetxController {
   final PartnerService _partnerService = Get.find<PartnerService>();
 
-  final partnerName = QuickUpdatesStrings.placeholderName.obs;
+  final partnerName = (OfflineCache.maybe?.user?.name ?? '').obs;
   final selectedTab = QuickUpdateTab.slotAllocation.obs;
   final listings = <PartnerActivity>[].obs;
   final isLoading = false.obs;

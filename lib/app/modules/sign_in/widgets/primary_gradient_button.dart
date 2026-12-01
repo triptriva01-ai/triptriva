@@ -28,9 +28,7 @@ class PrimaryGradientButton extends StatelessWidget {
           child: SizedBox(
             height: SignInSizes.buttonHeight,
             width: double.infinity,
-            child: Center(
-              child: Text(label, style: SignInStyle.primaryButton),
-            ),
+            child: Center(child: Text(label, style: SignInStyle.primaryButton)),
           ),
         ),
       ),

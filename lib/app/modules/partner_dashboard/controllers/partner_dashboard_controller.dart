@@ -4,6 +4,7 @@ import '../../../data/models/partner_booking.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
 import '../../../routes/app_pages.dart';
+import '../../../data/providers/offline_cache.dart';
 import '../../../widgets/partner/partner_bottom_nav.dart';
 import '../constants/partner_dashboard_constants.dart';
 
@@ -14,7 +15,7 @@ enum BookingTab { today, all }
 class PartnerDashboardController extends GetxController {
   final PartnerService _partnerService = Get.find<PartnerService>();
 
-  final partnerName = PartnerStrings.placeholderName.obs;
+  final partnerName = (OfflineCache.maybe?.user?.name ?? '').obs;
   final selectedBookingTab = BookingTab.all.obs;
   final bookings = <PartnerBooking>[].obs;
   final isLoading = false.obs;
@@ -37,7 +38,12 @@ class PartnerDashboardController extends GetxController {
   List<PartnerBooking> get visibleBookings {
     var rows = bookings.toList();
     if (selectedBookingTab.value == BookingTab.today) {
-      rows = rows.where((booking) => booking.isToday).toList();
+      // Guests arriving today first, then bookings that came in today
+      // (newest first) — what a partner checks after the new-booking alarm.
+      final arriving = rows.where((b) => b.isToday).toList();
+      final booked = rows.where((b) => !b.isToday && b.bookedToday).toList()
+        ..sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+      rows = [...arriving, ...booked];
     }
     if (selectedCategory.value > 0) {
       final type = _categoryTypes[selectedCategory.value - 1];
@@ -83,8 +89,10 @@ class PartnerDashboardController extends GetxController {
       bookings.assignAll(
         rows
             .where((booking) => !booking.isCancelled)
-            .map((booking) =>
-                booking.withListingType('${types[booking.listingId] ?? ''}')),
+            .map(
+              (booking) =>
+                  booking.withListingType('${types[booking.listingId] ?? ''}'),
+            ),
       );
     } on ApiException catch (error) {
       Get.log('Partner bookings load failed: $error');

@@ -14,20 +14,19 @@ class SearchService extends GetxService {
 
   /// Autocomplete while typing — a list of strings.
   Future<dynamic> suggestions(String q, {int limit = 8}) => _api.getRequest(
-        SearchEndpoints.suggestions,
-        query: {'q': q, 'limit': limit},
-      );
+    SearchEndpoints.suggestions,
+    query: {'q': q, 'limit': limit},
+  );
 
   Future<dynamic> nearby({
     required double lat,
     required double lng,
     String? category,
     int limit = 20,
-  }) =>
-      _api.getRequest(
-        SearchEndpoints.nearby,
-        query: {'lat': lat, 'lng': lng, 'category': ?category, 'limit': limit},
-      );
+  }) => _api.getRequest(
+    SearchEndpoints.nearby,
+    query: {'lat': lat, 'lng': lng, 'category': ?category, 'limit': limit},
+  );
 
   /// Listings with capacity open today, or on [date] (`YYYY-MM-DD`).
   /// Returns a page.
@@ -36,22 +35,16 @@ class SearchService extends GetxService {
     String? category,
     int page = 1,
     int limit = 20,
-  }) =>
-      _api.getRequest(
-        SearchEndpoints.available,
-        query: {
-          'date': ?date,
-          'category': ?category,
-          'page': page,
-          'limit': limit,
-        },
-      );
+  }) => _api.getRequest(
+    SearchEndpoints.available,
+    query: {'date': ?date, 'category': ?category, 'page': page, 'limit': limit},
+  );
 
   /// `[{name, searchCount}]`, most searched first.
   Future<dynamic> popularLocations({int limit = 5}) => _api.getRequest(
-        SearchEndpoints.popularLocations,
-        query: {'limit': limit},
-      );
+    SearchEndpoints.popularLocations,
+    query: {'limit': limit},
+  );
 
   /// `[{id, query, category, searchedAt}]`, newest first.
   Future<dynamic> recent({int limit = 10}) =>

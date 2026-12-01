@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,11 +7,14 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../data/models/booking.dart';
 import '../../../data/models/booking_detail.dart';
 import '../../../data/providers/api_exception.dart';
+import '../../../data/providers/offline_cache.dart';
 import '../../../data/services/booking_service.dart';
+import '../../../data/services/trip_reminders.dart';
 import '../../../data/services/review_service.dart';
 import '../../../routes/app_pages.dart';
 import '../widgets/write_review_sheet.dart';
@@ -36,6 +40,10 @@ class BookingDetailController extends GetxController {
   /// True while a reminder is set for this trip.
   final hasReminder = false.obs;
 
+  /// The host and, from 24 hours before the trip, their phone.
+  final partnerContact = Rxn<PartnerContact>();
+  final isCalling = false.obs;
+
   /// The id being shown, from route arguments.
   String bookingId = '';
 
@@ -56,6 +64,7 @@ class BookingDetailController extends GetxController {
 
     if (bookingId.isNotEmpty) {
       loadDetail();
+      TripReminders.isSet(bookingId).then((set) => hasReminder.value = set);
     }
   }
 
@@ -73,6 +82,8 @@ class BookingDetailController extends GetxController {
     );
   }
 
+  String get _cacheKey => 'booking_$bookingId';
+
   Future<void> loadDetail() async {
     isLoading.value = true;
     errorMessage.value = '';
@@ -80,9 +91,18 @@ class BookingDetailController extends GetxController {
       final data = await _bookingService.getDetail(bookingId);
       if (data is Map<String, dynamic>) {
         detail.value = BookingDetail.fromJson(data);
+        _loadPartnerContact();
+        // Kept so the booking still opens without a connection.
+        await OfflineCache.maybe?.write(_cacheKey, data);
       }
     } on ApiException catch (error) {
       Get.log('Booking detail load failed: $error');
+      if (error.isNetworkError) {
+        final saved = await OfflineCache.maybe?.read(_cacheKey);
+        if (saved is Map) {
+          detail.value = BookingDetail.fromJson(saved.cast<String, dynamic>());
+        }
+      }
       // Only complain if there is nothing at all to show.
       if (detail.value == null) {
         errorMessage.value = error.message;
@@ -111,11 +131,84 @@ class BookingDetailController extends GetxController {
 
   void toggleAbout() => isAboutExpanded.toggle();
 
-  void toggleReminder() {
-    hasReminder.toggle();
-    // TODO(bookings): schedule/cancel a local notification for the slot.
-    _pending('Reminders');
+  /// Sets or clears a phone reminder for this trip (see [TripReminders]).
+  Future<void> toggleReminder() async {
+    final current = detail.value;
+    if (current == null) return;
+
+    if (hasReminder.value) {
+      await TripReminders.cancel(current.id);
+      hasReminder.value = false;
+      _reminderNotice(
+        'Reminder removed',
+        "We won't remind you about this trip.",
+      );
+      return;
+    }
+
+    final startsAt = current.startsAt;
+    if (current.isCancelled || startsAt == null) {
+      _reminderNotice(
+        'Reminder',
+        'There is no upcoming trip to remind you about.',
+      );
+      return;
+    }
+    final granted = await Permission.notification.request();
+    if (!granted.isGranted) {
+      _reminderNotice(
+        'Notifications are off',
+        'Allow notifications for TripTriva in your phone settings to get reminders.',
+      );
+      return;
+    }
+    try {
+      final at = await TripReminders.set(
+        bookingId: current.id,
+        listingName: current.listingName,
+        startsAt: startsAt,
+      );
+      if (at == null) {
+        _reminderNotice(
+          'Reminder',
+          'Your trip starts too soon for a reminder.',
+        );
+        return;
+      }
+      hasReminder.value = true;
+      _reminderNotice('Reminder set', "We'll remind you ${_whenLabel(at)}.");
+    } catch (error) {
+      Get.log('Setting the trip reminder failed: $error');
+      _reminderNotice('Reminder', "Couldn't set a reminder on this phone.");
+    }
   }
+
+  static String _whenLabel(DateTime at) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    final minute = at.minute.toString().padLeft(2, '0');
+    return 'on ${at.day} ${months[at.month - 1]} at $hour:$minute ${at.hour < 12 ? 'am' : 'pm'}';
+  }
+
+  void _reminderNotice(String title, String message) => Get.snackbar(
+    title,
+    message,
+    duration: BookingDetailDurations.snackbar,
+    snackPosition: SnackPosition.BOTTOM,
+  );
 
   /// Turn-by-turn directions in Google Maps — to the pinned point, else the address.
   Future<void> openDirections() async {
@@ -125,17 +218,56 @@ class BookingDetailController extends GetxController {
       point: current.point,
       address: current.address,
     );
-    if (!opened) _pending('Directions');
+    if (!opened)
+      _reminderNotice('Directions', "Couldn't open a maps app on this phone.");
   }
 
   /// Dials the partner when the booking carries their number.
+  /// Calls the host — the server shares their number from 24 hours before
+  /// the trip until the day after; before that, says when calling opens.
   Future<void> callPartner() async {
-    final phone = detail.value?.partnerPhone.trim() ?? '';
-    if (phone.isEmpty) {
-      _notice(BookingDetailStrings.noPartnerPhone);
-      return;
+    if (isCalling.value || bookingId.isEmpty) return;
+    isCalling.value = true;
+    try {
+      // Asked fresh each time: the window opens while the screen is open.
+      final contact = await _fetchPartnerContact();
+      if (contact == null) return;
+      if (!contact.available || contact.phone.isEmpty) {
+        _notice(
+          contact.reason.isNotEmpty
+              ? contact.reason
+              : BookingDetailStrings.noPartnerPhone,
+        );
+        return;
+      }
+      if (!await launchUrl(Uri(scheme: 'tel', path: contact.phone))) {
+        _notice(BookingDetailStrings.callFailed);
+      }
+    } on ApiException catch (error) {
+      _notice(
+        error.isNetworkError
+            ? BookingDetailStrings.callNeedsInternet
+            : error.message,
+      );
+    } finally {
+      isCalling.value = false;
     }
-    await launchUrl(Uri(scheme: 'tel', path: phone));
+  }
+
+  Future<void> _loadPartnerContact() async {
+    try {
+      await _fetchPartnerContact();
+    } on ApiException catch (error) {
+      Get.log('Partner contact load failed: $error');
+    }
+  }
+
+  Future<PartnerContact?> _fetchPartnerContact() async {
+    final data = await _bookingService.getPartnerContact(bookingId);
+    if (data is! Map) return null;
+    final contact = PartnerContact.fromJson(data.cast<String, dynamic>());
+    partnerContact.value = contact;
+    return contact;
   }
 
   final isDownloading = false.obs;
@@ -204,7 +336,8 @@ class BookingDetailController extends GetxController {
             onPressed: () => Get.back(result: false),
             child: const Text(BookingDetailStrings.keepBooking),
           ),
-          TextButton(
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
             onPressed: () => Get.back(result: true),
             child: const Text(BookingDetailStrings.cancelBooking),
           ),
@@ -218,9 +351,13 @@ class BookingDetailController extends GetxController {
       final refund = cancellation is Map ? cancellation['refundAmount'] : null;
       _notice(
         refund is num && refund > 0
-            ? BookingDetailStrings.cancelledWithRefund(formatRupees(refund.toDouble()))
+            ? BookingDetailStrings.cancelledWithRefund(
+                formatRupees(refund.toDouble()),
+              )
             : BookingDetailStrings.cancelled,
       );
+      await TripReminders.cancel(bookingId);
+      hasReminder.value = false;
       await loadDetail();
     } on ApiException catch (error) {
       _notice(error.message);
@@ -234,20 +371,11 @@ class BookingDetailController extends GetxController {
   }
 
   void _notice(String message) => Get.snackbar(
-        detail.value?.listingName ?? '',
-        message,
-        duration: BookingDetailDurations.snackbar,
-        snackPosition: SnackPosition.BOTTOM,
-      );
-
-  void _pending(String feature) {
-    Get.snackbar(
-      BookingDetailStrings.pendingTitle,
-      BookingDetailStrings.pendingMessage(feature),
-      duration: BookingDetailDurations.snackbar,
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
+    detail.value?.listingName ?? '',
+    message,
+    duration: BookingDetailDurations.snackbar,
+    snackPosition: SnackPosition.BOTTOM,
+  );
 
   /// Formats a rupee amount the Indian way: ₹1,21,500.
   static String formatRupees(double amount) {

@@ -100,6 +100,12 @@ abstract final class AuthEndpoints {
 
   /// Saves the number once the code checks out. Body: `{phone, code}`.
   static const String phoneVerify = '/api/auth/phone/verify';
+
+  /// Emails a code to a new address for the signed-in user. Body: `{email}`.
+  static const String emailOtp = '/api/auth/email/otp';
+
+  /// Saves the address once the code checks out. Body: `{email, code}`.
+  static const String emailVerify = '/api/auth/email/verify';
 }
 
 /// Home / Explore page — `Home` sheet (Page 1).
@@ -158,6 +164,10 @@ abstract final class BookingEndpoints {
   static String invoice(String id) => '/api/bookings/$id/invoice';
   static String payment(String id) => '/api/bookings/$id/payment';
 
+  /// The host's name, and phone from 24 hours before the trip.
+  static String partnerContact(String id) =>
+      '/api/bookings/$id/partner-contact';
+
   /// Opens a gateway order for the amount due: `{orderId, amount, provider,
   /// keyId, holdExpiresAt}`.
   static String paymentOrder(String id) => '/api/bookings/$id/payment/order';
@@ -183,12 +193,11 @@ abstract final class WishlistEndpoints {
 abstract final class ProfileEndpoints {
   static const String profile = '/api/users/profile';
   static const String profileImage = '/api/users/profile/image';
-  static const String paymentMethods = '/api/users/payment-methods';
   static const String feedback = '/api/users/feedback';
   static const String language = '/api/users/language';
   static const String partnerRegister = '/api/partners/register';
-
-  static String paymentMethod(String id) => '/api/users/payment-methods/$id';
+  static const String deletionCheck = '/api/users/me/deletion-check';
+  static const String me = '/api/users/me';
 }
 
 /// Notifications page — `Notifications` sheet (Page 8).
@@ -240,16 +249,72 @@ abstract final class AdminUserEndpoints {
   static String delete(String id) => '/api/admin/users/$id';
 }
 
+/// Admin — partner onboarding queue.
+abstract final class AdminPartnerApplicationEndpoints {
+  /// GET; `status` = pending (default) / approved / rejected / all.
+  static const String applications = '/api/admin/partner-applications';
+
+  static String approve(String id) =>
+      '/api/admin/partner-applications/$id/approve';
+
+  /// Body: `{reason?}`.
+  static String reject(String id) =>
+      '/api/admin/partner-applications/$id/reject';
+
+  /// A partner's identity or licence document (admin only, never cached).
+  static String document(String reference) =>
+      '/api/admin/documents?ref=${Uri.encodeQueryComponent(reference)}';
+}
+
+/// Admin — what partners are owed, and recording the transfers made.
+abstract final class AdminSupportEndpoints {
+  /// GET; `status` = open / resolved / all, `page`, `limit`.
+  static const String queries = '/api/admin/support';
+
+  /// POST `{resolved}` â€” mark resolved, or open again.
+  static String status(String id) => '/api/admin/support/$id/status';
+}
+
+abstract final class AdminPayoutEndpoints {
+  /// GET — partners with money pending, payable ones first.
+  static const String payouts = '/api/admin/payouts';
+
+  /// GET; `status` = pending / paid / cancelled, `page`, `limit`.
+  static String partner(String partnerId) => '/api/admin/payouts/$partnerId';
+
+  /// POST `{reference, amount}` — after the bank transfer is sent.
+  static String settle(String partnerId) =>
+      '/api/admin/payouts/$partnerId/settle';
+
+  /// GET — partners' payout accounts waiting to be checked.
+  static const String pendingAccounts = '/api/admin/payouts/accounts/pending';
+
+  /// POST `{reference, approve, registeredName?, reason?}`.
+  static String reviewAccount(String partnerId) =>
+      '/api/admin/payouts/$partnerId/account/review';
+}
+
+/// Admin — refunds the gateway couldn't pay automatically.
+abstract final class AdminBookingEndpoints {
+  /// GET — refunds still owed to guests.
+  static const String pendingRefunds = '/api/admin/bookings/refunds/pending';
+
+  /// Body: `{manualReference?}`; without it the gateway pays the refund.
+  static String refund(String id) => '/api/admin/bookings/$id/refund';
+}
+
 /// Admin — profile & notifications — `Admin Profile` sheet (Page 4).
 abstract final class AdminProfileEndpoints {
   static const String profile = '/api/admin/profile';
   static const String profileImage = '/api/admin/profile/image';
-  static const String paymentMethods = '/api/admin/payment-methods';
   static const String language = '/api/admin/language';
   static const String notifications = '/api/admin/notifications';
 
   static String notificationRead(String id) =>
       '/api/admin/notifications/$id/read';
+
+  /// Body: `{type, title, body, audience, imageUrl?, targetType?, targetId?}`.
+  static const String broadcast = '/api/admin/notifications/broadcast';
 }
 
 /// Partner portal — `PartnersController`.
@@ -273,6 +338,17 @@ abstract final class PartnerEndpoints {
   static const String myListings = '/api/partners/me/listings';
   static const String myBookings = '/api/partners/me/bookings';
   static const String myRevenue = '/api/partners/me/revenue';
+
+  /// GET — due now, upcoming, paid, and the entries (`status`, `page`, `limit`).
+  static const String myPayouts = '/api/partners/me/payouts';
+
+  /// GET (204 when not set) / PUT `{method: bank|upi, accountHolderName,
+  /// accountNumber?, ifsc?, bankName?, upiId?}`.
+  static const String payoutAccount = '/api/partners/me/payout-account';
+
+  /// Bank and branch for an IFSC (404 if unknown).
+  static String ifsc(String code) =>
+      '/api/partners/ifsc/${Uri.encodeComponent(code)}';
 
   /// Body: `{listingId, date, slotId?, pax?, guestName, guestPhone?}` — a
   /// walk-in, recorded as paid at the venue. Returns the booking with its

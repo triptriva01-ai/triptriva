@@ -15,35 +15,29 @@ class PricingService extends GetxService {
     required int pax,
     required String date,
     String? couponCode,
-  }) =>
-      _api.getRequest(
-        PricingEndpoints.pricing(listingId),
-        query: {
-          'slotId': ?slotId,
-          'pax': pax,
-          'date': date,
-          'couponCode': ?couponCode,
-        },
-      );
+  }) => _api.getRequest(
+    PricingEndpoints.pricing(listingId),
+    query: {
+      'slotId': ?slotId,
+      'pax': pax,
+      'date': date,
+      'couponCode': ?couponCode,
+    },
+  );
 
   Future<dynamic> validateCoupon({
     required String couponCode,
     required String listingId,
     required num amount,
-  }) =>
-      _api.postRequest(
-        PricingEndpoints.validateCoupon,
-        body: {
-          'couponCode': couponCode,
-          'listingId': listingId,
-          'amount': amount,
-        },
-      );
+  }) => _api.postRequest(
+    PricingEndpoints.validateCoupon,
+    body: {'couponCode': couponCode, 'listingId': listingId, 'amount': amount},
+  );
 
   Future<dynamic> getCoupons({String? listingId}) => _api.getRequest(
-        PricingEndpoints.coupons,
-        query: {'listingId': listingId},
-      );
+    PricingEndpoints.coupons,
+    query: {'listingId': listingId},
+  );
 
   Future<dynamic> initiateBooking({
     required String listingId,
@@ -51,15 +45,14 @@ class PricingService extends GetxService {
     required String date,
     required int pax,
     String? couponCode,
-  }) =>
-      _api.postRequest(
-        PricingEndpoints.initiateBooking,
-        body: {
-          'listingId': listingId,
-          'slotId': ?slotId,
-          'date': date,
-          'pax': pax,
-          'couponCode': ?couponCode,
-        },
-      );
+  }) => _api.postRequest(
+    PricingEndpoints.initiateBooking,
+    body: {
+      'listingId': listingId,
+      'slotId': ?slotId,
+      'date': date,
+      'pax': pax,
+      'couponCode': ?couponCode,
+    },
+  );
 }

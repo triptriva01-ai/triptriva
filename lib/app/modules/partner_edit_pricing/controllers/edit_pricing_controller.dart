@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
+import '../../../widgets/text_input_dialog.dart';
+import '../../../utils/dispose_later.dart';
 
 /// Partner-side Page 3.3 — Edit Price and Discount.
 ///
@@ -42,16 +44,15 @@ class EditPricingController extends GetxController {
         basePrice.value = price.toDouble();
       }
       final percent = args['discountPercent'];
-      discountPercent.text =
-          (percent is num ? percent.toDouble() : 0).toStringAsFixed(0);
+      discountPercent.text = (percent is num ? percent.toDouble() : 0)
+          .toStringAsFixed(0);
     }
     onDiscountPercentChanged(discountPercent.text);
   }
 
   @override
   void onClose() {
-    discountedPrice.dispose();
-    discountPercent.dispose();
+    disposeLater([discountedPrice, discountPercent]);
     super.onClose();
   }
 
@@ -88,26 +89,17 @@ class EditPricingController extends GetxController {
 
   /// Asks for a new base price; it's saved together with the discount.
   Future<void> changeBasePrice() async {
-    final field = TextEditingController(text: basePrice.value.toStringAsFixed(0));
-    final value = await Get.dialog<double>(
-      AlertDialog(
-        title: const Text('Base price'),
-        content: TextField(
-          controller: field,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(prefixText: '₹ '),
-        ),
-        actions: [
-          TextButton(onPressed: Get.back, child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Get.back(result: double.tryParse(field.text)),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+    final text = await TextInputDialog.show(
+      title: 'Base price',
+      initialText: basePrice.value.toStringAsFixed(0),
+      keyboardType: TextInputType.number,
+      prefixText: '₹ ',
+      validator: (value) {
+        final price = double.tryParse(value);
+        return price == null || price <= 0 ? 'Enter a price above 0.' : null;
+      },
     );
-    field.dispose();
+    final value = text == null ? null : double.parse(text);
 
     if (value != null && value > 0) {
       basePrice.value = value;
@@ -118,7 +110,9 @@ class EditPricingController extends GetxController {
   Future<void> save() async {
     final percent = double.tryParse(discountPercent.text) ?? -1;
     if (percent < 0 || percent > maxDiscountPercent) {
-      _snack('Discount must be between 0 and ${maxDiscountPercent.toStringAsFixed(0)}%.');
+      _snack(
+        'Discount must be between 0 and ${maxDiscountPercent.toStringAsFixed(0)}%.',
+      );
       return;
     }
     if (basePrice.value <= 0) {
@@ -140,11 +134,8 @@ class EditPricingController extends GetxController {
     }
   }
 
-  void _snack(String message) => Get.snackbar(
-        'Pricing',
-        message,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+  void _snack(String message) =>
+      Get.snackbar('Pricing', message, snackPosition: SnackPosition.BOTTOM);
 
   void goBack() => Get.back();
 }

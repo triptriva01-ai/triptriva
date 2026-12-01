@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../constants/api_endpoints.dart';
 import '../models/user.dart';
 import '../providers/api_client.dart';
+import '../providers/offline_cache.dart';
 import '../providers/token_store.dart';
+import '../../routes/admin_guard.dart';
+import 'push_notifications.dart';
 
 /// Authentication & session management — backed by `AuthController`.
 ///
@@ -116,11 +121,22 @@ class AuthService extends GetxService {
     return User.fromJson(data as Map<String, dynamic>);
   }
 
-  /// The signed-in user, resolved from the bearer token.
+  /// The signed-in user, resolved from the bearer token. Also kept for
+  /// opening the app offline (see [cachedUser]).
   Future<User> me() async {
     final data = await _api.getRequest(AuthEndpoints.me);
-    return User.fromJson(data as Map<String, dynamic>);
+    final json = data as Map<String, dynamic>;
+    await OfflineCache.maybe?.saveUser(json);
+    // Signed in or session restored: this phone gets the account's
+    // notifications. In the background; never holds up the screen.
+    unawaited(PushNotifications.registerDevice());
+    return User.fromJson(json);
   }
+
+  /// Who was signed in when the server last answered — for showing the
+  /// account while offline. Null when signed out or never loaded.
+  User? get cachedUser =>
+      _tokenStore.canRestoreSession ? OfflineCache.maybe?.user : null;
 
   /// Exchanges the stored refresh token for a fresh pair. The old token is
   /// single-use — the server revokes it on rotation.
@@ -138,24 +154,31 @@ class AuthService extends GetxService {
 
   Future<void> logout() async {
     final refresh = _tokenStore.refreshToken;
-    if (refresh != null) {
-      await _api.postRequest(
-        AuthEndpoints.logout,
-        body: {'refreshToken': refresh},
-      );
+    // Unhook this phone: no more notifications for the account signed out of.
+    final deviceToken = PushNotifications.token;
+    try {
+      if (refresh != null) {
+        await _api.postRequest(
+          AuthEndpoints.logout,
+          body: {'refreshToken': refresh, 'deviceToken': ?deviceToken},
+        );
+      }
+    } finally {
+      await PushNotifications.forgetDevice();
+      await _tokenStore.clear();
+      AdminSession.clear();
     }
-    await _tokenStore.clear();
   }
 
   Future<dynamic> registerDeviceToken(String fcmToken) => _api.postRequest(
-        AuthEndpoints.deviceToken,
-        body: {'token': fcmToken},
-      );
+    AuthEndpoints.deviceToken,
+    body: {'deviceToken': fcmToken},
+  );
 
   Future<dynamic> deregisterDeviceToken(String fcmToken) => _api.deleteRequest(
-        AuthEndpoints.deviceToken,
-        query: {'token': fcmToken},
-      );
+    AuthEndpoints.deviceToken,
+    query: {'deviceToken': fcmToken},
+  );
 
   /// Persists the tokens from an auth response and returns the user it
   /// carries. Awaited by every caller so the session is on disk before the app
@@ -172,6 +195,8 @@ class AuthService extends GetxService {
       );
     }
 
-    return User.fromJson(map['user'] as Map<String, dynamic>);
+    final user = map['user'] as Map<String, dynamic>;
+    await OfflineCache.maybe?.saveUser(user);
+    return User.fromJson(user);
   }
 }

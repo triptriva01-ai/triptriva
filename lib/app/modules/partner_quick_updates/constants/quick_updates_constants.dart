@@ -4,7 +4,4 @@ abstract final class QuickUpdatesStrings {
   static const pricesAndDiscount = 'Prices & Discount';
   static const slotAllocation = 'Slot Allocation';
   static const emptyMessage = 'Currently no activities available';
-
-  /// Shown until `GET /api/partners/me` returns real data.
-  static const placeholderName = 'Akhil';
 }

@@ -17,27 +17,30 @@ class PartnerActivity {
     this.status = '',
     this.rejectionReason,
     this.priceUnit = '',
+    this.raw = const {},
   });
 
   factory PartnerActivity.fromJson(Map<String, dynamic> json) {
     final images = json['images'];
-    final cover = json['coverImage'] as String? ??
+    final cover =
+        json['coverImage'] as String? ??
         (images is List && images.isNotEmpty ? '${images.first}' : '');
 
     return PartnerActivity(
       id: '${json['id'] ?? ''}',
       name: '${json['title'] ?? json['name'] ?? ''}',
       type: '${json['type'] ?? ''}'.toLowerCase(),
-      location: [json['city'], json['state']]
-          .whereType<String>()
-          .where((part) => part.trim().isNotEmpty)
-          .join(', '),
+      location: [
+        json['city'],
+        json['state'],
+      ].whereType<String>().where((part) => part.trim().isNotEmpty).join(', '),
       imageUrl: ApiConfig.mediaUrl(cover),
       basePrice: _toDouble(json['basePrice']) ?? 0,
       discountPercent: _toDouble(json['discountPercent']) ?? 0,
       status: '${json['status'] ?? ''}'.toLowerCase(),
       rejectionReason: json['rejectionReason'] as String?,
       priceUnit: '${json['priceUnit'] ?? ''}',
+      raw: Map.unmodifiable(json),
     );
   }
 
@@ -58,6 +61,9 @@ class PartnerActivity {
   final String? rejectionReason;
   final String priceUnit;
 
+  /// The server's whole record, for the edit screen.
+  final Map<String, dynamic> raw;
+
   /// What a guest pays after the discount.
   double get price => basePrice * (1 - discountPercent.clamp(0, 100) / 100);
 
@@ -73,10 +79,10 @@ class PartnerActivity {
 
   /// Shown under the listing where the design has "Open until …".
   String get openUntil => switch (status) {
-        'pending' => 'In review',
-        'rejected' => 'Rejected',
-        _ => '',
-      };
+    'pending' => 'In review',
+    'rejected' => 'Rejected',
+    _ => '',
+  };
 
   /// Shown on the pricing tab.
   String get discountType =>

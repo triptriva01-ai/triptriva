@@ -9,10 +9,8 @@ class HomeService extends GetxService {
 
   /// The whole home screen in one call: banners, categories, featured,
   /// trending and (with lat/lng) nearby.
-  Future<dynamic> getFeed({double? lat, double? lng}) => _api.getRequest(
-        HomeEndpoints.feed,
-        query: {'lat': ?lat, 'lng': ?lng},
-      );
+  Future<dynamic> getFeed({double? lat, double? lng}) =>
+      _api.getRequest(HomeEndpoints.feed, query: {'lat': ?lat, 'lng': ?lng});
 
   /// Published listings. Params: q, type, city, minPrice, maxPrice,
   /// minRating, guests, lat, lng, radiusKm, sort (recommended / price_asc /
@@ -27,11 +25,10 @@ class HomeService extends GetxService {
     required double lng,
     String? type,
     int limit = 10,
-  }) =>
-      _api.getRequest(
-        HomeEndpoints.nearby,
-        query: {'lat': lat, 'lng': lng, 'type': ?type, 'limit': limit},
-      );
+  }) => _api.getRequest(
+    HomeEndpoints.nearby,
+    query: {'lat': lat, 'lng': lng, 'type': ?type, 'limit': limit},
+  );
 
   Future<dynamic> getCategories() => _api.getRequest(HomeEndpoints.categories);
 }

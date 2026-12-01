@@ -26,6 +26,7 @@ abstract final class BookingStrings {
   static String forSlot(String slot) => 'For $slot';
   static String times(int count) => 'x$count';
 
+  static const errorTitle = 'Something went wrong';
   static const pendingTitle = 'Coming soon';
   static String pendingMessage(String feature) =>
       '$feature will open once the screen is built.';

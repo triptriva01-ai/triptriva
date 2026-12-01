@@ -19,24 +19,28 @@ class EditProfileView extends GetView<EditProfileController> {
         systemNavigationBarColor: EditProfilePalette.white,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: EditProfilePalette.white,
-        body: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: EditProfileSizes.headerTopSpacing),
-              _Header(controller: controller),
-              Expanded(
-                child: Obx(() {
-                  if (controller.isLoading.value) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  return SingleChildScrollView(
-                    child: _Form(controller: controller),
-                  );
-                }),
-              ),
-            ],
+      // The required step can't be backed out of; "Sign out" is the way out.
+      child: PopScope(
+        canPop: !controller.completing,
+        child: Scaffold(
+          backgroundColor: EditProfilePalette.white,
+          body: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: EditProfileSizes.headerTopSpacing),
+                _Header(controller: controller),
+                Expanded(
+                  child: Obx(() {
+                    if (controller.isLoading.value) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return SingleChildScrollView(
+                      child: _Form(controller: controller),
+                    );
+                  }),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -57,22 +61,34 @@ class _Header extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: controller.goBack,
-            child: const Icon(
-              Icons.arrow_back,
-              size: EditProfileSizes.backIconSize,
-              color: EditProfilePalette.black,
+          if (!controller.completing) ...[
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: controller.goBack,
+              child: const Icon(
+                Icons.arrow_back,
+                size: EditProfileSizes.backIconSize,
+                color: EditProfilePalette.black,
+              ),
             ),
-          ),
-          const SizedBox(width: EditProfileSizes.backIconToTitle),
-          const Expanded(
+            const SizedBox(width: EditProfileSizes.backIconToTitle),
+          ],
+          Expanded(
             child: Text(
-              EditProfileStrings.title,
+              controller.completing
+                  ? EditProfileStrings.completeTitle
+                  : EditProfileStrings.title,
               style: EditProfileStyle.pageTitle,
             ),
           ),
+          if (controller.completing)
+            TextButton(
+              onPressed: controller.signOut,
+              child: const Text(
+                EditProfileStrings.signOut,
+                style: TextStyle(color: EditProfilePalette.green),
+              ),
+            ),
         ],
       ),
     );
@@ -93,6 +109,13 @@ class _Form extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (controller.completing) ...[
+            const SizedBox(height: 12),
+            Text(
+              EditProfileStrings.completeIntro,
+              style: EditProfileStyle.input.copyWith(fontSize: 14, height: 1.4),
+            ),
+          ],
           const SizedBox(height: EditProfileSizes.headerToCard),
           ChangePictureCard(controller: controller),
           const SizedBox(height: EditProfileSizes.cardToFields),
@@ -112,13 +135,6 @@ class _Form extends StatelessWidget {
             label: EditProfileStrings.phone,
             controller: controller.phoneController,
             keyboardType: TextInputType.phone,
-          ),
-          const SizedBox(height: EditProfileSizes.fieldGap),
-          EditProfileField(
-            label: EditProfileStrings.password,
-            controller: controller.passwordController,
-            obscureText: true,
-            hintText: EditProfileStrings.passwordHint,
           ),
           const SizedBox(height: EditProfileSizes.fieldsToButton),
           Center(child: _UpdateButton(controller: controller)),
@@ -161,8 +177,10 @@ class _UpdateButton extends StatelessWidget {
                           color: EditProfilePalette.white,
                         ),
                       )
-                    : const Text(
-                        EditProfileStrings.update,
+                    : Text(
+                        controller.completing
+                            ? EditProfileStrings.continueLabel
+                            : EditProfileStrings.update,
                         style: EditProfileStyle.button,
                       ),
               ),

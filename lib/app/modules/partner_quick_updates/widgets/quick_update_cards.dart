@@ -77,11 +77,7 @@ class SlotAllocationCard extends StatelessWidget {
 
 /// Pricing card: original and final price side by side, with the discount type.
 class PricingCard extends StatelessWidget {
-  const PricingCard({
-    required this.listing,
-    required this.onEdit,
-    super.key,
-  });
+  const PricingCard({required this.listing, required this.onEdit, super.key});
 
   final PartnerActivity listing;
   final VoidCallback onEdit;
@@ -198,10 +194,7 @@ class _PriceColumn extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: PartnerPalette.black,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: PartnerPalette.black, fontSize: 14),
           ),
         ),
         const SizedBox(width: 8),

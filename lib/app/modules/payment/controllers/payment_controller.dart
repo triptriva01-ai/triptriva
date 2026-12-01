@@ -52,8 +52,6 @@ class BookingSuccessArgs {
   final String? imageUrl;
 }
 
-enum PaymentMethod { upi, card }
-
 /// How a checkout ended, from Razorpay's callbacks.
 sealed class _CheckoutResult {
   const _CheckoutResult();
@@ -72,7 +70,8 @@ class _CheckoutFailed extends _CheckoutResult {
   final bool cancelled;
 }
 
-/// Payment page — review the bill, pick UPI or card, pay.
+/// Payment page — review the bill, then pay. How to pay (UPI, card,
+/// netbanking, wallet) is chosen in Razorpay's checkout sheet.
 ///
 /// "Pay" asks the backend for a gateway order, opens Razorpay's checkout
 /// for it, then has the backend verify the signed result. Card numbers and
@@ -89,9 +88,6 @@ class PaymentController extends GetxController {
   PaymentArgs get args => bill.value;
 
   final errorMessage = ''.obs;
-
-  /// The method Razorpay's sheet opens on.
-  final expanded = Rxn<PaymentMethod>(PaymentMethod.upi);
 
   final isPaying = false.obs;
 
@@ -146,14 +142,7 @@ class PaymentController extends GetxController {
   /// "₹3,200.00" — the header shows paise as well.
   String get totalLabel => '${rupees(args.total)}.00';
 
-  void toggle(PaymentMethod method) => expanded.value = method;
-
   bool get canPay => !isPaying.value && (args.bookingId ?? '').isNotEmpty;
-
-  String get _method => switch (expanded.value) {
-        PaymentMethod.card => 'card',
-        _ => 'upi',
-      };
 
   /// Order → checkout → confirm.
   Future<void> pay() async {
@@ -188,7 +177,6 @@ class PaymentController extends GetxController {
               orderId: orderId,
               paymentId: paymentId,
               signature: signature,
-              method: _method,
             ),
           );
       }
@@ -222,7 +210,7 @@ class PaymentController extends GetxController {
       ..on(Razorpay.EVENT_PAYMENT_ERROR, _onFailed)
       ..on(Razorpay.EVENT_EXTERNAL_WALLET, _onExternalWallet);
 
-    // Fill in who is paying, so the sheet skips straight to the method.
+    // Fill in who is paying, so the sheet opens on its method list.
     String? email;
     String? phone;
     try {
@@ -243,11 +231,7 @@ class PaymentController extends GetxController {
       'currency': order['currency'] ?? 'INR',
       'name': PaymentStrings.merchantName,
       'description': args.listingName,
-      'prefill': {
-        'email': ?email,
-        'contact': ?phone,
-        'method': _method,
-      },
+      'prefill': {'email': ?email, 'contact': ?phone},
       'theme': {'color': '#1F7A63'},
       'retry': {'enabled': true, 'max_count': 2},
     });
@@ -273,8 +257,8 @@ class PaymentController extends GetxController {
         cancelled
             ? PaymentStrings.paymentCancelled
             : (response.message?.isNotEmpty ?? false)
-                ? response.message!
-                : PaymentStrings.paymentDeclined,
+            ? response.message!
+            : PaymentStrings.paymentDeclined,
         cancelled: cancelled,
       ),
     );
@@ -311,10 +295,11 @@ class BookingSuccessController extends GetxController
     with GetSingleTickerProviderStateMixin {
   late final BookingSuccessArgs args;
 
-  /// Drives the reveal: blank card → badge → tick, text and confetti.
+  /// Drives the whole reveal — sheet, title, badge, tick, confetti, details,
+  /// tint. Each step is an Interval of it (see BookingSuccessView).
   late final AnimationController reveal = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: const Duration(milliseconds: 2600),
   );
 
   @override

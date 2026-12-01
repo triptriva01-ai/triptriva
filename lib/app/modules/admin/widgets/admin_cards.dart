@@ -190,10 +190,7 @@ class AdminActivityCard extends StatelessWidget {
           child: AdminCard(
             padding: 0,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -348,10 +345,7 @@ class _OwnerRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AdminAvatar(
-          imageUrl: avatarUrl,
-          size: AdminSizes.tinyAvatarSize,
-        ),
+        AdminAvatar(imageUrl: avatarUrl, size: AdminSizes.tinyAvatarSize),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

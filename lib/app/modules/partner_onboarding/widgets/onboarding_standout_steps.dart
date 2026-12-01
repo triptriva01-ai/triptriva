@@ -34,7 +34,8 @@ class ListingNameStep extends StatelessWidget {
         Obx(() {
           // Reading `step` keeps this counter live as the title is typed.
           controller.step.value;
-          final remaining = PartnerOnboardingController.titleMaxLength -
+          final remaining =
+              PartnerOnboardingController.titleMaxLength -
               controller.listingTitle.text.length;
           return Align(
             alignment: Alignment.centerRight,
@@ -73,6 +74,7 @@ class ListingDetailsStep extends StatelessWidget {
           hint: 'Describe your place',
           controller: controller.listingDescription,
           maxLines: 6,
+          maxLength: PartnerOnboardingController.descriptionMaxLength,
         ),
         const SizedBox(height: 30),
         const Text(
@@ -163,10 +165,7 @@ class _InstructionChip extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: PartnerPalette.white,
-              fontSize: 16,
-            ),
+            style: const TextStyle(color: PartnerPalette.white, fontSize: 16),
           ),
           const SizedBox(width: 16),
           GestureDetector(
@@ -254,7 +253,8 @@ class _FacilityGrid extends StatelessWidget {
                   width: columnWidth,
                   child: PartnerOptionCard(
                     label: facility,
-                    icon: FacilitiesStep._icons[facility] ??
+                    icon:
+                        FacilitiesStep._icons[facility] ??
                         Icons.check_circle_outline,
                     axis: Axis.vertical,
                     height: 100,
@@ -298,7 +298,8 @@ class PhotosStep extends StatelessWidget {
       children: [
         const OnboardingStepHeading(
           title: 'Add images of your property',
-          subtitle: 'Need atleast '
+          subtitle:
+              'Need atleast '
               '${PartnerOnboardingController.minimumPhotos} photos of your property',
         ),
         Obx(

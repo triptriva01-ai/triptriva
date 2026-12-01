@@ -1,19 +1,26 @@
 import 'package:get/get.dart';
 
+import '../modules/account_settings/views/data_privacy_view.dart';
+import '../modules/legal/legal_view.dart';
 import '../modules/account_settings/bindings/account_settings_bindings.dart';
-import '../modules/account_settings/views/payment_methods_view.dart';
 import '../modules/account_settings/views/simple_settings_views.dart';
 import '../modules/booking_detail/bindings/booking_detail_binding.dart';
 import '../modules/booking_detail/views/booking_detail_view.dart';
 import '../modules/admin/bindings/admin_bindings.dart';
 import '../modules/admin/views/admin_activities_view.dart';
 import '../modules/admin/views/admin_activity_review_view.dart';
+import '../modules/admin/views/admin_partner_applications_view.dart';
+import '../modules/admin/views/admin_support_view.dart';
+import '../modules/admin/views/admin_broadcast_view.dart';
+import '../modules/admin/views/admin_refunds_view.dart';
+import '../modules/admin/views/admin_partner_statement_view.dart';
 import '../modules/payment/bindings/payment_bindings.dart';
 import '../modules/payment/views/booking_success_view.dart';
 import '../modules/payment/views/payment_view.dart';
 import '../modules/search/bindings/search_binding.dart';
 import '../modules/search/views/search_view.dart';
 import '../modules/admin/views/admin_payments_view.dart';
+import '../modules/admin/views/admin_payouts_view.dart';
 import '../modules/admin/views/admin_profile_view.dart';
 import '../modules/admin/views/admin_revenue_view.dart';
 import '../modules/admin/views/admin_users_view.dart';
@@ -43,6 +50,14 @@ import '../modules/partner_notifications/bindings/partner_notifications_binding.
 import '../modules/partner_notifications/views/partner_notifications_view.dart';
 import '../modules/partner_onboarding/bindings/partner_onboarding_binding.dart';
 import '../modules/partner_onboarding/views/partner_onboarding_view.dart';
+import '../modules/partner_payouts/bindings/partner_payouts_binding.dart';
+import '../modules/partner_edit_listing/bindings/edit_listing_binding.dart';
+import '../modules/partner_edit_listing/views/edit_listing_view.dart';
+import '../modules/partner_bank_verify/bindings/partner_bank_verify_binding.dart';
+import '../modules/partner_bank_verify/views/partner_bank_verify_view.dart';
+import '../modules/partner_start/bindings/partner_start_binding.dart';
+import '../modules/partner_start/views/partner_start_view.dart';
+import '../modules/partner_payouts/views/partner_payouts_view.dart';
 import '../modules/partner_revenue/bindings/revenue_binding.dart';
 import '../modules/partner_revenue/views/revenue_view.dart';
 import '../modules/otp_verification/bindings/otp_binding.dart';
@@ -122,6 +137,13 @@ class AppPages {
       page: () => const EditProfileView(),
       binding: EditProfileBinding(),
     ),
+    // The same screen, required: a new traveller adds their name and email
+    // before reaching Home (AdminSession.landingRoute).
+    GetPage(
+      name: _Paths.COMPLETE_PROFILE,
+      page: () => const EditProfileView(),
+      binding: EditProfileBinding(completing: true),
+    ),
     GetPage(
       name: _Paths.PARTNER_MANUAL_BOOKING,
       page: () => const ManualBookingView(),
@@ -151,6 +173,26 @@ class AppPages {
       name: _Paths.PARTNER_REVENUE,
       page: () => const RevenueView(),
       binding: RevenueBinding(),
+    ),
+    GetPage(
+      name: _Paths.PARTNER_PAYOUTS,
+      page: () => const PartnerPayoutsView(),
+      binding: PartnerPayoutsBinding(),
+    ),
+    GetPage(
+      name: _Paths.PARTNER_BANK_VERIFY,
+      page: () => const PartnerBankVerifyView(),
+      binding: PartnerBankVerifyBinding(),
+    ),
+    GetPage(
+      name: _Paths.PARTNER_START,
+      page: () => const PartnerStartView(),
+      binding: PartnerStartBinding(),
+    ),
+    GetPage(
+      name: _Paths.PARTNER_EDIT_LISTING,
+      page: () => const EditListingView(),
+      binding: EditListingBinding(),
     ),
     GetPage(
       name: _Paths.PARTNER_NOTIFICATIONS,
@@ -187,8 +229,8 @@ class AppPages {
       page: () => const BookingView(),
       binding: BookingBinding(),
     ),
-    // Admin panel. Every route is behind [AdminGuard]; see admin_access.dart
-    // for why the server must check the role as well.
+    // Admin panel. Every route is behind [AdminGuard], which follows the
+    // server's `canAccessAdminPanel`; the server also checks every call.
     GetPage(
       name: _Paths.ADMIN_REVENUE,
       page: () => const AdminRevenueView(),
@@ -220,28 +262,26 @@ class AppPages {
       middlewares: [AdminGuard()],
     ),
     GetPage(
-      name: _Paths.PAYMENT_METHODS,
-      page: () => const PaymentMethodsView(),
-      binding: PaymentMethodsBinding(),
-    ),
-    GetPage(
       name: _Paths.LANGUAGE,
       page: () => const LanguageView(),
       binding: LanguageBinding(),
-    ),
-    GetPage(
-      name: _Paths.FEEDBACK,
-      page: () => const FeedbackView(),
-      binding: FeedbackBinding(),
     ),
     GetPage(
       name: _Paths.CUSTOMER_SUPPORT,
       page: () => const CustomerSupportView(),
       binding: CustomerSupportBinding(),
     ),
+    GetPage(name: _Paths.ABOUT, page: () => const AboutView()),
     GetPage(
-      name: _Paths.ABOUT,
-      page: () => const AboutView(),
+      name: _Paths.DATA_PRIVACY,
+      page: () => const DataPrivacyView(),
+      binding: DataPrivacyBinding(),
+    ),
+    GetPage(name: _Paths.LEGAL, page: () => const LegalView()),
+    GetPage(
+      name: _Paths.DELETE_ACCOUNT,
+      page: () => const DeleteAccountView(),
+      binding: DataPrivacyBinding(),
     ),
     GetPage(
       name: _Paths.SEARCH,
@@ -264,6 +304,42 @@ class AppPages {
       name: _Paths.ADMIN_ACTIVITY_REVIEW,
       page: () => const AdminActivityReviewView(),
       binding: AdminActivityReviewBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_PARTNER_APPLICATIONS,
+      page: () => const AdminPartnerApplicationsView(),
+      binding: AdminPartnerApplicationsBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_SUPPORT,
+      page: () => const AdminSupportView(),
+      binding: AdminSupportBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_BROADCAST,
+      page: () => const AdminBroadcastView(),
+      binding: AdminBroadcastBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_REFUNDS,
+      page: () => const AdminRefundsView(),
+      binding: AdminRefundsBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_PARTNER_STATEMENT,
+      page: () => const AdminPartnerStatementView(),
+      binding: AdminPartnerStatementBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_PAYOUTS,
+      page: () => const AdminPayoutsView(),
+      binding: AdminPayoutsBinding(),
       middlewares: [AdminGuard()],
     ),
   ];

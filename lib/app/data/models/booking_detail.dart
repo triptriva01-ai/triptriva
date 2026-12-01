@@ -65,10 +65,10 @@ class StayDetails {
 
   /// "3 rooms", "3 bathroom", "6 bed" — joined with dots by the view.
   List<String> get labels => [
-        if (rooms > 0) '$rooms room${rooms == 1 ? '' : 's'}',
-        if (bathrooms > 0) '$bathrooms bathroom',
-        if (beds > 0) '$beds bed',
-      ];
+    if (rooms > 0) '$rooms room${rooms == 1 ? '' : 's'}',
+    if (bathrooms > 0) '$bathrooms bathroom',
+    if (beds > 0) '$beds bed',
+  ];
 
   static int? _toInt(dynamic value) {
     if (value is num) return value.toInt();
@@ -136,6 +136,8 @@ class BookingDetail {
     this.listingId = '',
     this.canCancel = false,
     this.canDownloadInvoice = false,
+    this.tripDate,
+    this.startTime = '',
   });
 
   factory BookingDetail.fromJson(Map<String, dynamic> json) {
@@ -143,9 +145,10 @@ class BookingDetail {
     final listing = json['listing'] is Map
         ? (json['listing'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
-    final listingAddress = [listing['address'], listing['city']]
-        .where((part) => part is String && part.trim().isNotEmpty)
-        .join(', ');
+    final listingAddress = [
+      listing['address'],
+      listing['city'],
+    ].where((part) => part is String && part.trim().isNotEmpty).join(', ');
     final pricing = json['pricing'] is Map
         ? (json['pricing'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
@@ -153,7 +156,8 @@ class BookingDetail {
         ? (json['payment'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
     final when = DateTime.tryParse('${json['date'] ?? ''}');
-    final start = (listing['slotStartTime'] ?? json['slotStartTime']) as String?;
+    final start =
+        (listing['slotStartTime'] ?? json['slotStartTime']) as String?;
     final end = (listing['slotEndTime'] ?? json['slotEndTime']) as String?;
     final rawStatus = '${json['status'] ?? ''}'.toLowerCase();
 
@@ -198,7 +202,8 @@ class BookingDetail {
       bookingId: '${json['bookingId'] ?? _shortId('${json['id'] ?? ''}')}',
       listingName:
           '${json['listingName'] ?? json['title'] ?? listing['title'] ?? ''}',
-      status: rawStatus == 'completed' ||
+      status:
+          rawStatus == 'completed' ||
               rawStatus == 'cancelled' ||
               rawStatus == 'expired'
           ? BookingStatus.completed
@@ -213,11 +218,15 @@ class BookingDetail {
       mapUrl: '${json['mapUrl'] ?? ''}',
       partnerName: '${json['partnerName'] ?? ''}',
       partnerPhone: '${json['partnerPhone'] ?? ''}',
-      bookingDate: '${json['bookingDate'] ?? (when == null ? '' : _longDate(when))}',
-      tripType: '${json['tripType'] ?? (start == null ? _typeLabel('${listing['type'] ?? ''}') : ListingSlotNames.forTimes(start, end))}',
-      timeSlot: '${json['timeSlot'] ?? (start == null ? (listing['checkInTime'] == null ? '' : 'Check-in ${listing['checkInTime']}') : ListingSlot.formatRange(start, end))}',
+      bookingDate:
+          '${json['bookingDate'] ?? (when == null ? '' : _longDate(when))}',
+      tripType:
+          '${json['tripType'] ?? (start == null ? _typeLabel('${listing['type'] ?? ''}') : ListingSlotNames.forTimes(start, end))}',
+      timeSlot:
+          '${json['timeSlot'] ?? (start == null ? (listing['checkInTime'] == null ? '' : 'Check-in ${listing['checkInTime']}') : ListingSlot.formatRange(start, end))}',
       checkOutDate: '${json['checkOutDate'] ?? ''}',
-      checkOutTimeSlot: '${json['checkOutTimeSlot'] ?? (listing['checkOutTime'] == null ? '' : 'Check-out ${listing['checkOutTime']}')}',
+      checkOutTimeSlot:
+          '${json['checkOutTimeSlot'] ?? (listing['checkOutTime'] == null ? '' : 'Check-out ${listing['checkOutTime']}')}',
       stay: json['stay'] is Map<String, dynamic>
           ? StayDetails.fromJson(json['stay'] as Map<String, dynamic>)
           : const StayDetails(),
@@ -240,26 +249,31 @@ class BookingDetail {
                   amount: BillLine._toDouble(payment['amountPaid']) ?? 0,
                 ),
             ],
-      billLines: json['billLines'] is List ? _toLines(json['billLines']) : apiBill,
+      billLines: json['billLines'] is List
+          ? _toLines(json['billLines'])
+          : apiBill,
       listingId: '${json['listingId'] ?? ''}',
       canCancel: json['canCancel'] == true,
       canDownloadInvoice: json['canDownloadInvoice'] == true,
       related: json['related'] is Map<String, dynamic>
           ? RelatedListing.fromJson(json['related'] as Map<String, dynamic>)
           : '${json['listingId'] ?? ''}'.isEmpty
-              ? null
-              : RelatedListing(
-                  id: '${json['listingId']}',
-                  name: '${listing['title'] ?? ''}',
-                  address: listingAddress,
-                  imageUrl: ApiConfig.mediaUrl('${listing['coverImage'] ?? ''}'),
-                ),
+          ? null
+          : RelatedListing(
+              id: '${json['listingId']}',
+              name: '${listing['title'] ?? ''}',
+              address: listingAddress,
+              imageUrl: ApiConfig.mediaUrl('${listing['coverImage'] ?? ''}'),
+            ),
       hasReview: json['hasReview'] as bool? ?? false,
       checkInCode: '${json['checkInCode'] ?? ''}',
       point: GeoPoint.tryParse(
         json['latitude'] ?? listing['latitude'],
         json['longitude'] ?? listing['longitude'],
       ),
+      // The booked calendar day (sent as midnight UTC) — kept as that date.
+      tripDate: when == null ? null : DateTime(when.year, when.month, when.day),
+      startTime: '${start ?? listing['checkInTime'] ?? ''}',
     );
   }
 
@@ -320,11 +334,40 @@ class BookingDetail {
   final bool canCancel;
   final bool canDownloadInvoice;
 
+  /// The day of the trip (local calendar date); null if unknown.
+  final DateTime? tripDate;
+
+  /// When it starts that day, "HH:mm" — the slot start, else check-in time.
+  final String startTime;
+
+  /// The trip's start on this phone's clock: [tripDate] at [startTime]
+  /// (noon when no time is known). Null without a date.
+  DateTime? get startsAt {
+    final day = tripDate;
+    if (day == null) return null;
+    final parts = startTime.split(':');
+    final hour = parts.isNotEmpty ? int.tryParse(parts[0].trim()) : null;
+    final minute = parts.length > 1
+        ? int.tryParse(parts[1].trim().substring(0, 2.clamp(0, parts[1].trim().length)))
+        : 0;
+    return DateTime(day.year, day.month, day.day, hour ?? 12, minute ?? 0);
+  }
+
   bool get isCancelled => rawStatus == 'cancelled';
 
   static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   /// "12 November 2026".
@@ -335,11 +378,11 @@ class BookingDetail {
       id.length > 8 ? id.substring(id.length - 8).toUpperCase() : id;
 
   static String _typeLabel(String type) => switch (type) {
-        'houseboat' => 'House Boat',
-        'adventure' => 'Adventure',
-        'stay' => 'Stay',
-        _ => '',
-      };
+    'houseboat' => 'House Boat',
+    'adventure' => 'Adventure',
+    'stay' => 'Stay',
+    _ => '',
+  };
 
   bool get isCompleted => status == BookingStatus.completed;
 
@@ -351,7 +394,10 @@ class BookingDetail {
 
   static List<String> _toStringList(dynamic value) {
     if (value is! List) return const [];
-    return value.map((item) => '$item').where((item) => item.isNotEmpty).toList();
+    return value
+        .map((item) => '$item')
+        .where((item) => item.isNotEmpty)
+        .toList();
   }
 
   static List<BillLine> _toLines(dynamic value) {
@@ -361,4 +407,51 @@ class BookingDetail {
         .map(BillLine.fromJson)
         .toList();
   }
+}
+
+/// The host a traveller can call about a booking — the phone is only sent
+/// from 24 hours before the trip (GET /api/bookings/{id}/partner-contact).
+class PartnerContact {
+  const PartnerContact({
+    required this.available,
+    required this.name,
+    this.phone = '',
+    this.reason = '',
+    this.availableFrom,
+  });
+
+  factory PartnerContact.fromJson(Map<String, dynamic> json) => PartnerContact(
+        available: json['available'] == true,
+        name: '${json['name'] ?? ''}',
+        phone: '${json['phone'] ?? ''}',
+        reason: '${json['reason'] ?? ''}',
+        availableFrom: DateTime.tryParse('${json['availableFrom'] ?? ''}')?.toLocal(),
+      );
+
+  final bool available;
+  final String name;
+  final String phone;
+
+  /// Why calling isn't open yet (or any more), in words for the traveller.
+  final String reason;
+
+  /// When calling opens, on this phone's clock.
+  final DateTime? availableFrom;
+
+  /// "8 Dec, 2:00 pm".
+  String get opensLabel {
+    final at = availableFrom;
+    if (at == null) return '';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    final minute = at.minute.toString().padLeft(2, '0');
+    return '${at.day} ${months[at.month - 1]}, $hour:$minute ${at.hour < 12 ? 'am' : 'pm'}';
+  }
+
+  /// Not yet open, but will be (as opposed to cancelled or past).
+  bool get opensLater =>
+      !available && availableFrom != null && availableFrom!.isAfter(DateTime.now());
 }

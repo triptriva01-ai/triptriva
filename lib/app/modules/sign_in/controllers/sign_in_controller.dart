@@ -5,12 +5,14 @@ import 'package:get/get.dart';
 
 import '../../../data/constants/google_auth_config.dart';
 import '../../../data/providers/api_exception.dart';
+import '../../../data/services/app_mode.dart';
 import '../../../data/services/apple_auth_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/google_auth_service.dart';
 import '../../../modules/otp_verification/controllers/otp_controller.dart';
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
+import '../../../routes/landing.dart';
 import '../constants/sign_in_constants.dart';
 
 class SignInController extends GetxController {
@@ -27,6 +29,15 @@ class SignInController extends GetxController {
   final isGoogleLoading = false.obs;
   final isAppleLoading = false.obs;
   final isSubmitting = false.obs;
+
+  /// Traveller or partner login. Starts on the side last used, so a partner
+  /// who signed out comes back to the partner login.
+  AppSide get side => AppMode.side.value;
+  bool get isPartner => side == AppSide.partner;
+
+  /// The switch on the login screen. Saved straight away: whichever side
+  /// someone signs in on is where the app opens from then on.
+  void chooseSide(AppSide value) => AppMode.set(value);
 
   bool get canContinue {
     final value = identifier.value.trim();
@@ -111,8 +122,8 @@ class SignInController extends GetxController {
       await _authService.socialLogin(provider: 'google', idToken: idToken);
       // Cache the signed-in user so AdminGuard can answer synchronously,
       // and so admins land in the admin panel rather than on Home.
-      await AdminSession.ensureLoaded();
-      await Get.offAllNamed(AdminSession.landingRoute());
+      await AdminSession.refresh();
+      await goToLanding(AdminSession.landingRoute());
     } on GoogleAuthException catch (error) {
       // Surface the provider's own code so setup problems are diagnosable.
       Get.log('Google sign-in failed: $error');
@@ -158,8 +169,8 @@ class SignInController extends GetxController {
         name: credential.name,
         nonce: credential.rawNonce,
       );
-      await AdminSession.ensureLoaded();
-      await Get.offAllNamed(AdminSession.landingRoute());
+      await AdminSession.refresh();
+      await goToLanding(AdminSession.landingRoute());
     } on AppleAuthException catch (error) {
       Get.log('Apple sign-in failed: $error');
       _error('[${error.code}] ${error.description ?? ''}');

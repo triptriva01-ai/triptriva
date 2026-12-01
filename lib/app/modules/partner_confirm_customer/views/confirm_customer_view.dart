@@ -100,8 +100,8 @@ class _EntryState extends StatelessWidget {
                   expand: true,
                   onPressed:
                       controller.isComplete && !controller.isVerifying.value
-                          ? controller.confirm
-                          : null,
+                      ? controller.confirm
+                      : null,
                 ),
               ),
             ),
@@ -220,9 +220,11 @@ class _CodeBoxes extends StatelessWidget {
           () => Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var index = 0;
-                  index < ConfirmCustomerController.codeLength;
-                  index++)
+              for (
+                var index = 0;
+                index < ConfirmCustomerController.codeLength;
+                index++
+              )
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Container(

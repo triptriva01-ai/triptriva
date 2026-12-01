@@ -3,7 +3,10 @@ import 'package:get/get.dart';
 import '../constants/api_endpoints.dart';
 import '../models/partner_activity.dart';
 import '../models/partner_booking.dart';
+import '../models/payout.dart';
 import '../providers/api_client.dart';
+import '../providers/api_exception.dart';
+import '../providers/offline_cache.dart';
 
 /// Partner portal — backed by `PartnersController` (`/api/partners`).
 ///
@@ -25,7 +28,9 @@ class PartnerService extends GetxService {
     } catch (error) {
       Get.log('Partner name load failed: $error');
     }
-    return _cachedName;
+    // Offline: the signed-in account's name as last seen.
+    final saved = OfflineCache.maybe?.user?.name.trim() ?? '';
+    return _cachedName ?? (saved.isEmpty ? null : saved);
   }
 
   /// Forget the cached name (on logout or after a profile edit).
@@ -42,11 +47,9 @@ class PartnerService extends GetxService {
 
   /// The partner's listings, newest first. [status]: all, pending, accepted, rejected.
   Future<List<PartnerActivity>> getMyListings({String status = 'all'}) async {
-    final rows = await _allPages(
-      PartnerEndpoints.myListings,
-      {'status': status},
-      pageSize: 100,
-    );
+    final rows = await _allPages(PartnerEndpoints.myListings, {
+      'status': status,
+    }, pageSize: 100);
     return rows.map(PartnerActivity.fromJson).toList();
   }
 
@@ -89,6 +92,48 @@ class PartnerService extends GetxService {
   Future<Map<String, dynamic>> getMyRevenue() async {
     final data = await _api.getRequest(PartnerEndpoints.myRevenue);
     return (data as Map).cast<String, dynamic>();
+  }
+
+  /// What TripTriva owes the partner: due now, upcoming, paid, and entries.
+  Future<PayoutSummary> getMyPayouts({String? status}) async {
+    final data = await _api.getRequest(
+      PartnerEndpoints.myPayouts,
+      query: {'status': ?status, 'limit': 50},
+    );
+    return PayoutSummary.fromJson((data as Map).cast<String, dynamic>());
+  }
+
+  /// Where payouts go; null until the partner adds it.
+  Future<PayoutAccount?> getPayoutAccount() async {
+    final data = await _api.getRequest(PartnerEndpoints.payoutAccount);
+    return data is Map
+        ? PayoutAccount.fromJson(data.cast<String, dynamic>())
+        : null;
+  }
+
+  /// "Bank · Branch" for an IFSC, or null if no branch has it.
+  Future<String?> lookupIfsc(String ifsc) async {
+    try {
+      final data = await _api.getRequest(PartnerEndpoints.ifsc(ifsc));
+      if (data is! Map) return null;
+      return [data['bank'], data['branch']]
+          .whereType<String>()
+          .where((part) => part.trim().isNotEmpty)
+          .join(' · ');
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Verifies the account with the bank and saves it; returns it as stored
+  /// (number masked, verificationStatus "verified" or "pending").
+  Future<PayoutAccount> setPayoutAccount(PayoutAccount account) async {
+    final data = await _api.putRequest(
+      PartnerEndpoints.payoutAccount,
+      body: account.toJson(),
+    );
+    return PayoutAccount.fromJson((data as Map).cast<String, dynamic>());
   }
 
   /// Adds a walk-in booking; returns the created booking (with `checkInCode`).
@@ -136,16 +181,15 @@ class PartnerService extends GetxService {
     required DateTime to,
     required bool isAvailable,
     int? totalUnits,
-  }) =>
-      _api.putRequest(
-        PartnerEndpoints.availability(listingId),
-        body: {
-          'from': _day(from),
-          'to': _day(to),
-          'isAvailable': isAvailable,
-          'totalUnits': ?totalUnits,
-        },
-      );
+  }) => _api.putRequest(
+    PartnerEndpoints.availability(listingId),
+    body: {
+      'from': _day(from),
+      'to': _day(to),
+      'isAvailable': isAvailable,
+      'totalUnits': ?totalUnits,
+    },
+  );
 
   static String _day(DateTime day) =>
       '${day.year}-${day.month.toString().padLeft(2, '0')}'

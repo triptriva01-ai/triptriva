@@ -24,8 +24,11 @@ class AppNotification {
       id: '${json['id'] ?? ''}',
       title: '${json['title'] ?? ''}',
       message: '${json['message'] ?? json['body'] ?? ''}',
-      timeAgo: '${json['timeAgo'] ?? _ago(json['timestamp'] ?? json['createdAt'])}',
-      imageUrl: ApiConfig.mediaUrl('${json['imageUrl'] ?? json['image'] ?? ''}'),
+      timeAgo:
+          '${json['timeAgo'] ?? _ago(json['timestamp'] ?? json['createdAt'])}',
+      imageUrl: ApiConfig.mediaUrl(
+        '${json['imageUrl'] ?? json['image'] ?? ''}',
+      ),
       kind: _kindFrom('${json['type'] ?? json['kind'] ?? ''}'),
       isRead: json['isRead'] == true || json['read'] == true,
       targetId: (json['targetId'] ?? target?['id']) as String?,

@@ -7,11 +7,7 @@ import '../constants/admin_constants.dart';
 /// The active destination gets a gradient pill behind its icon and the brand
 /// gradient on its label.
 class AdminNav extends StatelessWidget {
-  const AdminNav({
-    required this.currentIndex,
-    required this.onTap,
-    super.key,
-  });
+  const AdminNav({required this.currentIndex, required this.onTap, super.key});
 
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -109,9 +105,7 @@ class _NavItem extends StatelessWidget {
             child: Icon(
               icon,
               size: 18,
-              color: isActive
-                  ? AdminPalette.white
-                  : AdminPalette.navInactive,
+              color: isActive ? AdminPalette.white : AdminPalette.navInactive,
             ),
           ),
           const SizedBox(height: 6),

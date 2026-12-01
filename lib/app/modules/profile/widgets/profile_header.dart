@@ -13,16 +13,11 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ProfileSizes.pagePadding,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: ProfileSizes.pagePadding),
       child: Row(
         children: [
           const Expanded(
-            child: Text(
-              ProfileStrings.title,
-              style: ProfileStyle.pageTitle,
-            ),
+            child: Text(ProfileStrings.title, style: ProfileStyle.pageTitle),
           ),
           SizedBox.square(
             dimension: ProfileHeaderSizes.bellSize,

@@ -12,8 +12,10 @@ import '../../../data/services/search_service.dart';
 import '../../../data/services/wishlist_service.dart';
 import '../../../routes/app_pages.dart';
 import '../../../widgets/app_bottom_nav.dart';
+import '../../../widgets/voice_search_sheet.dart';
 import '../../search/controllers/search_controller.dart' show SearchArgs;
 import '../constants/home_constants.dart';
+import '../../../utils/dispose_later.dart';
 
 /// The pop-ups that open under the home filter row.
 enum HomeFilterPanel { filter, calendar, price }
@@ -56,9 +58,11 @@ class HomeController extends GetxController {
   @override
   void onClose() {
     _autoSlideTimer?.cancel();
-    bannerPageController.dispose();
-    minPriceController.dispose();
-    maxPriceController.dispose();
+    disposeLater([
+      bannerPageController,
+      minPriceController,
+      maxPriceController,
+    ]);
     super.onClose();
   }
 
@@ -93,9 +97,7 @@ class HomeController extends GetxController {
       final feed = results[0];
       // assignAll (not `.value =`) keeps each Rx list backed by its own
       // growable list, so the sections stay independent and mutable.
-      banners.assignAll(
-        _parseBanners(feed is Map ? feed['banners'] : null),
-      );
+      banners.assignAll(_parseBanners(feed is Map ? feed['banners'] : null));
       popular.assignAll(_parseListings(results[1]));
       nearby.assignAll(_parseListings(results[2]));
       fresh.assignAll(_parseListings(results[3]));
@@ -124,14 +126,16 @@ class HomeController extends GetxController {
       );
     }
     final (min, max) = _priceBounds();
-    return _homeService.getListings(query: {
-      'type': type,
-      'sort': sort,
-      'limit': _sectionSize,
-      'minPrice': ?min,
-      'maxPrice': ?max,
-      'guests': ?_guests(),
-    });
+    return _homeService.getListings(
+      query: {
+        'type': type,
+        'sort': sort,
+        'limit': _sectionSize,
+        'minPrice': ?min,
+        'maxPrice': ?max,
+        'guests': ?_guests(),
+      },
+    );
   }
 
   static String _isoDate(DateTime date) =>
@@ -158,12 +162,12 @@ class HomeController extends GetxController {
 
   /// "30 person capacity" → 30; "couple boat" → 2.
   int? _guests() => switch (selectedCapacity.value) {
-        0 => 30,
-        1 => 20,
-        2 => 10,
-        3 => 2,
-        _ => null,
-      };
+    0 => 30,
+    1 => 20,
+    2 => 10,
+    3 => 2,
+    _ => null,
+  };
 
   List<BannerItem> _parseBanners(dynamic data) {
     if (data is! List) return const [];
@@ -272,7 +276,13 @@ class HomeController extends GetxController {
     Get.toNamed(Routes.SEARCH);
   }
 
-  void startVoiceSearch() => _pending('Voice search');
+  /// Listens, then opens Search with what was said.
+  Future<void> startVoiceSearch() async {
+    closePanel();
+    final heard = await VoiceSearch.listen();
+    if (heard == null) return;
+    Get.toNamed(Routes.SEARCH, arguments: SearchArgs(query: heard));
+  }
 
   // ── FR-06 … FR-08: the pop-ups under the filter row ────────────────
 
@@ -323,8 +333,9 @@ class HomeController extends GetxController {
   /// Picking the chosen day again clears the date filter.
   void selectDate(DateTime day) {
     final current = selectedDate.value;
-    selectedDate.value =
-        current != null && DateUtils.isSameDay(current, day) ? null : day;
+    selectedDate.value = current != null && DateUtils.isSameDay(current, day)
+        ? null
+        : day;
     openPanel.value = null;
     loadHome();
   }
@@ -355,18 +366,20 @@ class HomeController extends GetxController {
 
   String get priceLabel {
     final index = selectedPrice.value;
-    return index == null ? HomeStrings.priceRange : HomeStrings.priceOptions[index];
+    return index == null
+        ? HomeStrings.priceRange
+        : HomeStrings.priceOptions[index];
   }
 
   /// View all fresh-up rooms.
   void openAllFresh() => Get.toNamed(
-        Routes.SEARCH,
-        arguments: const SearchArgs(
-          type: 'stay',
-          sort: 'newest',
-          title: HomeStrings.freshUpRooms,
-        ),
-      );
+    Routes.SEARCH,
+    arguments: const SearchArgs(
+      type: 'stay',
+      sort: 'newest',
+      title: HomeStrings.freshUpRooms,
+    ),
+  );
 
   void onTabSelected(int index) {
     if (index == currentTab.value) return;
@@ -379,14 +392,5 @@ class HomeController extends GetxController {
       case AppBottomNav.profile:
         Get.toNamed(Routes.PROFILE);
     }
-  }
-
-  void _pending(String feature) {
-    Get.snackbar(
-      HomeStrings.pendingTitle,
-      HomeStrings.pendingMessage(feature),
-      duration: HomeDurations.snackbar,
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 }

@@ -43,9 +43,7 @@ class NotificationTile extends StatelessWidget {
           const SizedBox(height: NotificationsSizes.titleToBody),
           // The body lines up under the title rather than under the icon.
           Padding(
-            padding: const EdgeInsets.only(
-              left: NotificationsSizes.bodyIndent,
-            ),
+            padding: const EdgeInsets.only(left: NotificationsSizes.bodyIndent),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -53,16 +51,10 @@ class NotificationTile extends StatelessWidget {
                 if (notification.hasImage)
                   _OfferBanner(imageUrl: notification.imageUrl)
                 else if (notification.message.isNotEmpty)
-                  Text(
-                    notification.message,
-                    style: NotificationsStyle.message,
-                  ),
+                  Text(notification.message, style: NotificationsStyle.message),
                 if (notification.timeAgo.isNotEmpty) ...[
                   const SizedBox(height: NotificationsSizes.bodyToTime),
-                  Text(
-                    notification.timeAgo,
-                    style: NotificationsStyle.time,
-                  ),
+                  Text(notification.timeAgo, style: NotificationsStyle.time),
                 ],
               ],
             ),
@@ -83,21 +75,18 @@ class _IconTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, color) = switch (kind) {
       NotificationKind.booking => (
-          Icons.event_available_outlined,
-          NotificationsPalette.tileGreen,
-        ),
+        Icons.event_available_outlined,
+        NotificationsPalette.tileGreen,
+      ),
       NotificationKind.payment => (
-          Icons.check_circle,
-          NotificationsPalette.paid,
-        ),
-      NotificationKind.offer => (
-          Icons.local_offer,
-          NotificationsPalette.blue,
-        ),
+        Icons.check_circle,
+        NotificationsPalette.paid,
+      ),
+      NotificationKind.offer => (Icons.local_offer, NotificationsPalette.blue),
       NotificationKind.general => (
-          Icons.notifications_none,
-          NotificationsPalette.tileGreen,
-        ),
+        Icons.notifications_none,
+        NotificationsPalette.tileGreen,
+      ),
     };
 
     return Container(
@@ -107,15 +96,11 @@ class _IconTile extends StatelessWidget {
       decoration: BoxDecoration(
         // The radial green, then a white veil at 80% over the top of it.
         gradient: NotificationsGradients.iconTile,
-        borderRadius: BorderRadius.circular(
-          NotificationsSizes.iconTileRadius,
-        ),
+        borderRadius: BorderRadius.circular(NotificationsSizes.iconTileRadius),
       ),
       foregroundDecoration: BoxDecoration(
         color: NotificationsPalette.white.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(
-          NotificationsSizes.iconTileRadius,
-        ),
+        borderRadius: BorderRadius.circular(NotificationsSizes.iconTileRadius),
         backgroundBlendMode: BlendMode.lighten,
       ),
       child: Icon(icon, size: NotificationsSizes.iconSize, color: color),

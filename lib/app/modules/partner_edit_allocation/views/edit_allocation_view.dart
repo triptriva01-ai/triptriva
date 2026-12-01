@@ -97,8 +97,9 @@ class EditAllocationView extends GetView<EditAllocationController> {
                           label: 'Save',
                           expand: true,
                           height: 59,
-                          onPressed:
-                              controller.isSaving.value ? null : controller.save,
+                          onPressed: controller.isSaving.value
+                              ? null
+                              : controller.save,
                         ),
                       ),
                     ),
@@ -114,11 +115,7 @@ class EditAllocationView extends GetView<EditAllocationController> {
 
   /// Takes plain sets rather than reading the controller, so it can be called
   /// safely from outside the [Obx] scope.
-  DayStyle _styleForDay(
-    DateTime day,
-    Set<String> closed,
-    Set<String> full,
-  ) {
+  DayStyle _styleForDay(DateTime day, Set<String> closed, Set<String> full) {
     final key = ManualBookingController.keyFor(day);
     if (full.contains(key)) {
       return const DayStyle(

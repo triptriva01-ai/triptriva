@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/providers/token_store.dart';
 import '../../../data/services/auth_service.dart';
+import '../../../data/services/startup_permissions.dart';
 import '../../../routes/admin_guard.dart';
+import '../../../routes/landing.dart';
 import '../../../routes/app_pages.dart';
 
 /// Drives the splash timeline and decides where to go once it finishes.
@@ -34,7 +36,10 @@ class SplashController extends GetxController
   void onReady() {
     super.onReady();
     final reduceMotion = WidgetsBinding
-        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
     if (reduceMotion) {
       // Skip straight to the final wordmark frame; completion still fires.
       animationController.animateTo(1, duration: Duration.zero);
@@ -56,7 +61,14 @@ class SplashController extends GetxController
       return;
     }
 
-    await Get.offAllNamed(await _resolveDestination());
+    // First open only: the system prompts appear over the splash.
+    await StartupPermissions.requestOnFirstOpen();
+    if (!_canNavigate) {
+      return;
+    }
+
+    // Then a tapped notification or shared link, if that's how the app opened.
+    await goToLanding(await _resolveDestination());
   }
 
   /// Sends a returning user straight to Home instead of making them sign in
@@ -81,8 +93,11 @@ class SplashController extends GetxController
 
       // Only give up on the session if the server actually refused it — a
       // flat network failure should not sign the user out.
+      // Reopen as the account last seen, admin included.
       if (error.isNetworkError) {
-        return Routes.HOME;
+        final cached = Get.find<AuthService>().cachedUser;
+        if (cached != null) AdminSession.remember(cached);
+        return AdminSession.landingRoute();
       }
 
       await tokenStore.clear();

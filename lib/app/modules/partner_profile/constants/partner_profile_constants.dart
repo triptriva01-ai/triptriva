@@ -6,17 +6,13 @@ abstract final class PartnerProfileStrings {
   static const brandLight = 'trip';
   static const brandBold = 'triva';
   static const accountsSection = 'Accounts & Personal';
-  static const paymentMethod = 'Payment Method';
+  static const payouts = 'Payouts & bank details';
   static const language = 'Language';
-  static const feedback = 'Feedback';
   static const dataPrivacy = 'Data Control & Privacy';
   static const customerSupport = 'Customer support';
   static const about = 'About';
+  static const switchToTraveller = 'Switch to traveller';
   static const logout = 'Log Out';
-
-  /// Shown until `GET /api/partners/me` returns real data.
-  static const placeholderName = 'Fahad';
-  static const placeholderPhone = '8795647558';
 
   static const pendingTitle = 'Coming soon';
   static String pendingMessage(String feature) =>

@@ -81,8 +81,7 @@ class AdminRevenueView extends GetView<AdminRevenueController> {
                   return RevenueChart(
                     values: [for (final point in points) point.value],
                     labels: [for (final point in points) point.label],
-                    highlightIndex:
-                        points.isEmpty ? null : points.length - 1,
+                    highlightIndex: points.isEmpty ? null : points.length - 1,
                   );
                 }),
               ),
@@ -107,14 +106,10 @@ class AdminRevenueView extends GetView<AdminRevenueController> {
                     children: [
                       DonutChart(
                         slices: slices,
-                        centreValue:
-                            AdminBaseController.formatRupees(total),
+                        centreValue: AdminBaseController.formatRupees(total),
                         centreLabel: AdminStrings.total,
                       ),
-                      SizedBox(
-                        width: 140,
-                        child: DonutLegend(slices: slices),
-                      ),
+                      SizedBox(width: 140, child: DonutLegend(slices: slices)),
                     ],
                   );
                 }),
@@ -168,8 +163,7 @@ class AdminRevenueView extends GetView<AdminRevenueController> {
           value: data[index].value,
           color: _sliceColours[index % _sliceColours.length],
           valueColor: _valueColours[index % _valueColours.length],
-          displayValue:
-              AdminBaseController.formatRupees(data[index].value),
+          displayValue: AdminBaseController.formatRupees(data[index].value),
         ),
     ];
   }

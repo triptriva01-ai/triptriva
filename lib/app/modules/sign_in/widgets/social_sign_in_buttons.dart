@@ -111,8 +111,20 @@ class _GoogleLogoPainter extends CustomPainter {
       ..strokeCap = StrokeCap.butt;
 
     // Ring quarters, starting at the right and running clockwise.
-    canvas.drawArc(rect, -math.pi / 4, math.pi / 2, false, paint..color = _blue);
-    canvas.drawArc(rect, math.pi / 4, math.pi / 2, false, paint..color = _green);
+    canvas.drawArc(
+      rect,
+      -math.pi / 4,
+      math.pi / 2,
+      false,
+      paint..color = _blue,
+    );
+    canvas.drawArc(
+      rect,
+      math.pi / 4,
+      math.pi / 2,
+      false,
+      paint..color = _green,
+    );
     canvas.drawArc(
       rect,
       3 * math.pi / 4,

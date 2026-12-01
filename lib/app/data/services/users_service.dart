@@ -56,36 +56,54 @@ class UsersService extends GetxService {
     return User.fromJson(data as Map<String, dynamic>);
   }
 
-  /// PUT /api/users/me — Edit Profile for the signed-in user.
-  /// Omitted fields are left untouched; [password] sets a new one.
-  Future<User> updateMe({
-    String? name,
-    String? email,
-    String? phone,
-    String? language,
-    String? password,
-  }) async {
+  /// PUT /api/users/profile — the signed-in user's own name.
+  ///
+  /// Returns `{profile, session}`. A new email or phone isn't accepted here:
+  /// it goes through [requestEmailCode]/[confirmEmail] or the phone pair on
+  /// AuthService, so the user proves they own it first.
+  Future<User> updateMe({String? name}) async {
     final data = await _api.putRequest(
-      '${UsersEndpoints.users}/me',
-      body: {
-        'name': ?name,
-        'email': ?email,
-        'phone': ?phone,
-        'language': ?language,
-        'password': ?password,
-      },
+      ProfileEndpoints.profile,
+      body: {'name': ?name},
     );
-    return User.fromJson(data as Map<String, dynamic>);
+    final map = (data as Map).cast<String, dynamic>();
+    final profile = map['profile'];
+    return User.fromJson(
+      profile is Map ? profile.cast<String, dynamic>() : map,
+    );
   }
 
-  /// PUT /api/users/me/avatar — multipart upload of the profile photo.
-  /// Returns the updated user, whose `avatarUrl` is an absolute URL.
+  /// PUT /api/users/profile/image — multipart, form field `image`
+  /// (JPEG / PNG / WebP, ≤ 5 MB). Returns the updated user.
   Future<User> uploadAvatar(String filePath) async {
     final data = await _api.uploadFile(
-      '${UsersEndpoints.users}/me/avatar',
+      ProfileEndpoints.profileImage,
       filePath: filePath,
+      fieldName: 'image',
     );
-    return User.fromJson(data as Map<String, dynamic>);
+    return User.fromJson((data as Map).cast<String, dynamic>());
+  }
+
+  /// POST /api/auth/email/otp — emails a code to the new address.
+  /// Returns `{expiresInSeconds, resendAfterSeconds, devCode?}`.
+  Future<Map<String, dynamic>> requestEmailCode(String email) async {
+    final data = await _api.postRequest(
+      AuthEndpoints.emailOtp,
+      body: {'email': email},
+    );
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  /// POST /api/auth/email/verify — saves the address once the code checks out.
+  Future<User> confirmEmail({
+    required String email,
+    required String code,
+  }) async {
+    final data = await _api.postRequest(
+      AuthEndpoints.emailVerify,
+      body: {'email': email, 'code': code},
+    );
+    return User.fromJson((data as Map).cast<String, dynamic>());
   }
 
   /// PUT /api/users/{id} — partial update; omitted fields are left untouched.

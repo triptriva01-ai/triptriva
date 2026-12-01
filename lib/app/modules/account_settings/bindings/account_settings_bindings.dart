@@ -1,15 +1,12 @@
 import 'package:get/get.dart';
 
 import '../controllers/account_settings_controllers.dart';
-
-class FeedbackBinding extends Bindings {
-  @override
-  void dependencies() => Get.lazyPut<FeedbackController>(FeedbackController.new);
-}
+import '../controllers/data_privacy_controller.dart';
 
 class LanguageBinding extends Bindings {
   @override
-  void dependencies() => Get.lazyPut<LanguageController>(LanguageController.new);
+  void dependencies() =>
+      Get.lazyPut<LanguageController>(LanguageController.new);
 }
 
 class CustomerSupportBinding extends Bindings {
@@ -18,8 +15,10 @@ class CustomerSupportBinding extends Bindings {
       Get.lazyPut<CustomerSupportController>(CustomerSupportController.new);
 }
 
-class PaymentMethodsBinding extends Bindings {
+class DataPrivacyBinding extends Bindings {
   @override
-  void dependencies() =>
-      Get.lazyPut<PaymentMethodsController>(PaymentMethodsController.new);
+  void dependencies() => Get.lazyPut<DataPrivacyController>(
+    DataPrivacyController.new,
+    fenix: true,
+  );
 }

@@ -34,6 +34,11 @@ abstract final class BookingDetailStrings {
   static const goToPage = 'Go to page';
 
   static const noPartnerPhone = "The partner's number isn't available.";
+  static const callHost = 'Call host';
+  static String callOpens(String when) => 'from $when';
+  static const callFailed = "Couldn't open the phone dialler.";
+  static const callNeedsInternet =
+      "Connect to the internet to get the host's number.";
   static const invoiceUnavailable =
       'The invoice is ready once the booking is paid.';
   static String invoiceSaved(String path) => 'Invoice saved to $path';
@@ -123,11 +128,7 @@ abstract final class BookingDetailGradients {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: [0, 0.0001, 0.1827],
-    colors: [
-      Color(0x99FFFFFF),
-      Color(0xD1FFFFFF),
-      BookingDetailPalette.white,
-    ],
+    colors: [Color(0x99FFFFFF), Color(0xD1FFFFFF), BookingDetailPalette.white],
   );
 
   /// Hairline that fades out towards both ends.

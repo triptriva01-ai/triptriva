@@ -1,55 +1,12 @@
 /// Strings and configuration for the account settings pages reached from both
-/// the traveller and the partner profile: payment methods, language,
-/// feedback, customer support and about.
+/// the traveller and the partner profile: language, customer support and
+/// about. (Payment methods are chosen in Razorpay's checkout, not saved here.)
 abstract final class AccountSettingsStrings {
-  // ── Payment methods ──
-  static const paymentTitle = 'Payment Method';
-  static const upiTitle = 'UPI';
-  static const upiCaption = 'Pay by any UPI app.';
-  static const googlePay = 'Google Pay';
-  static const phonePe = 'PhonePe';
-  static const paytm = 'Paytm';
-  static const addOtherUpi = 'Add other UPI app';
-  static const addOtherUpiCaption = 'Choose your app';
-  static const upiIdHint = 'name@bank';
-  static const upiIdTitle = 'Add a UPI ID';
-  static const cardTitle = 'Debit/Credit Card';
-  static const cardCaption = 'Add card details';
-  static const add = 'ADD';
-  static const edit = 'Edit';
-  static const save = 'Save';
-  static const remove = 'Remove';
-  static const nameOnCard = 'Name on card';
-  static const nameHint = 'Name';
-  static const cardNumber = 'Card number';
-  static const cardNumberHint = 'XXXX XXXX XXXX XXXX';
-  static const cardExpiry = 'Card expire date';
-  static const cardExpiryHint = 'MM / YY';
-  static const cardNumberNote =
-      'Only the last 4 digits are saved. The full card number never leaves '
-      'this phone.';
-  static const defaultBadge = 'Default';
-  static const expiredBadge = 'Expired';
-  static const invalidCardNumber = 'Enter a valid card number.';
-  static const invalidExpiry = 'Enter the expiry as MM / YY.';
-  static const nameRequired = 'Enter the name on the card.';
-  static const invalidUpi = 'Enter a UPI ID like name@bank.';
-  static const removeTitle = 'Remove payment method?';
-  static String removeMessage(String name) => '$name will be removed.';
-  static const cancel = 'Cancel';
-  static const saved = 'Saved';
-
   // ── Language ──
   static const languageTitle = 'Language';
   static const languageSaved = 'Language updated';
 
-  // ── Feedback ──
-  static const feedbackTitle = 'Feedback';
-  static const feedbackHint = 'Enter your feedbacks';
-  static const reset = 'Reset';
-  static const enter = 'Enter';
-  static const feedbackThanks = 'Thanks for your feedback';
-  static const feedbackTooShort =
+  static const messageTooShort =
       'Please write at least $minMessageLength characters.';
 
   // ── Customer support ──
@@ -67,7 +24,7 @@ abstract final class AccountSettingsStrings {
 
   static const errorTitle = 'Something went wrong';
 
-  /// The backend's minimum for a feedback or support message.
+  /// The backend's minimum for a support message.
   static const minMessageLength = 10;
   static const maxMessageLength = 2000;
 }

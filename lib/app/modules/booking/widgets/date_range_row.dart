@@ -22,10 +22,7 @@ class DateRangeRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
-          child: _DateCard(
-            label: BookingStrings.checkIn,
-            value: checkIn,
-          ),
+          child: _DateCard(label: BookingStrings.checkIn, value: checkIn),
         ),
         const Padding(
           padding: EdgeInsets.symmetric(
@@ -39,10 +36,7 @@ class DateRangeRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: _DateCard(
-            label: BookingStrings.checkOut,
-            value: checkOut,
-          ),
+          child: _DateCard(label: BookingStrings.checkOut, value: checkOut),
         ),
       ],
     );
@@ -77,9 +71,7 @@ class _DateCard extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: BookingPalette.white,
-            borderRadius: BorderRadius.circular(
-              BookingSizes.dateCardRadius,
-            ),
+            borderRadius: BorderRadius.circular(BookingSizes.dateCardRadius),
             border: Border.all(color: BookingPalette.border),
           ),
           child: Text(

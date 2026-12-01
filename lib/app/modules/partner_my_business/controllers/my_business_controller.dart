@@ -66,14 +66,14 @@ class MyBusinessController extends GetxController {
     await loadActivities();
   }
 
-  void openActivity(PartnerActivity activity) {
-    final message = switch (activity.status) {
-      'pending' => 'In review — an admin will approve it before guests can book.',
-      'rejected' =>
-        'Rejected: ${activity.rejectionReason ?? 'no reason given'}. Edit and resubmit it.',
-      _ => 'Live — guests can book it now.',
-    };
-    Get.snackbar(activity.name, message, snackPosition: SnackPosition.BOTTOM);
+  /// Opens the business with all its details editable; the list reloads
+  /// when something was saved.
+  Future<void> openActivity(PartnerActivity activity) async {
+    final saved = await Get.toNamed(
+      Routes.PARTNER_EDIT_LISTING,
+      arguments: activity,
+    );
+    if (saved == true) await loadActivities();
   }
 
   void openNotifications() => Get.toNamed(Routes.PARTNER_NOTIFICATIONS);

@@ -16,9 +16,7 @@ class ReservationsHeader extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: ReservationsPalette.white,
-        border: Border(
-          bottom: BorderSide(color: ReservationsPalette.border),
-        ),
+        border: Border(bottom: BorderSide(color: ReservationsPalette.border)),
         borderRadius: BorderRadius.vertical(
           bottom: Radius.circular(ReservationsSizes.headerRadius),
         ),

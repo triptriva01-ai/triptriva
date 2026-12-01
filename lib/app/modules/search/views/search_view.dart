@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -52,7 +53,9 @@ class SearchView extends GetView<AppSearchController> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _SearchActions(controller: controller),
-                                const SizedBox(height: SearchSizes.cardToRecent),
+                                const SizedBox(
+                                  height: SearchSizes.cardToRecent,
+                                ),
                                 _Results(controller: controller),
                               ],
                             );
@@ -61,7 +64,9 @@ class SearchView extends GetView<AppSearchController> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _SuggestionsCard(controller: controller),
-                                const SizedBox(height: SearchSizes.cardToRecent),
+                                const SizedBox(
+                                  height: SearchSizes.cardToRecent,
+                                ),
                                 _RecentSearches(controller: controller),
                               ],
                             );
@@ -70,7 +75,9 @@ class SearchView extends GetView<AppSearchController> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _QuickPicksCard(controller: controller),
-                                const SizedBox(height: SearchSizes.cardToRecent),
+                                const SizedBox(
+                                  height: SearchSizes.cardToRecent,
+                                ),
                                 _RecentSearches(controller: controller),
                                 _SearchActions(controller: controller),
                               ],
@@ -251,7 +258,10 @@ class _SuggestionsCard extends StatelessWidget {
     return _Card(
       children: [
         _SearchRow(
-          leading: const _IconTile(icon: Icons.search, color: SearchPalette.green),
+          leading: const _IconTile(
+            icon: Icons.search,
+            color: SearchPalette.green,
+          ),
           title: typed,
           subtitle: SearchStrings.searchFor,
           onTap: () => controller.submit(typed),
@@ -406,7 +416,10 @@ class _RecentSearches extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(SearchStrings.recentSearch, style: SearchStyle.sectionTitle),
+          const Text(
+            SearchStrings.recentSearch,
+            style: SearchStyle.sectionTitle,
+          ),
           const SizedBox(height: SearchSizes.recentTitleToRow),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -429,6 +442,7 @@ class _RecentSearches extends StatelessWidget {
       );
     });
   }
+
   Future<void> _confirmRemove(BuildContext context, RecentSearch item) async {
     final remove = await showDialog<bool>(
       context: context,
@@ -440,7 +454,8 @@ class _RecentSearches extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Cancel'),
           ),
-          TextButton(
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Remove'),
           ),

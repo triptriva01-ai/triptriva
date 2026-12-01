@@ -15,7 +15,8 @@ abstract final class GoogleAuthConfig {
   ///
   /// TODO(setup): paste the Web client ID between the quotes. It must look
   /// like '1234567890-abcdefg.apps.googleusercontent.com'.
-  static const serverClientId = '737609790235-h1i7t4ogpaouiij5dren4b8sksnl7sag.apps.googleusercontent.com';
+  static const serverClientId =
+      '737609790235-h1i7t4ogpaouiij5dren4b8sksnl7sag.apps.googleusercontent.com';
 
   /// The **iOS** OAuth client ID. Only needed for iOS builds.
   ///

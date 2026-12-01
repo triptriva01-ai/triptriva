@@ -8,6 +8,7 @@ import '../../../widgets/partner/partner_primary_button.dart';
 import '../../../widgets/partner/partner_theme.dart';
 import '../controllers/partner_onboarding_controller.dart';
 import 'onboarding_intro_steps.dart';
+import '../../../widgets/text_input_dialog.dart';
 
 /// Step 3a — "Set a base prices", with the fee breakdown the partner can
 /// expand to see exactly what they earn.
@@ -139,8 +140,8 @@ class _BasePriceStepState extends State<BasePriceStep> {
                   const SizedBox(height: 26),
                   _BreakdownRow(
                     label: 'Guest service fee',
-                    value: controller.guestPrice -
-                        controller.basePriceValue.value,
+                    value:
+                        controller.guestPrice - controller.basePriceValue.value,
                   ),
                   const SizedBox(height: 20),
                   const Padding(
@@ -355,7 +356,8 @@ class _DiscountsStepState extends State<DiscountsStep> {
           () => PartnerValueRow(
             title: 'Starting discount',
             caption: 'Disappears after 3 days of booking',
-            value: '${controller.startingDiscountPercent.value.toStringAsFixed(0)}%',
+            value:
+                '${controller.startingDiscountPercent.value.toStringAsFixed(0)}%',
             onTap: () => _editPercent(
               context,
               title: 'Starting discount',
@@ -488,35 +490,21 @@ class _DiscountsStepState extends State<DiscountsStep> {
     required String title,
     required RxDouble current,
   }) async {
-    final field = TextEditingController(
-      text: current.value.toStringAsFixed(0),
+    final text = await TextInputDialog.show(
+      title: title,
+      initialText: current.value.toStringAsFixed(0),
+      keyboardType: TextInputType.number,
+      suffixText: '%',
+      confirmLabel: 'Save',
+      validator: (value) {
+        final percent = double.tryParse(value);
+        return percent == null || percent < 0 || percent > 100
+            ? 'Enter a number from 0 to 100.'
+            : null;
+      },
     );
-    final value = await showDialog<double>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: field,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(suffixText: '%'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () =>
-                Navigator.of(context).pop(double.tryParse(field.text)),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    field.dispose();
-    if (value != null) {
-      current.value = value.clamp(0, 100);
+    if (text != null) {
+      current.value = double.parse(text).clamp(0, 100).toDouble();
     }
   }
 }
@@ -542,10 +530,7 @@ class _SeasonRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: PartnerPalette.black,
-                fontSize: 18,
-              ),
+              style: const TextStyle(color: PartnerPalette.black, fontSize: 18),
             ),
           ),
           Container(
@@ -591,12 +576,15 @@ class BookingTypeStep extends StatelessWidget {
             children: [
               PartnerOptionCard(
                 label: 'Approve the slot after reviewing',
-                description: 'Approve the slot after you review the reservation',
+                description:
+                    'Approve the slot after you review the reservation',
                 icon: Icons.fact_check_outlined,
                 selected:
-                    controller.bookingType.value == PartnerBookingType.reviewFirst,
-                onTap: () => controller
-                    .selectBookingType(PartnerBookingType.reviewFirst),
+                    controller.bookingType.value ==
+                    PartnerBookingType.reviewFirst,
+                onTap: () => controller.selectBookingType(
+                  PartnerBookingType.reviewFirst,
+                ),
               ),
               const SizedBox(height: 20),
               PartnerOptionCard(
@@ -612,6 +600,166 @@ class BookingTypeStep extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Step 3e — "Cancellation policies": the refund plan guests get when they
+/// cancel. The tiers shown are the ones the backend applies.
+class CancellationPolicyStep extends StatelessWidget {
+  const CancellationPolicyStep({required this.controller, super.key});
+
+  final PartnerOnboardingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const OnboardingStepHeading(
+          title: 'Cancellation policies',
+          subtitle: 'Select a refund plan for booking cancellation',
+        ),
+        const SizedBox(height: 24),
+        Obx(
+          () => Column(
+            children: [
+              for (final policy in PartnerCancellationPolicy.values) ...[
+                _PolicyCard(
+                  policy: policy,
+                  selected: controller.cancellationPolicy.value == policy,
+                  onTap: () => controller.selectCancellationPolicy(policy),
+                ),
+                const SizedBox(height: 20),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PolicyCard extends StatelessWidget {
+  const _PolicyCard({
+    required this.policy,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final PartnerCancellationPolicy policy;
+  final bool selected;
+  final VoidCallback onTap;
+
+  static const _tableHeader = TextStyle(
+    color: PartnerPalette.mutedLabel,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.6,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          decoration: BoxDecoration(
+            color: PartnerPalette.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? PartnerPalette.green : PartnerPalette.hairline,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      policy.title,
+                      style: const TextStyle(
+                        color: PartnerPalette.heading,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (policy.badge != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PartnerPalette.green.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: PartnerPalette.green.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Text(
+                        policy.badge!,
+                        style: const TextStyle(
+                          color: PartnerPalette.green,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const Divider(height: 1, color: PartnerPalette.hairline),
+              const SizedBox(height: 14),
+              const Row(
+                children: [
+                  Expanded(
+                    child: Text('CANCELLATION TIME', style: _tableHeader),
+                  ),
+                  Text('CUSTOMER REFUND', style: _tableHeader),
+                ],
+              ),
+              const SizedBox(height: 4),
+              for (final (period, refund) in policy.tiers) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          period,
+                          style: const TextStyle(
+                            color: PartnerPalette.bodyDark,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$refund%',
+                        style: const TextStyle(
+                          color: PartnerPalette.heading,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if ((period, refund) != policy.tiers.last)
+                  const Divider(height: 1, color: PartnerPalette.hairline),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

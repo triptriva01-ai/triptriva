@@ -15,7 +15,9 @@ class BannerItem {
     return BannerItem(
       id: '${json['id'] ?? ''}',
       title: '${json['title'] ?? ''}',
-      imageUrl: ApiConfig.mediaUrl('${json['imageUrl'] ?? json['image'] ?? ''}'),
+      imageUrl: ApiConfig.mediaUrl(
+        '${json['imageUrl'] ?? json['image'] ?? ''}',
+      ),
       ctaLabel: '${json['ctaLabel'] ?? 'Book Now'}',
       targetType: '${json['targetType'] ?? ''}',
       targetValue: json['targetValue'] as String?,

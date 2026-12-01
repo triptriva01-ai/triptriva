@@ -125,9 +125,11 @@ class FilterPanel extends StatelessWidget {
               title: HomeStrings.filter,
               onClose: controller.closePanel,
             ),
-            for (var index = 0;
-                index < HomeStrings.capacityOptions.length;
-                index++)
+            for (
+              var index = 0;
+              index < HomeStrings.capacityOptions.length;
+              index++
+            )
               _Option(
                 label: HomeStrings.capacityOptions[index],
                 isSelected: controller.selectedCapacity.value == index,
@@ -159,7 +161,11 @@ class PricePanel extends StatelessWidget {
               title: HomeStrings.priceRange,
               onClose: controller.closePanel,
             ),
-            for (var index = 0; index < HomeStrings.priceOptions.length; index++)
+            for (
+              var index = 0;
+              index < HomeStrings.priceOptions.length;
+              index++
+            )
               _Option(
                 label: HomeStrings.priceOptions[index],
                 isSelected: controller.selectedPrice.value == index,
@@ -283,7 +289,10 @@ class CalendarPanel extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: controller.previousCalendarMonth,
-                    icon: const Icon(Icons.chevron_left, color: HomePalette.blue),
+                    icon: const Icon(
+                      Icons.chevron_left,
+                      color: HomePalette.blue,
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.only(bottom: 2),
@@ -299,7 +308,10 @@ class CalendarPanel extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: controller.nextCalendarMonth,
-                    icon: const Icon(Icons.chevron_right, color: HomePalette.blue),
+                    icon: const Icon(
+                      Icons.chevron_right,
+                      color: HomePalette.blue,
+                    ),
                   ),
                 ],
               ),
@@ -409,7 +421,10 @@ class _DayCell extends StatelessWidget {
       );
     }
     if (isSelected) {
-      style = style.copyWith(color: HomePalette.white, fontWeight: FontWeight.w600);
+      style = style.copyWith(
+        color: HomePalette.white,
+        fontWeight: FontWeight.w600,
+      );
     }
 
     return GestureDetector(

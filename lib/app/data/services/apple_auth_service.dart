@@ -58,7 +58,10 @@ class AppleAuthService extends GetxService {
 
     try {
       final credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
         nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
       );
 
@@ -70,10 +73,10 @@ class AppleAuthService extends GetxService {
         );
       }
 
-      final name = [credential.givenName, credential.familyName]
-          .whereType<String>()
-          .where((part) => part.trim().isNotEmpty)
-          .join(' ');
+      final name = [
+        credential.givenName,
+        credential.familyName,
+      ].whereType<String>().where((part) => part.trim().isNotEmpty).join(' ');
 
       return AppleCredential(
         idToken: idToken,
@@ -92,7 +95,9 @@ class AppleAuthService extends GetxService {
     const charset =
         '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';
     final random = Random.secure();
-    return List.generate(length, (_) => charset[random.nextInt(charset.length)])
-        .join();
+    return List.generate(
+      length,
+      (_) => charset[random.nextInt(charset.length)],
+    ).join();
   }
 }

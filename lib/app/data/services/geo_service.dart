@@ -115,7 +115,8 @@ class GeoService extends GetxService {
           permission != LocationPermission.whileInUse) {
         return null;
       }
-      final position = await Geolocator.getLastKnownPosition() ??
+      final position =
+          await Geolocator.getLastKnownPosition() ??
           await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
               accuracy: LocationAccuracy.medium,
@@ -135,7 +136,10 @@ class GeoService extends GetxService {
     final query = point?.label.replaceAll(' ', '') ?? address.trim();
     if (query.isEmpty) return Future.value(false);
     return launchUrl(
-      Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': query}),
+      Uri.https('www.google.com', '/maps/search/', {
+        'api': '1',
+        'query': query,
+      }),
       mode: LaunchMode.externalApplication,
     );
   }

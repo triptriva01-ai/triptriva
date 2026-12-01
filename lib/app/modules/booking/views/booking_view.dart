@@ -198,7 +198,8 @@ class _DateAndSlotStep extends StatelessWidget {
             onDayTap: controller.selectDate,
             styleFor: (day) {
               final key = BookingController.formatDate(day);
-              final isSelected = selected != null &&
+              final isSelected =
+                  selected != null &&
                   BookingController.formatDate(selected) == key;
 
               if (isSelected) {
@@ -225,10 +226,7 @@ class _DateAndSlotStep extends StatelessWidget {
           entries: [
             (color: BookingPalette.full, label: BookingStrings.legendFull),
             (color: BookingPalette.offer, label: BookingStrings.legendOffer),
-            (
-              color: BookingPalette.season,
-              label: BookingStrings.legendSeason,
-            ),
+            (color: BookingPalette.season, label: BookingStrings.legendSeason),
           ],
         ),
         const SizedBox(height: BookingSizes.sectionGap),
@@ -243,9 +241,7 @@ class _DateAndSlotStep extends StatelessWidget {
           }
 
           return Padding(
-            padding: const EdgeInsets.only(
-              bottom: BookingSizes.sectionGap,
-            ),
+            padding: const EdgeInsets.only(bottom: BookingSizes.sectionGap),
             child: DateRangeRow(
               checkIn: BookingController.formatLong(checkIn),
               checkOut: BookingController.formatLong(checkOut),
@@ -342,7 +338,8 @@ Widget _buildBottomBar(BookingController controller) {
     price: isPeopleStep
         ? BookingController.formatRupees(controller.total)
         : null,
-    originalPrice: isPeopleStep &&
+    originalPrice:
+        isPeopleStep &&
             controller.basePrice.value > controller.discountedPrice.value
         ? BookingController.formatRupees(controller.basePrice.value)
         : null,

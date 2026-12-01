@@ -135,14 +135,6 @@ class _AccountsSection extends StatelessWidget {
         ),
         const SizedBox(height: ProfileSizes.sectionLabelToRows),
         ProfileSettingsRow(
-          icon: Icons.credit_card,
-          label: ProfileStrings.paymentMethod,
-          onTap: controller.openPaymentMethods,
-        ),
-        const SizedBox(height: ProfileSizes.rowToDivider),
-        const ProfileSettingsDivider(),
-        const SizedBox(height: ProfileSizes.groupGap),
-        ProfileSettingsRow(
           icon: Icons.translate,
           label: ProfileStrings.language,
           onTap: controller.openLanguage,
@@ -151,9 +143,9 @@ class _AccountsSection extends StatelessWidget {
         const ProfileSettingsDivider(),
         const SizedBox(height: ProfileSizes.rowToDivider),
         ProfileSettingsRow(
-          icon: Icons.chat_bubble,
-          label: ProfileStrings.feedback,
-          onTap: controller.openFeedback,
+          icon: Icons.headset_mic,
+          label: ProfileStrings.customerSupport,
+          onTap: controller.openCustomerSupport,
         ),
         const SizedBox(height: ProfileSizes.rowToDivider),
         const ProfileSettingsDivider(),

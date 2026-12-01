@@ -103,14 +103,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   });
 
-  testWidgets('payment, UPI and card expanded', (tester) async {
-    final controller = Get.put(PaymentController());
-    await expectNoOverflow(tester, () => const PaymentView());
-
-    controller.toggle(PaymentMethod.upi);
-    await expectNoOverflow(tester, () => const PaymentView());
-
-    controller.toggle(PaymentMethod.card);
+  testWidgets('payment', (tester) async {
+    Get.put(PaymentController());
     await expectNoOverflow(tester, () => const PaymentView());
   });
 

@@ -90,7 +90,14 @@ class PartnerPrimaryButton extends StatelessWidget {
                   horizontal: leading == null ? 42 : 14,
                   vertical: 8,
                 ),
-                child: Center(child: content),
+                // Factors of 1 hug the label. A bare Center fills whatever
+                // room it's offered — fine inside a column, but as a
+                // floatingActionButton that's most of the screen.
+                child: Center(
+                  widthFactor: expand ? null : 1,
+                  heightFactor: 1,
+                  child: content,
+                ),
               ),
             ),
           ),

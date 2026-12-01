@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../data/models/booking_detail.dart';
 import '../constants/booking_detail_constants.dart';
@@ -26,10 +27,10 @@ class BookingSummaryCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _ListingRow(detail: detail, controller: controller),
-          if (detail.partnerName.isNotEmpty) ...[
-            const _Gap(),
-            _CallRow(detail: detail, controller: controller),
-          ],
+          // Always shown: the host's name comes from the partner-contact
+          // call (the booking itself doesn't carry it), else "Call host".
+          const _Gap(),
+          _CallRow(detail: detail, controller: controller),
           if (detail.bookingDate.isNotEmpty) ...[
             const _Gap(),
             _DateBlock(detail: detail),
@@ -136,12 +137,24 @@ class _CallRow extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              BookingDetailStrings.call(detail.partnerName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: BookingDetailStyle.callLabel,
-            ),
+            child: Obx(() {
+              final contact = controller.partnerContact.value;
+              final name = contact?.name.isNotEmpty == true
+                  ? contact!.name
+                  : detail.partnerName;
+              final label = name.isEmpty
+                  ? BookingDetailStrings.callHost
+                  : BookingDetailStrings.call(name);
+              final opens = contact != null && contact.opensLater
+                  ? ' · ${BookingDetailStrings.callOpens(contact.opensLabel)}'
+                  : '';
+              return Text(
+                '$label$opens',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: BookingDetailStyle.callLabel,
+              );
+            }),
           ),
         ],
       ),
@@ -165,7 +178,11 @@ class _DateBlock extends StatelessWidget {
           style: BookingDetailStyle.sectionLabel,
         ),
         const SizedBox(height: 20),
-        _DateSlot(date: detail.bookingDate, type: detail.tripType, slot: detail.timeSlot),
+        _DateSlot(
+          date: detail.bookingDate,
+          type: detail.tripType,
+          slot: detail.timeSlot,
+        ),
         // Multi-day stays show a second date, with a return arrow between.
         if (detail.checkOutDate.isNotEmpty) ...[
           const SizedBox(height: 20),

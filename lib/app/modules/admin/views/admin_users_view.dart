@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/user.dart';
+import '../../../routes/app_pages.dart';
 import '../constants/admin_constants.dart';
 import '../controllers/admin_controller.dart';
 import '../widgets/admin_shell.dart';
@@ -28,6 +29,78 @@ class AdminUsersView extends GetView<AdminUsersController> {
               AdminSizes.listBottomPadding,
             ),
             children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Get.toNamed(Routes.ADMIN_PARTNER_APPLICATIONS),
+                child: const AdminCard(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.how_to_reg_outlined,
+                        color: AdminPalette.green,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AdminStrings.partnerApplications,
+                              style: AdminStyle.cardTitle,
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              AdminStrings.partnerApplicationsHint,
+                              style: AdminStyle.cardMeta,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        color: AdminPalette.navInactive,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AdminSizes.listGap),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Get.toNamed(Routes.ADMIN_SUPPORT),
+                child: const AdminCard(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.support_agent_outlined,
+                        color: AdminPalette.green,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AdminStrings.supportQueries,
+                              style: AdminStyle.cardTitle,
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              AdminStrings.supportQueriesHint,
+                              style: AdminStyle.cardMeta,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        color: AdminPalette.navInactive,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               Obx(
                 () => AdminFilterChips(
                   labels: AdminUsersController.filters,

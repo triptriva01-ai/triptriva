@@ -40,8 +40,18 @@ abstract final class HomeStrings {
 
   static const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'];
   static const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   static const wishlistFailed = 'Could not update wishlist';
@@ -199,24 +209,15 @@ abstract final class HomeGradients {
 
 abstract final class HomeShadows {
   static final search = [
-    BoxShadow(
-      color: HomePalette.black.withValues(alpha: 0.2),
-      blurRadius: 13,
-    ),
+    BoxShadow(color: HomePalette.black.withValues(alpha: 0.2), blurRadius: 13),
   ];
 
   static final bookNow = [
-    BoxShadow(
-      color: HomePalette.black.withValues(alpha: 0.3),
-      blurRadius: 24,
-    ),
+    BoxShadow(color: HomePalette.black.withValues(alpha: 0.3), blurRadius: 24),
   ];
 
   static final freshPanel = [
-    BoxShadow(
-      color: HomePalette.black.withValues(alpha: 0.25),
-      blurRadius: 10,
-    ),
+    BoxShadow(color: HomePalette.black.withValues(alpha: 0.25), blurRadius: 10),
   ];
 }
 

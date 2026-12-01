@@ -60,8 +60,7 @@ class ActivityTypeStep extends StatelessWidget {
                   for (var index = 2; index < 4; index++) ...[
                     Expanded(
                       child: PartnerOptionCard(
-                        label:
-                            PartnerOnboardingController.activityTypes[index],
+                        label: PartnerOnboardingController.activityTypes[index],
                         icon: _icons[index],
                         axis: Axis.vertical,
                         selected:
@@ -359,10 +358,7 @@ class SlotsStep extends StatelessWidget {
               ),
               const _RowDivider(),
               for (var index = 0; index < controller.slots.length; index++) ...[
-                _SlotCard(
-                  controller: controller,
-                  index: index,
-                ),
+                _SlotCard(controller: controller, index: index),
                 const SizedBox(height: 20),
               ],
             ],
@@ -419,8 +415,7 @@ class _SlotCard extends StatelessWidget {
                 child: _TimeField(
                   label: 'Start time',
                   value: slot.start,
-                  onPick: (value) =>
-                      controller.updateSlot(index, start: value),
+                  onPick: (value) => controller.updateSlot(index, start: value),
                 ),
               ),
               const SizedBox(width: 28),
@@ -483,10 +478,7 @@ class _TimeField extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: PartnerPalette.black,
-                fontSize: 14,
-              ),
+              style: const TextStyle(color: PartnerPalette.black, fontSize: 14),
             ),
           ),
         ),

@@ -84,7 +84,8 @@ class ListingSlot {
     return ListingSlot(
       id: '${json['id'] ?? json['slotId'] ?? ''}',
       name: '${json['name'] ?? json['type'] ?? _nameFor(start, end)}',
-      timeRange: '${json['timeRange'] ?? json['time'] ?? formatRange(start, end)}',
+      timeRange:
+          '${json['timeRange'] ?? json['time'] ?? formatRange(start, end)}',
       price: ListingReview._toDouble(json['price']) ?? 0,
       originalPrice: ListingReview._toDouble(json['originalPrice']),
       isAvailable: json['isAvailable'] != false,
@@ -171,6 +172,8 @@ class ListingDetail {
     this.cancellationNote = '',
     this.refreshingRoomNote = '',
     this.type = '',
+    this.shareUrl = '',
+    this.shareText = '',
   });
 
   factory ListingDetail.fromJson(Map<String, dynamic> json) {
@@ -186,8 +189,10 @@ class ListingDetail {
       location['city'],
       location['state'],
     ].where((part) => part is String && part.trim().isNotEmpty).join(', ');
-    final locationPoint =
-        GeoPoint.tryParse(location['latitude'], location['longitude']);
+    final locationPoint = GeoPoint.tryParse(
+      location['latitude'],
+      location['longitude'],
+    );
 
     Map<String, dynamic> nested(String key) => json[key] is Map
         ? (json[key] as Map).cast<String, dynamic>()
@@ -229,8 +234,8 @@ class ListingDetail {
       address: json['address'] is String
           ? json['address'] as String
           : json['location'] is String
-              ? json['location'] as String
-              : locationAddress,
+          ? json['location'] as String
+          : locationAddress,
       imageUrls: images,
       rooms: _toInt(json['rooms']) ?? _toInt(capacity['bedrooms']),
       bathrooms: _toInt(json['bathrooms']) ?? _toInt(capacity['bathrooms']),
@@ -250,31 +255,38 @@ class ListingDetail {
           : locationPoint?.label ?? '',
       mapUrl: '${json['mapUrl'] ?? ''}',
       about: '${json['about'] ?? json['description'] ?? ''}',
-      reviews: ((json['reviews'] ?? json['recentReviews']) as List?)
+      reviews:
+          ((json['reviews'] ?? json['recentReviews']) as List?)
               ?.whereType<Map<String, dynamic>>()
               .map(ListingReview.fromJson)
               .toList() ??
           const [],
       nearbyTitle: '${json['nearbyTitle'] ?? ''}',
-      nearby: (json['nearby'] as List?)
+      nearby:
+          (json['nearby'] as List?)
               ?.whereType<Map<String, dynamic>>()
               .map(Listing.fromJson)
               .toList() ??
           const [],
-      slots: (json['slots'] as List?)
+      slots:
+          (json['slots'] as List?)
               ?.whereType<Map<String, dynamic>>()
               .map(ListingSlot.fromJson)
               .toList() ??
           const [],
-      price: ListingReview._toDouble(json['price']) ??
+      price:
+          ListingReview._toDouble(json['price']) ??
           ListingReview._toDouble(price['basePrice']) ??
           0,
       originalPrice: ListingReview._toDouble(json['originalPrice']),
       maxPax: maxGuests == null || maxGuests < 1 ? 60 : maxGuests,
       minPax: _toInt(json['minPax']) ?? 1,
-      cancellationNote: '${json['cancellationNote'] ?? _cancellationText(policy['cancellationPolicy'])}',
+      cancellationNote:
+          '${json['cancellationNote'] ?? _cancellationText(policy['cancellationPolicy'])}',
       type: '${json['type'] ?? ''}',
       refreshingRoomNote: '${json['refreshingRoomNote'] ?? ''}',
+      shareUrl: '${nested('share')['url'] ?? ''}',
+      shareText: '${nested('share')['text'] ?? ''}',
     );
   }
 
@@ -317,6 +329,7 @@ class ListingDetail {
       double.tryParse(parts[1].trim()),
     );
   }
+
   final String mapUrl;
   final String about;
   final List<ListingReview> reviews;
@@ -340,6 +353,11 @@ class ListingDetail {
 
   /// `stay`, `houseboat` or `adventure`.
   final String type;
+
+  /// The listing's public page on triptriva.com (with a WhatsApp preview),
+  /// and a ready message ending with it — from the API's `share`.
+  final String shareUrl;
+  final String shareText;
 
   /// For the parts the page loads separately: the nearby rail and reviews.
   ListingDetail copyWith({
@@ -378,14 +396,19 @@ class ListingDetail {
       minPax: minPax,
       cancellationNote: cancellationNote,
       refreshingRoomNote: refreshingRoomNote,
+      shareUrl: shareUrl,
+      shareText: shareText,
       type: type,
     );
   }
 
   /// The API names the policy; the bottom bar wants a sentence.
-  static String _cancellationText(dynamic policy) => switch ('${policy ?? ''}') {
-        'flexible' => 'Free cancellation up to 24 hours before',
-        'moderate' => 'Free cancellation up to 5 days before, 50% after',
+  static String _cancellationText(dynamic policy) =>
+      switch ('${policy ?? ''}') {
+        'flexible' =>
+          'Full refund 7+ days before; 75% at 3–6 days, 50% at 24–72 hours',
+        'moderate' =>
+          'Full refund 7+ days before; 50% at 3–6 days, 25% at 24–72 hours',
         'strict' => '50% refund if cancelled 7 days before',
         '' || 'null' => '',
         final other => other,
@@ -400,15 +423,14 @@ class ListingDetail {
     return 'Fair';
   }
 
-  bool get hasStayCounts =>
-      rooms != null || bathrooms != null || beds != null;
+  bool get hasStayCounts => rooms != null || bathrooms != null || beds != null;
 
   /// "3 rooms · 3 bathroom · 6 bed" as its separate parts.
   List<String> get stayCounts => [
-        if (rooms != null) '$rooms rooms',
-        if (bathrooms != null) '$bathrooms bathroom',
-        if (beds != null) '$beds bed',
-      ];
+    if (rooms != null) '$rooms rooms',
+    if (bathrooms != null) '$bathrooms bathroom',
+    if (beds != null) '$beds bed',
+  ];
 
   static int? _toInt(dynamic value) {
     if (value is num) return value.toInt();

@@ -2,23 +2,9 @@ import 'package:flutter/material.dart';
 
 abstract final class PaymentStrings {
   static const totalAmount = 'Total amount :';
-  static const paymentMethods = 'Payment methods';
-  static const upi = 'UPI';
-  static const upiSubtitle = 'Pay by any UPI app';
-  static const upiOffer = '50% OFF on UPI pay';
-  static const card = 'Debit/Credit/ATM Card';
-  static const cardSubtitle = 'Add card details';
-  static const otherUpi = 'Pay with other UPI app';
-  static const otherUpiSubtitle = 'Choose your app';
-
-  static const nameOnCard = 'Name on card';
-  static const nameHint = 'Name';
-  static const cardNumber = 'Card number';
-  static const cardNumberHint = 'XXXX  XXXX  XXXX  XXXX';
-  static const expiry = 'Card expire date';
-  static const expiryHint = 'MM / YY';
-  static const cvv = 'CVV';
-  static const cvvHint = '•••';
+  static const secureCheckout = 'Secure payment by Razorpay';
+  static const secureCheckoutHint =
+      'Choose UPI, card, netbanking or a wallet on the next screen.';
 
   static const billSummary = 'Bill Summary';
   static const totalTripFee = 'Total trip fee';
@@ -31,10 +17,9 @@ abstract final class PaymentStrings {
   static String pay(String amount) => 'Pay $amount';
   static const paymentFailed = 'Payment failed';
   static const paymentCancelled = 'Payment cancelled.';
-  static const paymentDeclined = 'The payment did not go through. Please try again.';
+  static const paymentDeclined =
+      'The payment did not go through. Please try again.';
   static const merchantName = 'TripTriva';
-  static const upiHint = 'Google Pay, PhonePe, Paytm or any UPI app';
-  static const cardHint = 'Visa, Mastercard, RuPay — entered securely on the next screen';
   static const orderFailed = 'Could not start the payment. Please try again.';
   static const gatewayMissing =
       'Online payment is not set up yet. Please try again later.';
@@ -110,7 +95,10 @@ abstract final class PaymentGradients {
 
 abstract final class PaymentShadows {
   static final card = [
-    BoxShadow(color: PaymentPalette.black.withValues(alpha: 0.08), blurRadius: 10),
+    BoxShadow(
+      color: PaymentPalette.black.withValues(alpha: 0.08),
+      blurRadius: 10,
+    ),
   ];
 }
 

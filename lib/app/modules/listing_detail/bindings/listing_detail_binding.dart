@@ -5,8 +5,6 @@ import '../controllers/listing_detail_controller.dart';
 class ListingDetailBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<ListingDetailController>(
-      () => ListingDetailController(),
-    );
+    Get.lazyPut<ListingDetailController>(() => ListingDetailController());
   }
 }

@@ -55,9 +55,7 @@ class BookingBillSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(BookingSizes.billSheetRadius),
         ),
-        boxShadow: [
-          BoxShadow(color: Color(0x1A000000), blurRadius: 10),
-        ],
+        boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 10)],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -76,10 +74,7 @@ class BookingBillSheet extends StatelessWidget {
                     color: BookingPalette.black,
                   ),
                   SizedBox(width: 12),
-                  Text(
-                    BookingStrings.viewLess,
-                    style: BookingStyle.viewLess,
-                  ),
+                  Text(BookingStrings.viewLess, style: BookingStyle.viewLess),
                 ],
               ),
             ),
@@ -155,14 +150,14 @@ class _BillRow extends StatelessWidget {
     final labelStyle = isTotal
         ? BookingStyle.billTotal
         : isSaving
-            ? BookingStyle.billSaving
-            : BookingStyle.billLabel;
+        ? BookingStyle.billSaving
+        : BookingStyle.billLabel;
 
     final valueStyle = isTotal
         ? BookingStyle.billTotal
         : isSaving
-            ? BookingStyle.billSavingValue
-            : BookingStyle.billValue;
+        ? BookingStyle.billSavingValue
+        : BookingStyle.billValue;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

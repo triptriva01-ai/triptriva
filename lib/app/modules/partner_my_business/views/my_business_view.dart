@@ -44,7 +44,8 @@ class MyBusinessView extends GetView<MyBusinessController> {
                 }
                 if (!controller.hasActivities) {
                   return PartnerEmptyState(
-                    message: 'Currently no activities available\n'
+                    message:
+                        'Currently no activities available\n'
                         "Click on the '+' sign to add a new activity",
                     action: PartnerPrimaryButton.add(
                       label: 'Add Activity',
@@ -142,9 +143,11 @@ class _FilterDropdown extends StatelessWidget {
       initialValue: controller.selectedFilter.value,
       onSelected: controller.selectFilter,
       itemBuilder: (context) => [
-        for (var index = 0;
-            index < MyBusinessController.filters.length;
-            index++)
+        for (
+          var index = 0;
+          index < MyBusinessController.filters.length;
+          index++
+        )
           PopupMenuItem(
             value: index,
             child: Text(MyBusinessController.filters[index]),
@@ -173,10 +176,7 @@ class _FilterDropdown extends StatelessWidget {
             ),
             child: Text(
               '${controller.visibleActivities.length}',
-              style: const TextStyle(
-                color: PartnerPalette.black,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: PartnerPalette.black, fontSize: 12),
             ),
           ),
           const SizedBox(width: 6),

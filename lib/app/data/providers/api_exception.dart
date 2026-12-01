@@ -1,11 +1,7 @@
 /// Normalised error thrown by [ApiClient] for any non-successful request so
 /// controllers can handle a single error type instead of raw HTTP details.
 class ApiException implements Exception {
-  const ApiException({
-    required this.message,
-    this.statusCode,
-    this.data,
-  });
+  const ApiException({required this.message, this.statusCode, this.data});
 
   /// Human-readable message safe to surface in a snackbar.
   final String message;

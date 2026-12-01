@@ -6,6 +6,7 @@ import '../../../routes/app_pages.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
 import '../../partner_manual_booking/controllers/manual_booking_controller.dart';
+import '../../../widgets/text_input_dialog.dart';
 
 /// One date as the backend calendar reports it.
 class _DayState {
@@ -23,7 +24,8 @@ class _DayState {
   final int totalUnits;
   final int availableUnits;
 
-  bool get isFull => isPublished && isOpen && totalUnits > 0 && availableUnits == 0;
+  bool get isFull =>
+      isPublished && isOpen && totalUnits > 0 && availableUnits == 0;
 }
 
 /// Partner-side Page 3.2 — Edit Allocation.
@@ -154,8 +156,9 @@ class EditAllocationController extends GetxController {
 
     // A day that was never set up has no capacity yet: ask once how many
     // bookings each newly opened day can take.
-    final needCapacity = _changes.entries
-        .any((change) => change.value && !_server[change.key]!.isPublished);
+    final needCapacity = _changes.entries.any(
+      (change) => change.value && !_server[change.key]!.isPublished,
+    );
     int? capacity;
     if (needCapacity) {
       capacity = await _askCapacity();
@@ -204,39 +207,23 @@ class EditAllocationController extends GetxController {
   }
 
   Future<int?> _askCapacity() async {
-    final field = TextEditingController(text: '1');
-    final value = await Get.dialog<int>(
-      AlertDialog(
-        title: const Text('Bookings per day'),
-        content: TextField(
-          controller: field,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            helperText: 'How many bookings each newly opened day can take.',
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: Get.back, child: const Text('Cancel')),
-          TextButton(
-            onPressed: () {
-              final units = int.tryParse(field.text);
-              if (units != null && units > 0) Get.back(result: units);
-            },
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+    final text = await TextInputDialog.show(
+      title: 'Bookings per day',
+      initialText: '1',
+      keyboardType: TextInputType.number,
+      helperText: 'How many bookings each newly opened day can take.',
+      validator: (value) {
+        final units = int.tryParse(value);
+        return units == null || units <= 0
+            ? 'Enter a whole number above 0.'
+            : null;
+      },
     );
-    field.dispose();
-    return value;
+    return text == null ? null : int.parse(text);
   }
 
-  void _snack(String message) => Get.snackbar(
-        'Allocation',
-        message,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+  void _snack(String message) =>
+      Get.snackbar('Allocation', message, snackPosition: SnackPosition.BOTTOM);
 
   void goBack() => Get.back();
 

@@ -89,9 +89,7 @@ class _BannerCard extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: onBookNow,
-                  borderRadius: BorderRadius.circular(
-                    HomeSizes.bookNowRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(HomeSizes.bookNowRadius),
                   child: SizedBox(
                     width: HomeSizes.bookNowWidth,
                     height: HomeSizes.bookNowHeight,

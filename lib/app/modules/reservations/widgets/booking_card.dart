@@ -6,11 +6,7 @@ import '../constants/reservations_constants.dart';
 /// One reservation: thumbnail, booking id, title, party size, and a footer
 /// with the date/time and the booking status (FR-01).
 class BookingCard extends StatelessWidget {
-  const BookingCard({
-    required this.booking,
-    required this.onTap,
-    super.key,
-  });
+  const BookingCard({required this.booking, required this.onTap, super.key});
 
   final Booking booking;
   final VoidCallback onTap;

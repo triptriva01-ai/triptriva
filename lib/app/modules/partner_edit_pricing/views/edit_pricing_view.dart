@@ -125,8 +125,9 @@ class EditPricingView extends GetView<EditPricingController> {
                       () => PartnerPrimaryButton(
                         label: 'Save',
                         expand: true,
-                        onPressed:
-                            controller.isSaving.value ? null : controller.save,
+                        onPressed: controller.isSaving.value
+                            ? null
+                            : controller.save,
                       ),
                     ),
                   ),

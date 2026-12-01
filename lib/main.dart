@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'app/data/initial_binding.dart';
+import 'app/data/providers/offline_cache.dart';
 import 'app/data/providers/token_store.dart';
+import 'app/data/services/app_mode.dart';
+import 'app/data/services/listing_links.dart';
+import 'app/data/services/push_notifications.dart';
 import 'app/routes/app_pages.dart';
+import 'app/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,10 +20,28 @@ Future<void> main() async {
   await tokenStore.init();
   Get.put<TokenStore>(tokenStore, permanent: true);
 
+  // Last-seen user and reservations, for opening the app without a
+  // connection. Nothing is kept for a phone that isn't signed in.
+  final offlineCache = await OfflineCache().init();
+  if (!tokenStore.canRestoreSession) await offlineCache.clear();
+  Get.put<OfflineCache>(offlineCache, permanent: true);
+
+  // Traveller or partner side — the app reopens where it was left.
+  await AppMode.load();
+
+  // Phone notifications (does nothing until Firebase is configured).
+  await PushNotifications.init();
+
+  // Shared listing links (triptriva.com/stay/…) that open the app.
+  await ListingLinks.init();
+
   runApp(
     GetMaterialApp(
       title: 'Trip Trivia',
       debugShowCheckedModeBanner: false,
+      // Green and white everywhere, including stock dialogs and pickers.
+      theme: AppTheme.light,
+      themeMode: ThemeMode.light,
       initialBinding: InitialBinding(),
       initialRoute: AppPages.INITIAL,
       getPages: AppPages.routes,
