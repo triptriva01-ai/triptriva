@@ -73,6 +73,12 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # iOS plugins come from CocoaPods (ios/Podfile), not Swift Package Manager:
+  # with SPM, google_sign_in_ios 6.3.x (GoogleSignIn 9, gtm-session-fetcher 3.x)
+  # can't be resolved alongside firebase-ios-sdk 13 (gtm-session-fetcher 4+).
+  # CocoaPods only pulls the Firebase pods the app uses, which don't clash.
+  config:
+    enable-swift-package-manager: false
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
