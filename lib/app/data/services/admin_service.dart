@@ -12,8 +12,11 @@ class AdminService extends GetxService {
   Future<dynamic> revenueSummary() =>
       _api.getRequest(AdminRevenueEndpoints.summary);
 
-  Future<dynamic> revenueGrowthCurve() =>
-      _api.getRequest(AdminRevenueEndpoints.growthCurve);
+  /// Income per day for the last [days] days (India time), oldest first.
+  Future<dynamic> revenueGrowthCurve({int? days}) => _api.getRequest(
+    AdminRevenueEndpoints.growthCurve,
+    query: {'days': ?days},
+  );
 
   Future<dynamic> revenueCategories() =>
       _api.getRequest(AdminRevenueEndpoints.categories);
@@ -79,6 +82,12 @@ class AdminService extends GetxService {
   // ---- Partner payouts ---------------------------------------------------
   Future<dynamic> getPayouts() => _api.getRequest(AdminPayoutEndpoints.payouts);
 
+  /// Automatic payouts: on/off and the latest transfers sent through Cashfree.
+  Future<dynamic> getPayoutTransfers({int limit = 20}) => _api.getRequest(
+    AdminPayoutEndpoints.transfers,
+    query: {'limit': limit},
+  );
+
   Future<dynamic> getPartnerPayouts(
     String partnerId, {
     String? status,
@@ -98,6 +107,10 @@ class AdminService extends GetxService {
     AdminPayoutEndpoints.settle(partnerId),
     body: {'reference': reference, 'amount': amount},
   );
+
+  /// Commission, GST on commission and TCS for [month] (`yyyy-MM`).
+  Future<dynamic> getTaxReport(String month) =>
+      _api.getRequest(AdminPayoutEndpoints.taxReport, query: {'month': month});
 
   /// Payout accounts waiting for the team to verify them.
   Future<dynamic> getPendingPayoutAccounts() =>
@@ -122,6 +135,9 @@ class AdminService extends GetxService {
   );
 
   // ---- Refunds -----------------------------------------------------------
+  Future<dynamic> getBooking(String id) =>
+      _api.getRequest(AdminBookingEndpoints.detail(id));
+
   Future<dynamic> getPendingRefunds() =>
       _api.getRequest(AdminBookingEndpoints.pendingRefunds);
 
@@ -174,9 +190,11 @@ class AdminService extends GetxService {
         query: {'status': status, 'page': page, 'limit': 50},
       );
 
-  Future<dynamic> setSupportQueryResolved(String id, {required bool resolved}) =>
-      _api.postRequest(
-        AdminSupportEndpoints.status(id),
-        body: {'resolved': resolved},
-      );
+  Future<dynamic> setSupportQueryResolved(
+    String id, {
+    required bool resolved,
+  }) => _api.postRequest(
+    AdminSupportEndpoints.status(id),
+    body: {'resolved': resolved},
+  );
 }

@@ -20,6 +20,7 @@ class BookingBillSheet extends StatelessWidget {
     required this.savings,
     required this.total,
     required this.onCollapse,
+    this.daysLabel = BookingStrings.totalDays,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class BookingBillSheet extends StatelessWidget {
   final double discountedPrice;
   final int pax;
   final int totalDays;
+
+  /// "Total Days", or "Total Nights" for a stay.
+  final String daysLabel;
   final double couponDiscount;
   final double savings;
   final double total;
@@ -93,10 +97,7 @@ class BookingBillSheet extends StatelessWidget {
             value: BookingStrings.times(pax),
           ),
           const SizedBox(height: BookingSizes.billRowGap),
-          _BillRow(
-            label: BookingStrings.totalDays,
-            value: BookingStrings.times(totalDays),
-          ),
+          _BillRow(label: daysLabel, value: BookingStrings.times(totalDays)),
           const SizedBox(height: BookingSizes.billRowGap),
           _BillRow(
             label: BookingStrings.couponDiscount,

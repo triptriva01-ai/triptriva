@@ -14,9 +14,6 @@ abstract final class WishlistStrings {
   static const categoryAdventure = 'Adventure';
 
   static const errorTitle = 'Something went wrong';
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class WishlistDurations {

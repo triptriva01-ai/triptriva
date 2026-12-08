@@ -5,8 +5,10 @@ import 'package:get/get.dart';
 import '../../../widgets/partner/partner_bottom_nav.dart';
 import '../../../widgets/partner/partner_shell_header.dart';
 import '../../../widgets/partner/partner_theme.dart';
+import '../../../data/models/admin_models.dart' show RevenueSummary;
+import '../../admin/widgets/admin_cards.dart' show TrendBadge;
+import '../../admin/widgets/admin_income_chart.dart';
 import '../controllers/revenue_controller.dart';
-import '../../../widgets/charts/revenue_chart.dart';
 
 /// Partner-side Page 04 — Revenue.
 class RevenueView extends GetView<RevenueController> {
@@ -47,39 +49,7 @@ class RevenueView extends GetView<RevenueController> {
                     24,
                   ),
                   children: [
-                    IntrinsicHeight(
-                      // Keeps the pair level whichever figure is taller.
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: _MetricCard(
-                              label: 'This month total',
-                              value: RevenueController.formatRupees(
-                                controller.monthTotal.value,
-                              ),
-                              footer: _ChangeFooter(
-                                percent: controller.monthChangePercent.value,
-                                hasRevenue: controller.monthTotal.value > 0,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _MetricCard(
-                              label: 'Year total',
-                              value: RevenueController.formatRupees(
-                                controller.yearTotal.value,
-                              ),
-                              footer: Text(
-                                '${controller.yearBookings.value} Bookings',
-                                style: PartnerStyle.metricLabel,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _SummaryCards(summary: controller.summary.value),
                     const SizedBox(height: 17),
                     _ChartCard(controller: controller),
                     const SizedBox(height: 20),
@@ -147,16 +117,72 @@ class RevenueView extends GetView<RevenueController> {
   }
 }
 
+/// "This month so far" with its trend against the same days of last month,
+/// and "This year" — each with a line saying which dates it covers.
+class _SummaryCards extends StatelessWidget {
+  const _SummaryCards({required this.summary});
+
+  final RevenueSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final month = IncomeNotes.month(summary);
+    final year = IncomeNotes.year(summary);
+
+    return IntrinsicHeight(
+      // Keeps the pair level whichever figure is taller.
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _MetricCard(
+              label: 'This month so far',
+              value: RevenueController.formatRupees(summary.monthTotal),
+              footer: summary.monthGrowthPercent != null
+                  ? TrendBadge(percent: summary.monthGrowthPercent!)
+                  : Text(
+                      month.caption ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PartnerStyle.metricLabel,
+                    ),
+              note: month.note,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: _MetricCard(
+              label: 'This year',
+              value: RevenueController.formatRupees(summary.yearTotal),
+              footer: Text(
+                summary.bookingCount == 1
+                    ? '1 Booking'
+                    : '${summary.bookingCount} Bookings',
+                style: PartnerStyle.metricLabel,
+              ),
+              note: year,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MetricCard extends StatelessWidget {
   const _MetricCard({
     required this.label,
     required this.value,
     required this.footer,
+    this.note,
   });
 
   final String label;
   final String value;
   final Widget footer;
+
+  /// Muted line underneath: the dates covered, and what it's compared with.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -187,73 +213,25 @@ class _MetricCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           footer,
+          if (note != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              note!,
+              style: PartnerStyle.metricLabel.copyWith(
+                fontSize: 11,
+                color: PartnerPalette.mutedStrong,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _ChangeFooter extends StatelessWidget {
-  const _ChangeFooter({required this.percent, required this.hasRevenue});
-
-  /// Against the same days of last month; null when last month had nothing
-  /// to compare with.
-  final double? percent;
-
-  /// Whether this month has any revenue yet.
-  final bool hasRevenue;
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = this.percent;
-    if (percent == null) {
-      // No percentage without last month's figure: say what it means.
-      return Row(
-        children: [
-          Icon(
-            hasRevenue ? Icons.fiber_new_outlined : Icons.remove,
-            size: 14,
-            color: hasRevenue
-                ? PartnerPalette.positive
-                : PartnerPalette.mutedStrong,
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              hasRevenue ? 'First earnings vs last month' : 'No earnings yet',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: PartnerStyle.metricLabel.copyWith(
-                color: hasRevenue
-                    ? PartnerPalette.positive
-                    : PartnerPalette.mutedStrong,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    final isUp = percent >= 0;
-    final colour = isUp ? PartnerPalette.positive : PartnerPalette.danger;
-
-    return Row(
-      children: [
-        Icon(
-          isUp ? Icons.trending_up : Icons.trending_down,
-          size: 14,
-          color: colour,
-        ),
-        const SizedBox(width: 4),
-        Text(
-          '${percent.abs().toStringAsFixed(1)}%',
-          style: PartnerStyle.metricLabel.copyWith(color: colour),
-        ),
-      ],
-    );
-  }
-}
-
+/// "Income over time": the same chart as the admin dashboard, over this
+/// partner's listings — range chips, total with dates, the change against
+/// the period before, a chart with amounts and dates, and highlights.
 class _ChartCard extends StatelessWidget {
   const _ChartCard({required this.controller});
 
@@ -262,7 +240,7 @@ class _ChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: PartnerPalette.white,
         borderRadius: BorderRadius.circular(28),
@@ -277,53 +255,27 @@ class _ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Flexible(
-                  child: Text(
-                    'Revenue trend · last 30 days',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Color(0xFF1A1B1F), fontSize: 16),
-                  ),
-                ),
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: PartnerPalette.headerGreen,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF006E28),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          const Text(
+            'Income over time',
+            style: TextStyle(
+              color: Color(0xFF1A1B1F),
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: RevenueChart(
-              values: controller.chartValues.toList(),
-              labels: controller.chartLabels.toList(),
-              // Today, at the right-hand end.
-              highlightIndex: controller.chartValues.isEmpty
-                  ? null
-                  : controller.chartValues.length - 1,
+          const SizedBox(height: 4),
+          Obx(
+            () => AdminIncomeChart(
+              framed: false,
+              points: controller.curve.toList(),
+              previousTotal: controller.previousCurveTotal.value,
+              days: controller.curveDays.value,
+              loading: controller.isCurveLoading.value,
+              onRange: controller.selectCurveRange,
+              ranges: RevenueController.curveRanges,
+              description:
+                  'What guests paid for your listings each day, after '
+                  'refunds. Your payout is this minus commission and tax.',
             ),
           ),
         ],

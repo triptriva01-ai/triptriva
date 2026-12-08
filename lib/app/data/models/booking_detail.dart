@@ -120,6 +120,7 @@ class BookingDetail {
     this.tripType = '',
     this.timeSlot = '',
     this.checkOutDate = '',
+    this.nights = 1,
     this.checkOutTimeSlot = '',
     this.stay = const StayDetails(),
     this.facilities = const [],
@@ -156,6 +157,8 @@ class BookingDetail {
         ? (json['payment'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
     final when = DateTime.tryParse('${json['date'] ?? ''}');
+    final nights = (json['nights'] as num?)?.toInt() ?? 1;
+    final leaves = DateTime.tryParse('${json['checkOutDate'] ?? ''}');
     final start =
         (listing['slotStartTime'] ?? json['slotStartTime']) as String?;
     final end = (listing['slotEndTime'] ?? json['slotEndTime']) as String?;
@@ -173,7 +176,9 @@ class BookingDetail {
         ? const <BillLine>[]
         : [
             BillLine(
-              label: 'Trip charge',
+              label: nights > 1
+                  ? 'Stay charge ($nights nights)'
+                  : 'Trip charge',
               amount: discounted,
               originalAmount: base > discounted ? base : null,
             ),
@@ -224,7 +229,12 @@ class BookingDetail {
           '${json['tripType'] ?? (start == null ? _typeLabel('${listing['type'] ?? ''}') : ListingSlotNames.forTimes(start, end))}',
       timeSlot:
           '${json['timeSlot'] ?? (start == null ? (listing['checkInTime'] == null ? '' : 'Check-in ${listing['checkInTime']}') : ListingSlot.formatRange(start, end))}',
-      checkOutDate: '${json['checkOutDate'] ?? ''}',
+      // Stays show the day they leave; a day activity has none.
+      checkOutDate:
+          leaves != null && (nights > 1 || listing['checkOutTime'] != null)
+          ? _longDate(leaves)
+          : '',
+      nights: nights,
       checkOutTimeSlot:
           '${json['checkOutTimeSlot'] ?? (listing['checkOutTime'] == null ? '' : 'Check-out ${listing['checkOutTime']}')}',
       stay: json['stay'] is Map<String, dynamic>
@@ -300,6 +310,9 @@ class BookingDetail {
   final String checkOutDate;
   final String checkOutTimeSlot;
 
+  /// Nights stayed; 1 for activities and one-night stays.
+  final int nights;
+
   final StayDetails stay;
   final List<String> facilities;
   final List<String> policies;
@@ -348,7 +361,9 @@ class BookingDetail {
     final parts = startTime.split(':');
     final hour = parts.isNotEmpty ? int.tryParse(parts[0].trim()) : null;
     final minute = parts.length > 1
-        ? int.tryParse(parts[1].trim().substring(0, 2.clamp(0, parts[1].trim().length)))
+        ? int.tryParse(
+            parts[1].trim().substring(0, 2.clamp(0, parts[1].trim().length)),
+          )
         : 0;
     return DateTime(day.year, day.month, day.day, hour ?? 12, minute ?? 0);
   }
@@ -421,12 +436,14 @@ class PartnerContact {
   });
 
   factory PartnerContact.fromJson(Map<String, dynamic> json) => PartnerContact(
-        available: json['available'] == true,
-        name: '${json['name'] ?? ''}',
-        phone: '${json['phone'] ?? ''}',
-        reason: '${json['reason'] ?? ''}',
-        availableFrom: DateTime.tryParse('${json['availableFrom'] ?? ''}')?.toLocal(),
-      );
+    available: json['available'] == true,
+    name: '${json['name'] ?? ''}',
+    phone: '${json['phone'] ?? ''}',
+    reason: '${json['reason'] ?? ''}',
+    availableFrom: DateTime.tryParse(
+      '${json['availableFrom'] ?? ''}',
+    )?.toLocal(),
+  );
 
   final bool available;
   final String name;
@@ -443,8 +460,18 @@ class PartnerContact {
     final at = availableFrom;
     if (at == null) return '';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
     final minute = at.minute.toString().padLeft(2, '0');
@@ -453,5 +480,7 @@ class PartnerContact {
 
   /// Not yet open, but will be (as opposed to cancelled or past).
   bool get opensLater =>
-      !available && availableFrom != null && availableFrom!.isAfter(DateTime.now());
+      !available &&
+      availableFrom != null &&
+      availableFrom!.isAfter(DateTime.now());
 }

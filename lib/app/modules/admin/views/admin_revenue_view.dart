@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../widgets/charts/donut_chart.dart';
-import '../../../widgets/charts/revenue_chart.dart';
 import '../constants/admin_constants.dart';
 import '../controllers/admin_controller.dart';
 import '../widgets/admin_cards.dart';
+import '../widgets/admin_income_chart.dart';
 import '../widgets/admin_shell.dart';
 
 /// Admin — Revenue dashboard.
@@ -45,45 +45,50 @@ class AdminRevenueView extends GetView<AdminRevenueController> {
             children: [
               Obx(() {
                 final summary = controller.summary.value;
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: AdminStatCard(
-                        label: AdminStrings.thisMonthTotal,
-                        value: AdminBaseController.formatRupees(
-                          summary.monthTotal,
-                        ),
-                        trendPercent: summary.monthGrowthPercent,
-                      ),
-                    ),
-                    const SizedBox(width: AdminSizes.listGap),
-                    Expanded(
-                      child: AdminStatCard(
-                        label: AdminStrings.yearTotal,
-                        value: AdminBaseController.formatRupees(
-                          summary.yearTotal,
-                        ),
-                        caption: AdminStrings.bookingsCount(
-                          summary.bookingCount,
+                final month = IncomeNotes.month(summary);
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: AdminStatCard(
+                          label: AdminStrings.thisMonthTotal,
+                          value: AdminBaseController.formatRupees(
+                            summary.monthTotal,
+                          ),
+                          trendPercent: summary.monthGrowthPercent,
+                          caption: month.caption,
+                          note: month.note,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AdminSizes.listGap),
+                      Expanded(
+                        child: AdminStatCard(
+                          label: AdminStrings.yearTotal,
+                          value: AdminBaseController.formatRupees(
+                            summary.yearTotal,
+                          ),
+                          caption: AdminStrings.bookingsCount(
+                            summary.bookingCount,
+                          ),
+                          note: IncomeNotes.year(summary),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               }),
               const SizedBox(height: AdminSizes.sectionGap),
               const AdminSectionTitle(AdminStrings.incomeGrowth),
               const SizedBox(height: 8),
-              AdminCard(
-                child: Obx(() {
-                  final points = controller.curve.toList();
-                  return RevenueChart(
-                    values: [for (final point in points) point.value],
-                    labels: [for (final point in points) point.label],
-                    highlightIndex: points.isEmpty ? null : points.length - 1,
-                  );
-                }),
+              Obx(
+                () => AdminIncomeChart(
+                  points: controller.curve.toList(),
+                  previousTotal: controller.previousCurveTotal.value,
+                  days: controller.curveDays.value,
+                  loading: controller.isCurveLoading.value,
+                  onRange: controller.selectCurveRange,
+                ),
               ),
               const SizedBox(height: AdminSizes.sectionGap),
               const AdminSectionTitle(AdminStrings.incomeCategories),

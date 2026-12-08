@@ -8,12 +8,13 @@ import '../../../data/services/auth_service.dart';
 import '../../../data/services/partner_service.dart';
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
+import '../../../routes/side_switch.dart';
 import '../../partner_payouts/controllers/partner_payouts_controller.dart';
 import '../../partner_payouts/widgets/payout_account_form.dart';
 
 /// First sign-in as an approved partner: they add where their earnings go
-/// before the dashboard opens. The TripTriva team (or RazorpayX, once
-/// enabled) then verifies it; payouts wait for that.
+/// before the dashboard opens. It is verified with a Cashfree ₹1 penny drop
+/// as it is saved (or by the team when that's off); payouts wait for that.
 ///
 /// The form, IFSC lookup and save are the Payouts screen's; this only decides
 /// what happens once the account is saved.
@@ -53,11 +54,8 @@ class PartnerBankVerifyController extends PartnerPayoutsController {
     );
   }
 
-  /// Back to booking trips, still signed in.
-  Future<void> switchToTraveller() async {
-    await AppMode.set(AppSide.traveller);
-    await Get.offAllNamed(Routes.HOME);
-  }
+  /// To the traveller login (traveller and partner accounts are separate).
+  Future<void> switchToTraveller() => switchSideToSignIn(AppSide.traveller);
 
   Future<void> logout() async {
     try {

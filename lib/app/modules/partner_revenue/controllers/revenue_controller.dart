@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../../../data/models/admin_models.dart'
+    show RevenuePoint, RevenueSummary;
 import '../../../data/models/partner_booking.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
@@ -29,16 +31,23 @@ class RevenueController extends GetxController {
   final isLoading = false.obs;
   final currentTab = PartnerBottomNav.revenue.obs;
 
-  final monthTotal = 0.0.obs;
-  final yearTotal = 0.0.obs;
-  final yearBookings = 0.obs;
+  /// This month, this year, and the month's change against the same days
+  /// of last month — the same figures as the admin dashboard, over this
+  /// partner's listings.
+  final summary = const RevenueSummary().obs;
 
-  /// Change against the same days of last month, as a signed percentage;
-  /// null when last month had no revenue to compare with.
-  final monthChangePercent = Rxn<double>();
+  /// Income per day over the chosen range, oldest first.
+  final curve = <RevenuePoint>[].obs;
 
-  final chartValues = <double>[].obs;
-  final chartLabels = <String>[].obs;
+  /// Income over the same number of days just before [curve].
+  final previousCurveTotal = RxnDouble();
+
+  /// The chart's range, in days: one of [curveRanges].
+  final curveDays = 30.obs;
+  final isCurveLoading = false.obs;
+
+  static const curveRanges = <int>[7, 30, 90];
+
   final entries = <RevenueEntry>[].obs;
 
   /// Collapses the booking list to the first few rows.
@@ -68,7 +77,8 @@ class RevenueController extends GetxController {
     isLoading.value = true;
     try {
       final results = await Future.wait([
-        _partnerService.getMyRevenue(),
+        // Twice the range: the earlier half is what it's compared with.
+        _partnerService.getMyRevenue(days: curveDays.value * 2),
         _partnerService.getMyBookings(),
       ]);
       final data = results[0] as Map<String, dynamic>;
@@ -76,21 +86,9 @@ class RevenueController extends GetxController {
 
       final summary = data['summary'];
       if (summary is Map) {
-        monthTotal.value = _toDouble(summary['thisMonthTotal']) ?? 0;
-        yearTotal.value = _toDouble(summary['yearTotal']) ?? 0;
-        yearBookings.value = (_toDouble(summary['totalBookingsThisYear']) ?? 0)
-            .toInt();
-        // Null when last month had nothing to compare against.
-        monthChangePercent.value = _toDouble(summary['growthPercent']);
+        this.summary.value = RevenueSummary.fromJson(summary.cast());
       }
-
-      // Last 30 days, one point per day (zero on days without bookings).
-      final trend = data['trend'];
-      final days = trend is List ? trend.whereType<Map>().toList() : const [];
-      chartValues.assignAll(days.map((day) => _toDouble(day['amount']) ?? 0));
-      chartLabels.assignAll(
-        days.map((day) => _dayLabel('${day['date'] ?? ''}')),
-      );
+      _setCurve(data['trend']);
 
       entries.assignAll(
         bookings
@@ -117,42 +115,50 @@ class RevenueController extends GetxController {
     }
   }
 
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  /// Splits a 2×range series into the range itself and the total before it.
+  void _setCurve(dynamic trend) {
+    final all = trend is List
+        ? trend
+              .whereType<Map>()
+              .map((e) => RevenuePoint.fromJson(e.cast()))
+              .toList()
+        : <RevenuePoint>[];
+    final days = curveDays.value;
+    if (all.length > days) {
+      final split = all.length - days;
+      previousCurveTotal.value = all
+          .take(split)
+          .fold<double>(0, (sum, point) => sum + point.value);
+      curve.assignAll(all.skip(split));
+    } else {
+      previousCurveTotal.value = null;
+      curve.assignAll(all);
+    }
+  }
 
-  /// "2026-11-05" → "5 Nov" for the chart's x-axis.
-  static String _dayLabel(String isoDate) {
-    final date = DateTime.tryParse(isoDate);
-    if (date == null) return '';
-    return '${date.day} ${_months[date.month - 1]}';
+  Future<void> selectCurveRange(int days) async {
+    if (days == curveDays.value || isCurveLoading.value) return;
+    curveDays.value = days;
+    isCurveLoading.value = true;
+    try {
+      final data = await _partnerService.getMyRevenue(days: days * 2);
+      _setCurve(data['trend']);
+    } on ApiException catch (error) {
+      Get.snackbar(
+        'Revenue',
+        error.message,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isCurveLoading.value = false;
+    }
   }
 
   void _reset() {
-    monthTotal.value = 0;
-    yearTotal.value = 0;
-    yearBookings.value = 0;
-    monthChangePercent.value = null;
-    chartValues.clear();
-    chartLabels.clear();
+    summary.value = const RevenueSummary();
+    curve.clear();
+    previousCurveTotal.value = null;
     entries.clear();
-  }
-
-  static double? _toDouble(dynamic value) {
-    if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value);
-    return null;
   }
 
   /// Groups digits the Indian way: 2,84,500 rather than 284,500.

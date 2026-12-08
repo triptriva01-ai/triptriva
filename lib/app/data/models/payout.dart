@@ -1,9 +1,14 @@
 /// Partner payouts — what TripTriva owes a partner and what has been paid.
 ///
 /// TripTriva collects every guest payment, keeps its commission, releases an
-/// advance to the partner straight away and the balance after the booking.
-/// Admins send the money by bank transfer and record the reference.
+/// advance to the partner straight away and the balance 24 hours before the
+/// trip. Cashfree Payouts sends it automatically when switched on; admins can
+/// also send a bank transfer and record the reference.
 library;
+
+import 'gst.dart';
+
+export 'gst.dart' show GstRegistration;
 
 double _num(Object? value) => value is num ? value.toDouble() : 0;
 
@@ -78,6 +83,55 @@ class PayoutAccount {
   };
 }
 
+/// How an entry's amount was reached: booking value − commission − GST on
+/// the commission − TCS = net payout, with the rates used.
+class PayoutBreakdown {
+  const PayoutBreakdown({
+    required this.bookingValue,
+    required this.commission,
+    required this.gstOnCommission,
+    required this.tcs,
+    required this.netPayout,
+    required this.commissionPercent,
+    required this.gstPercent,
+    required this.tcsPercent,
+    this.gstRegistered,
+    this.gstin = '',
+  });
+
+  factory PayoutBreakdown.fromJson(Map<String, dynamic> json) =>
+      PayoutBreakdown(
+        bookingValue: _num(json['bookingValue']),
+        commission: _num(json['commission']),
+        gstOnCommission: _num(json['gstOnCommission']),
+        tcs: _num(json['tcs']),
+        netPayout: _num(json['netPayout']),
+        commissionPercent: _num(json['commissionPercent']),
+        gstPercent: _num(json['gstPercent']),
+        tcsPercent: _num(json['tcsPercent']),
+        gstRegistered: json['gstRegistered'] is bool
+            ? json['gstRegistered'] as bool
+            : null,
+        gstin: _text(json['gstin']),
+      );
+
+  final double bookingValue;
+  final double commission;
+  final double gstOnCommission;
+  final double tcs;
+  final double netPayout;
+  final double commissionPercent;
+  final double gstPercent;
+  final double tcsPercent;
+
+  /// The partner's GST status when the booking was paid; null = not given
+  /// yet, so TCS is still to be worked out.
+  final bool? gstRegistered;
+  final String gstin;
+
+  bool get tcsPending => gstRegistered == null;
+}
+
 /// One amount owed for one booking: an advance, the balance, or a
 /// cancellation adjustment (negative when the partner owes it back).
 class PayoutEntry {
@@ -96,9 +150,15 @@ class PayoutEntry {
     this.paidAt,
     this.note = '',
     this.reference = '',
+    this.breakdown,
   });
 
   factory PayoutEntry.fromJson(Map<String, dynamic> json) => PayoutEntry(
+    breakdown: json['breakdown'] is Map
+        ? PayoutBreakdown.fromJson(
+            (json['breakdown'] as Map).cast<String, dynamic>(),
+          )
+        : null,
     id: _text(json['id']),
     bookingId: _text(json['bookingId']),
     kind: _text(json['kind']),
@@ -126,7 +186,7 @@ class PayoutEntry {
   final double amount;
   final String currency;
 
-  /// pending / paid / cancelled.
+  /// pending / processing (an automatic transfer is on its way) / paid / cancelled.
   final String status;
   final String listingTitle;
   final double guestPaid;
@@ -136,6 +196,9 @@ class PayoutEntry {
   final DateTime? paidAt;
   final String note;
   final String reference;
+
+  /// Null on entries from before GST & TCS were tracked.
+  final PayoutBreakdown? breakdown;
 
   bool get isPaid => status == 'paid';
   bool get isCancelled => status == 'cancelled';
@@ -150,6 +213,7 @@ class PayoutEntry {
 
   String get statusLabel => switch (status) {
     'paid' => 'Paid',
+    'processing' => 'Sending',
     'cancelled' => 'Cancelled',
     _ when dueAt != null && dueAt!.isAfter(DateTime.now()) => 'Upcoming',
     _ => 'Due',
@@ -165,6 +229,9 @@ class PayoutSummary {
     required this.commissionPercent,
     required this.advancePercent,
     required this.entries,
+    this.gstPercent = 0,
+    this.tcsPercent = 0,
+    this.gst,
     this.account,
   });
 
@@ -178,6 +245,9 @@ class PayoutSummary {
       paidTotal: _num(json['paidTotal']),
       commissionPercent: _num(json['commissionPercent']),
       advancePercent: _num(json['advancePercent']),
+      gstPercent: _num(json['gstPercent']),
+      tcsPercent: _num(json['tcsPercent']),
+      gst: GstRegistration.tryParse(json['gst']),
       account: account is Map
           ? PayoutAccount.fromJson(account.cast<String, dynamic>())
           : null,
@@ -196,6 +266,14 @@ class PayoutSummary {
   final double paidTotal;
   final double commissionPercent;
   final double advancePercent;
+
+  /// Today's GST rate on commission, and TCS rate for GST-registered partners.
+  final double gstPercent;
+  final double tcsPercent;
+
+  /// Null until the partner says whether they're GST-registered: payouts
+  /// are on hold until then.
+  final GstRegistration? gst;
   final PayoutAccount? account;
   final List<PayoutEntry> entries;
 }
@@ -251,11 +329,13 @@ class AdminPartnerPayout {
     required this.dueEntries,
     this.oldestDueAt,
     this.account,
+    this.gst,
   });
 
   factory AdminPartnerPayout.fromJson(Map<String, dynamic> json) {
     final account = json['account'];
     return AdminPartnerPayout(
+      gst: GstRegistration.tryParse(json['gst']),
       partnerId: _text(json['partnerId']),
       partnerName: _text(json['partnerName']),
       businessName: _text(json['businessName']),
@@ -282,7 +362,11 @@ class AdminPartnerPayout {
   final DateTime? oldestDueAt;
   final PayoutAccount? account;
 
-  bool get canSettle => dueNow > 0;
+  /// Null when the partner hasn't said whether they're GST-registered: the
+  /// server refuses to settle until they do.
+  final GstRegistration? gst;
+
+  bool get canSettle => dueNow > 0 && gst != null;
 
   String get title => businessName.isNotEmpty ? businessName : partnerName;
 }
@@ -310,4 +394,77 @@ String formatRupees(double amount) {
 
   final cents = paise == 0 ? '' : '.${paise.toString().padLeft(2, '0')}';
   return '${negative ? '−' : ''}₹$grouped$cents';
+}
+
+/// One automatic transfer to a partner through Cashfree Payouts.
+class PayoutTransfer {
+  const PayoutTransfer({
+    required this.id,
+    required this.partnerId,
+    required this.partnerName,
+    required this.amount,
+    required this.status,
+    this.currency = 'INR',
+    this.method = '',
+    this.destination = '',
+    this.utr = '',
+    this.code = '',
+    this.description = '',
+    this.entries = 0,
+    this.createdAt,
+    this.completedAt,
+  });
+
+  factory PayoutTransfer.fromJson(Map<String, dynamic> json) => PayoutTransfer(
+    id: _text(json['id']),
+    partnerId: _text(json['partnerId']),
+    partnerName: _text(json['partnerName']),
+    amount: _num(json['amount']),
+    currency: _text(json['currency']).isEmpty ? 'INR' : _text(json['currency']),
+    status: _text(json['status']),
+    method: _text(json['method']),
+    destination: _text(json['destination']),
+    utr: _text(json['utr']),
+    code: _text(json['code']),
+    description: _text(json['description']),
+    entries: (json['entries'] as num?)?.toInt() ?? 0,
+    createdAt: _date(json['createdAt']),
+    completedAt: _date(json['completedAt']),
+  );
+
+  final String id;
+  final String partnerId;
+  final String partnerName;
+  final double amount;
+  final String currency;
+
+  /// processing / success / failed / reversed.
+  final String status;
+
+  /// bank / upi, and the account's last 4 digits or the UPI ID.
+  final String method;
+  final String destination;
+  final String utr;
+  final String code;
+  final String description;
+  final int entries;
+  final DateTime? createdAt;
+  final DateTime? completedAt;
+
+  bool get isSuccess => status == 'success';
+  bool get isProcessing => status == 'processing';
+
+  String get statusLabel => switch (status) {
+    'processing' => 'Sending',
+    'success' => 'Sent',
+    'failed' => 'Failed',
+    'reversed' => 'Returned by bank',
+    _ => status,
+  };
+
+  String get destinationLabel => method == 'upi'
+      ? destination
+      : destination.isEmpty
+      ? 'Bank account'
+      : 'A/c ••$destination';
 }

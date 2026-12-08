@@ -11,8 +11,8 @@ import '../constants/admin_constants.dart';
 import '../views/admin_activity_review_view.dart' show ActivityDecision;
 import '../widgets/admin_nav.dart';
 
-/// Shared behaviour for every admin tab: the bottom navigation and the
-/// snackbar for features that have no screen yet.
+/// Shared behaviour for every admin tab: the bottom navigation and error
+/// reporting.
 abstract class AdminBaseController extends GetxController {
   final AdminService adminService = Get.find<AdminService>();
 
@@ -53,15 +53,6 @@ abstract class AdminBaseController extends GetxController {
     );
   }
 
-  void pending(String feature) {
-    Get.snackbar(
-      AdminStrings.pendingTitle,
-      AdminStrings.pendingMessage(feature),
-      duration: AdminDurations.snackbar,
-      snackPosition: SnackPosition.BOTTOM,
-    );
-  }
-
   /// Indian digit grouping: ₹1,21,500.
   static String formatRupees(double amount) {
     final whole = amount.round().abs().toString();
@@ -89,7 +80,19 @@ class AdminRevenueController extends AdminBaseController {
   int get tabIndex => AdminNav.revenue;
 
   final summary = const RevenueSummary().obs;
+
+  /// Income per day over the chosen range, oldest first.
   final curve = <RevenuePoint>[].obs;
+
+  /// Income over the same number of days just before [curve] — what its
+  /// growth compares with. Null when the server didn't send that far back.
+  final previousCurveTotal = RxnDouble();
+
+  /// The chart's range, in days: one of [curveRanges].
+  final curveDays = 30.obs;
+  final isCurveLoading = false.obs;
+
+  static const curveRanges = <int>[7, 30, 90];
   final categories = <({String label, double value})>[].obs;
   final bookings = <AdminBooking>[].obs;
   final isLoading = false.obs;
@@ -116,7 +119,8 @@ class AdminRevenueController extends AdminBaseController {
     try {
       final results = await Future.wait([
         adminService.revenueSummary(),
-        adminService.revenueGrowthCurve(),
+        // Twice the range: the earlier half is what it's compared with.
+        adminService.revenueGrowthCurve(days: curveDays.value * 2),
         adminService.revenueCategories(),
         adminService.revenueBookings(query: _bookingQuery()),
       ]);
@@ -126,7 +130,7 @@ class AdminRevenueController extends AdminBaseController {
           results[0] as Map<String, dynamic>,
         );
       }
-      curve.assignAll(_points(results[1]));
+      _setCurve(results[1]);
       categories.assignAll(_categories(results[2]));
       bookings.assignAll(_bookings(results[3]));
     } on ApiException catch (error) {
@@ -150,6 +154,35 @@ class AdminRevenueController extends AdminBaseController {
         .whereType<Map<String, dynamic>>()
         .map(RevenuePoint.fromJson)
         .toList();
+  }
+
+  /// Splits a 2×range series into the range itself and the total before it.
+  void _setCurve(dynamic data) {
+    final all = _points(data);
+    final days = curveDays.value;
+    if (all.length > days) {
+      final split = all.length - days;
+      previousCurveTotal.value = all
+          .take(split)
+          .fold<double>(0, (sum, point) => sum + point.value);
+      curve.assignAll(all.skip(split));
+    } else {
+      previousCurveTotal.value = null;
+      curve.assignAll(all);
+    }
+  }
+
+  Future<void> selectCurveRange(int days) async {
+    if (days == curveDays.value || isCurveLoading.value) return;
+    curveDays.value = days;
+    isCurveLoading.value = true;
+    try {
+      _setCurve(await adminService.revenueGrowthCurve(days: days * 2));
+    } on ApiException catch (error) {
+      showError(error);
+    } finally {
+      isCurveLoading.value = false;
+    }
   }
 
   List<({String label, double value})> _categories(dynamic data) {
@@ -181,12 +214,8 @@ class AdminRevenueController extends AdminBaseController {
     load();
   }
 
-  void openBooking(AdminBooking booking) => pending(booking.title);
-
-  // -------------------------------------------------------------------
-  // Development placeholder — remove once `/api/admin/revenue/*` serves
-  // real data.
-  // -------------------------------------------------------------------
+  void openBooking(AdminBooking booking) =>
+      Get.toNamed(Routes.ADMIN_BOOKING, arguments: booking);
 }
 
 // ── Activities ────────────────────────────────────────────────────────
@@ -462,6 +491,10 @@ class AdminUsersController extends AdminBaseController {
         stats: stats,
         onToggle: () => _setStatus(user, active: !active),
         onDelete: () => _delete(user),
+        onNotify: () {
+          Get.back<void>();
+          Get.toNamed(Routes.ADMIN_BROADCAST, arguments: user);
+        },
       ),
       backgroundColor: Colors.white,
       isScrollControlled: true,
@@ -552,6 +585,7 @@ class _UserSheet extends StatelessWidget {
     required this.stats,
     required this.onToggle,
     required this.onDelete,
+    required this.onNotify,
   });
 
   final User user;
@@ -559,6 +593,7 @@ class _UserSheet extends StatelessWidget {
   final Map<String, dynamic> stats;
   final VoidCallback onToggle;
   final VoidCallback onDelete;
+  final VoidCallback onNotify;
 
   @override
   Widget build(BuildContext context) {
@@ -601,6 +636,19 @@ class _UserSheet extends StatelessWidget {
                   ),
                 ),
             const SizedBox(height: 16),
+            // Only active travellers and partners can be sent a notification.
+            if (!user.isAdmin && active)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onNotify,
+                    icon: const Icon(Icons.campaign_outlined, size: 18),
+                    label: const Text(AdminStrings.notifyUser),
+                  ),
+                ),
+              ),
             // Admins can't deactivate themselves or each other from here.
             if (!user.isAdmin)
               SizedBox(

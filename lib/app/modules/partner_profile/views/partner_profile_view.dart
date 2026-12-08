@@ -92,11 +92,15 @@ class _Content extends StatelessWidget {
           above: true,
           child: Column(
             children: [
-              Obx(
-                () => ProfileInfoCard(
-                  name: controller.name.value,
-                  phone: controller.phone.value,
-                  imageUrl: controller.avatarUrl.value,
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: controller.openEditProfile,
+                child: Obx(
+                  () => ProfileInfoCard(
+                    name: controller.name.value,
+                    phone: controller.phone.value,
+                    imageUrl: controller.avatarUrl.value,
+                  ),
                 ),
               ),
               const SizedBox(height: PartnerProfileSizes.cardToBand),
@@ -160,6 +164,15 @@ class _AccountsSection extends StatelessWidget {
           style: ProfileStyle.sectionLabel,
         ),
         const SizedBox(height: ProfileSizes.sectionLabelToRows),
+
+        ProfileSettingsRow(
+          icon: Icons.edit,
+          label: PartnerProfileStrings.editProfile,
+          onTap: controller.openEditProfile,
+        ),
+        const SizedBox(height: ProfileSizes.rowToDivider),
+        const ProfileSettingsDivider(),
+        const SizedBox(height: ProfileSizes.rowToDivider),
 
         ProfileSettingsRow(
           icon: Icons.account_balance,

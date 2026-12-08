@@ -14,6 +14,8 @@ import '../modules/admin/views/admin_support_view.dart';
 import '../modules/admin/views/admin_broadcast_view.dart';
 import '../modules/admin/views/admin_refunds_view.dart';
 import '../modules/admin/views/admin_partner_statement_view.dart';
+import '../modules/admin/views/admin_tax_report_view.dart';
+import '../modules/admin/views/admin_booking_detail_view.dart';
 import '../modules/payment/bindings/payment_bindings.dart';
 import '../modules/payment/views/booking_success_view.dart';
 import '../modules/payment/views/payment_view.dart';
@@ -75,6 +77,7 @@ import '../modules/sign_in/views/sign_in_view.dart';
 import '../modules/splash/bindings/splash_binding.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/wishlist/bindings/wishlist_binding.dart';
+import '../modules/welcome_tour/welcome_tour_view.dart';
 import '../modules/wishlist/views/wishlist_view.dart';
 
 import 'admin_guard.dart';
@@ -183,6 +186,11 @@ class AppPages {
       name: _Paths.PARTNER_BANK_VERIFY,
       page: () => const PartnerBankVerifyView(),
       binding: PartnerBankVerifyBinding(),
+    ),
+    GetPage(
+      name: _Paths.WELCOME_TOUR,
+      page: () => const WelcomeTourView(),
+      transition: Transition.fadeIn,
     ),
     GetPage(
       name: _Paths.PARTNER_START,
@@ -334,6 +342,18 @@ class AppPages {
       name: _Paths.ADMIN_PARTNER_STATEMENT,
       page: () => const AdminPartnerStatementView(),
       binding: AdminPartnerStatementBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_BOOKING,
+      page: () => const AdminBookingDetailView(),
+      binding: AdminBookingDetailBinding(),
+      middlewares: [AdminGuard()],
+    ),
+    GetPage(
+      name: _Paths.ADMIN_TAX_REPORT,
+      page: () => const AdminTaxReportView(),
+      binding: AdminTaxReportBinding(),
       middlewares: [AdminGuard()],
     ),
     GetPage(

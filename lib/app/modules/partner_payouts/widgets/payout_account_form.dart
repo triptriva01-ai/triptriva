@@ -107,7 +107,7 @@ class VerificationBadge extends StatelessWidget {
         ? (
             Icons.hourglass_top,
             PartnerPalette.mutedStrong,
-            'Waiting for TripTriva to verify (usually 1 working day)',
+            'Waiting for verification',
           )
         : (
             Icons.error_outline,
@@ -147,12 +147,12 @@ class PayoutAccountForm extends StatelessWidget {
   final bool canCancel;
 
   static const note =
-      'Before we pay into it, the TripTriva team confirms the account by '
-      'sending ₹1 to it, usually within 1 working day. The account must be in '
-      "your name or your business's name, as on your partner application.";
+      'When you save it, we confirm the account with your bank by sending ₹1 '
+      "to it. The account must be in your name or your business's name, as on "
+      'your partner application.';
 
   static const pendingMessage =
-      "We'll confirm it with a ₹1 deposit, usually within 1 working day. "
+      "We're still confirming it with your bank. "
       'Payouts start once it is verified.';
 
   @override

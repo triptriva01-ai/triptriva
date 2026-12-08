@@ -5,7 +5,10 @@ import '../../../data/models/payout.dart';
 import '../../../widgets/partner/partner_page_header.dart';
 import '../../../widgets/partner/partner_theme.dart';
 import '../controllers/partner_payouts_controller.dart';
+import '../../../widgets/partner/gst_registration_fields.dart';
+import '../../../widgets/partner/partner_primary_button.dart';
 import '../widgets/payout_account_form.dart';
+import '../widgets/payout_breakdown.dart';
 
 /// Partner — Payouts: totals, how the split works, where the money goes, and
 /// the statement.
@@ -55,8 +58,24 @@ class PartnerPayoutsView extends GetView<PartnerPayoutsController> {
                     ),
                     children: [
                       _Totals(summary: summary),
+                      if (summary.gst == null) ...[
+                        const SizedBox(height: 12),
+                        const _GstMissingBanner(),
+                      ],
                       const SizedBox(height: 16),
                       _HowItWorks(summary: summary),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'GST details',
+                        style: PartnerStyle.sectionTitle,
+                      ),
+                      const SizedBox(height: 12),
+                      controller.isEditingGst.value
+                          ? _GstForm(controller: controller)
+                          : _GstCard(
+                              gst: summary.gst,
+                              onEdit: controller.startEditingGst,
+                            ),
                       const SizedBox(height: 24),
                       const Text(
                         'Where we send your money',
@@ -188,6 +207,133 @@ class _Figure extends StatelessWidget {
   }
 }
 
+class _GstMissingBanner extends StatelessWidget {
+  const _GstMissingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: PartnerPalette.danger.withValues(alpha: 0.06),
+        border: Border.all(color: PartnerPalette.danger.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 20, color: PartnerPalette.danger),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Payouts are on hold until you tell us whether you are '
+              'registered under GST — fill in GST details below.',
+              style: TextStyle(color: PartnerPalette.bodyDark, fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GstCard extends StatelessWidget {
+  const _GstCard({required this.gst, required this.onEdit});
+
+  final GstRegistration? gst;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = gst;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: PartnerDecoration.card(radius: 20),
+      child: Row(
+        children: [
+          const Icon(Icons.receipt_long_outlined, color: PartnerPalette.black),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  current == null
+                      ? 'Not given yet'
+                      : current.registered
+                      ? 'Registered under GST'
+                      : 'Not registered under GST',
+                  style: PartnerStyle.cardTitle,
+                ),
+                if (current?.registered == true)
+                  Text(
+                    [
+                      current!.gstin,
+                      if (current.stateName.isNotEmpty) current.stateName,
+                    ].join(' · '),
+                    style: PartnerStyle.cardMeta,
+                  ),
+                const Text(
+                  'A change applies to bookings paid from then on.',
+                  style: PartnerStyle.cardMeta,
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: onEdit,
+            child: Text(current == null ? 'Add' : 'Change'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GstForm extends StatelessWidget {
+  const _GstForm({required this.controller});
+
+  final PartnerPayoutsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final saving = controller.isSavingGst.value;
+      final hasAnswer = controller.summary.value?.gst != null;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Are you registered under GST?',
+            style: PartnerStyle.cardTitle,
+          ),
+          const SizedBox(height: 12),
+          GstRegistrationFields(
+            registered: controller.gstRegistered.value,
+            onRegisteredChanged: controller.setGstRegistered,
+            gstin: controller.gstin,
+            onGstinChanged: controller.onGstinChanged,
+            stateCode: controller.gstStateCode.value,
+            onStateChanged: controller.setGstState,
+            error: controller.gstError.value,
+          ),
+          const SizedBox(height: 16),
+          PartnerPrimaryButton(
+            label: saving ? 'Saving…' : 'Save GST details',
+            expand: true,
+            onPressed: saving ? null : controller.saveGst,
+          ),
+          if (hasAnswer)
+            TextButton(
+              onPressed: saving ? null : controller.cancelEditingGst,
+              child: const Text('Cancel'),
+            ),
+        ],
+      );
+    });
+  }
+}
+
 class _HowItWorks extends StatelessWidget {
   const _HowItWorks({required this.summary});
 
@@ -199,14 +345,26 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final commission = _pct(summary.commissionPercent);
+    final gst = _pct(summary.gstPercent);
+    final tcs = _pct(summary.tcsPercent);
     final advance = _pct(summary.advancePercent);
     final lines = [
-      'TripTriva keeps $commission% of what the guest pays; the rest is yours.',
-      '$advance% of your share is sent as an advance once the guest pays.',
-      "The balance is sent on the guest's check-in date.",
-      'If a guest cancels, you keep your share of whatever is not refunded '
-          'under your cancellation policy.',
+      'TripTriva keeps a $commission% commission on what the guest pays, '
+          'plus $gst% GST on that commission.',
+      if (summary.gst?.registered != false)
+        'As you are GST-registered, $tcs% TCS on the booking value is '
+            'collected and filed against your GSTIN — you can claim it in '
+            'your GST returns.',
+      'The rest is yours: $advance% is sent as an advance once the guest '
+          'pays, the balance 24 hours before the trip.',
+      'If a guest cancels, commission, GST and TCS are reduced in proportion '
+          'and you keep your share of whatever is not refunded.',
     ];
+    if (summary.gst == null) {
+      lines[1] =
+          'If you are GST-registered, $tcs% TCS on the booking value is also '
+          'collected and filed against your GSTIN.';
+    }
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: PartnerDecoration.card(radius: 20),
@@ -295,6 +453,8 @@ class _EntryRow extends StatelessWidget {
                 Text(when, style: PartnerStyle.cardMeta),
                 if (entry.note.isNotEmpty && entry.kind == 'adjustment')
                   Text(entry.note, style: PartnerStyle.cardMeta),
+                if (entry.breakdown != null && !entry.isCancelled)
+                  PayoutBreakdownLines(breakdown: entry.breakdown!),
               ],
             ),
           ),

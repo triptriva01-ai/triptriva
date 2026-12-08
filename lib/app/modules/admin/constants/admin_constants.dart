@@ -11,9 +11,9 @@ abstract final class AdminStrings {
   static const editProfile = 'Edit Profile';
   static const financialHub = 'Financial Hub';
 
-  static const thisMonthTotal = 'THIS MONTH TOTAL';
-  static const yearTotal = 'YEAR TOTAL';
-  static const incomeGrowth = 'Income Growth';
+  static const thisMonthTotal = 'THIS MONTH SO FAR';
+  static const yearTotal = 'THIS YEAR';
+  static const incomeGrowth = 'Income Over Time';
   static const incomeCategories = 'Income Categories';
   static const usersCategories = 'Users Categories';
   static const bookings = 'Bookings';
@@ -40,7 +40,7 @@ abstract final class AdminStrings {
   static const filterAll = 'All';
   static const filterHouseBoat = 'House boat';
   static const filterStay = 'Stay';
-  static const filterAdventure = 'Advneture';
+  static const filterAdventure = 'Adventure';
   static const filterPartner = 'Partner';
   static const filterNormal = 'Normal';
   static const filterPending = 'Pending';
@@ -69,6 +69,15 @@ abstract final class AdminStrings {
       'It goes to $who, in the app and on their phones. It can\'t be taken back.';
   static String broadcastSent(int count) =>
       'Sent to $count ${count == 1 ? 'person' : 'people'}';
+  static const broadcastOnePerson = 'One person';
+  static const broadcastFindPerson = 'Search name, email or phone';
+  static const broadcastNoMatch = 'No traveller or partner matches that.';
+  static const broadcastPickPerson = 'Choose who to send it to.';
+  static const broadcastChange = 'Change';
+  static const broadcastToPerson = 'Send to this person';
+  static const notifyUser = 'Send notification or offer';
+  static const roleTraveller = 'Traveller';
+  static const rolePartner = 'Partner';
   static const broadcastNeedsText = 'Enter a title and a message.';
   static const broadcastBadLink = 'The link must start with https://';
 
@@ -124,6 +133,18 @@ abstract final class AdminStrings {
       'Send the "due now" amount from the bank to the partner, then record '
       'the transfer reference here. Partners are told when it is recorded.';
   static const noPayoutsDue = 'No partner is owed anything right now.';
+  static const autoPayoutsOnHint =
+      'Automatic payouts are on: what falls due (the advance at booking, the '
+      'balance 24 hours before the trip) is sent through Cashfree every few '
+      'minutes to partners with a verified account and their GST status. '
+      'You can still record a bank transfer by hand.';
+  static const autoPayouts = 'Automatic transfers';
+  static const autoPayoutsOn = 'On';
+  static const autoPayoutsOff = 'Off';
+  static const autoPayoutsOffHint =
+      'Off — add the Cashfree Payouts keys on the server and switch '
+      'AutoPayouts:Enabled on to send payouts automatically.';
+  static const noTransfersYet = 'No automatic transfers yet.';
   static const dueNow = 'Due now';
   static const upcoming = 'Upcoming';
   static const toRecover = 'To recover from next payout';
@@ -216,9 +237,6 @@ abstract final class AdminStrings {
   static String bookingsCount(int count) => '$count Bookings';
 
   static const errorTitle = 'Something went wrong';
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class AdminDurations {
@@ -298,6 +316,7 @@ abstract final class AdminPalette {
   static const stageIdle = Color(0xFFD5D5D5);
 
   static const trend = Color(0xFF1F7A62);
+  static const trendDown = Color(0xFFD64545);
 }
 
 abstract final class AdminGradients {

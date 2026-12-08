@@ -133,8 +133,23 @@ class _ApplicationCard extends StatelessWidget {
                 ].where((part) => part.isNotEmpty).join('\n'),
               ),
               _Detail(AdminStrings.address, application.address),
-              _Detail('GSTIN', application.gstin),
-              _Detail('PAN', application.pan),
+              _Detail('GST', application.gstStatus),
+              _Detail(
+                'PAN',
+                application.pan.isEmpty
+                    ? ''
+                    : application.panVerified
+                    ? '${application.pan}  ✓ Verified with Income Tax Dept.'
+                          '${application.panName.isEmpty ? '' : '\nName on PAN: ${application.panName}'}'
+                    : '${application.pan}  (not verified)',
+              ),
+              _Detail(
+                'Aadhaar',
+                application.aadhaarMasked.isEmpty
+                    ? ''
+                    : '${application.aadhaarMasked}  ✓ Verified via DigiLocker'
+                          '${application.aadhaarName.isEmpty ? '' : '\nName on Aadhaar: ${application.aadhaarName}'}',
+              ),
               _Detail(
                 AdminStrings.listingTypes,
                 application.listingTypes.join(', '),

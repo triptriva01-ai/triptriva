@@ -7,6 +7,7 @@ import '../../../data/services/auth_service.dart';
 import '../../../data/services/partner_service.dart';
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
+import '../../../routes/side_switch.dart';
 
 /// Where the account stands as a partner, from `GET /api/partners/me`.
 enum PartnerStanding { checking, none, pending, rejected, offline }
@@ -61,11 +62,8 @@ class PartnerStartController extends GetxController {
     await check();
   }
 
-  /// Back to booking trips, still signed in.
-  Future<void> switchToTraveller() async {
-    await AppMode.set(AppSide.traveller);
-    await Get.offAllNamed(Routes.HOME);
-  }
+  /// To the traveller login (traveller and partner accounts are separate).
+  Future<void> switchToTraveller() => switchSideToSignIn(AppSide.traveller);
 
   Future<void> logout() async {
     try {

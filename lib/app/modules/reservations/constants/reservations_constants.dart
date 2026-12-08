@@ -16,9 +16,6 @@ abstract final class ReservationsStrings {
 
   static String people(int count) => '$count People';
 
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class ReservationsDurations {

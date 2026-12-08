@@ -5,11 +5,13 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
 
 import '../../../data/models/geo_place.dart';
+import '../../../data/models/gst.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/geo_service.dart';
 import '../../../data/services/auth_service.dart';
@@ -46,10 +48,13 @@ enum OnboardingStep {
   // 4 — Finish up and publish.
   finishIntro,
   aboutYou,
+  gstRegistration,
   proof,
   // Reached from `proof`; not part of the 4-step progress.
   phoneEntry,
   identityType,
+  panEntry,
+  aadhaarEntry,
   identityCapture,
 }
 
@@ -302,14 +307,10 @@ class PartnerOnboardingController extends GetxController {
   String _otpPhone = '';
   Timer? _resendTicker;
 
-  /// Aadhaar isn't offered: a private company can't require it, and keeping
-  /// copies of it brings Aadhaar Act duties we don't need.
-  static const identityDocuments = [
-    'Driving licence',
-    'PAN card',
-    'Passport',
-    'Voter ID',
-  ];
+  /// For a partner who chooses not to use Aadhaar (the law lets them):
+  /// a photo of one of these, reviewed by the team. Aadhaar itself is only
+  /// ever checked through DigiLocker, never photographed.
+  static const identityDocuments = ['Driving licence', 'Passport', 'Voter ID'];
 
   /// The partner's explicit agreement to TripTriva keeping their ID and
   /// licence photos for verification (DPDP Act s.6). Uploading needs it.
@@ -329,6 +330,86 @@ class PartnerOnboardingController extends GetxController {
 
   /// Local path of the photo just captured, previewed on the capture screen.
   final capturedPreviewPath = ''.obs;
+
+  // ── PAN check (Cashfree Secure ID, through the server) — required ──
+  final panNumber = TextEditingController();
+  final panName = TextEditingController();
+  final panDateOfBirth = Rxn<DateTime>();
+  final isVerifyingPan = false.obs;
+  final panError = ''.obs;
+
+  /// False once the server says PAN checks aren't set up: PAN is then
+  /// photographed like the other IDs.
+  final panCheckAvailable = true.obs;
+
+  /// The PAN the server verified for this account; empty until then.
+  final verifiedPan = ''.obs;
+  final verifiedPanName = ''.obs;
+
+  /// Typed while PAN checks were unavailable: sent for the team to check.
+  final unverifiedPan = ''.obs;
+
+  static final _panPattern = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$');
+
+  bool get _panTyped =>
+      _panPattern.hasMatch(panNumber.text.trim().toUpperCase());
+
+  bool get canVerifyPan =>
+      _panTyped &&
+      (!panCheckAvailable.value ||
+          (panName.text.trim().length >= 2 && panDateOfBirth.value != null)) &&
+      !isVerifyingPan.value;
+
+  bool get isPanDone =>
+      verifiedPan.value.isNotEmpty || unverifiedPan.value.isNotEmpty;
+
+  /// The PAN sent with the application.
+  String get _applicationPan =>
+      verifiedPan.value.isNotEmpty ? verifiedPan.value : unverifiedPan.value;
+
+  // ── Aadhaar through DigiLocker (Cashfree Secure ID) ──
+  final aadhaarCheckAvailable = true.obs;
+
+  /// "XXXX XXXX 1234" once shared; only the last four digits exist anywhere.
+  final aadhaarMasked = ''.obs;
+  final aadhaarName = ''.obs;
+  final isStartingAadhaar = false.obs;
+
+  /// DigiLocker is open (or was): the result is collected on return.
+  final isAwaitingAadhaar = false.obs;
+  final aadhaarError = ''.obs;
+  AppLifecycleListener? _lifecycle;
+
+  bool get isAadhaarVerified => aadhaarMasked.value.isNotEmpty;
+
+  // ── "Are you registered under GST?" — required; decides TCS on payouts ──
+  final gstRegistered = RxnBool();
+  final gstinField = TextEditingController();
+  final gstStateCode = RxnString();
+
+  String get _gstin => gstinField.text.trim().toUpperCase();
+
+  /// What's wrong with the GSTIN, once all 15 characters are typed.
+  String get gstError {
+    if (gstRegistered.value != true || _gstin.length < 15) return '';
+    return gstinProblem(_gstin, gstStateCode.value) ?? '';
+  }
+
+  bool get isGstAnswered =>
+      gstRegistered.value == false ||
+      (gstRegistered.value == true &&
+          gstStateCode.value != null &&
+          gstinProblem(_gstin, gstStateCode.value) == null);
+
+  void setGstRegistered(bool registered) {
+    gstRegistered.value = registered;
+    // The registration is usually in the state the business is in.
+    if (registered && gstStateCode.value == null) {
+      gstStateCode.value = gstStateCodeFor(state.text);
+    }
+  }
+
+  void setGstState(String? code) => gstStateCode.value = code;
 
   // ── Derived state ───────────────────────────────────────────────────
 
@@ -355,6 +436,7 @@ class PartnerOnboardingController extends GetxController {
       OnboardingStep.cancellationPolicy => 3,
       OnboardingStep.finishIntro ||
       OnboardingStep.aboutYou ||
+      OnboardingStep.gstRegistration ||
       OnboardingStep.proof => 4,
       _ => null,
     };
@@ -384,8 +466,10 @@ class PartnerOnboardingController extends GetxController {
       OnboardingStep.aboutYou =>
         partnerNameField.text.trim().isNotEmpty &&
             isValidEmail(partnerEmailField.text),
+      OnboardingStep.gstRegistration => isGstAnswered,
       OnboardingStep.proof =>
         isPhoneVerified.value &&
+            isPanDone &&
             isIdentityVerified.value &&
             isLicenceVerified.value,
       _ => true,
@@ -394,6 +478,7 @@ class PartnerOnboardingController extends GetxController {
 
   @override
   void onClose() {
+    _lifecycle?.dispose();
     _resendTicker?.cancel();
     _searchDebounce?.cancel();
     disposeLater([
@@ -410,6 +495,9 @@ class PartnerOnboardingController extends GetxController {
       partnerNameField,
       partnerEmailField,
       phoneNumber,
+      panNumber,
+      panName,
+      gstinField,
     ]);
     super.onClose();
   }
@@ -430,6 +518,8 @@ class PartnerOnboardingController extends GetxController {
     // into the next enum value.
     if (step.value == OnboardingStep.phoneEntry ||
         step.value == OnboardingStep.identityType ||
+        step.value == OnboardingStep.panEntry ||
+        step.value == OnboardingStep.aadhaarEntry ||
         step.value == OnboardingStep.identityCapture) {
       step.value = OnboardingStep.proof;
       return;
@@ -445,8 +535,11 @@ class PartnerOnboardingController extends GetxController {
       case OnboardingStep.welcome:
         Get.back();
       case OnboardingStep.phoneEntry:
-      case OnboardingStep.identityType:
+      case OnboardingStep.panEntry:
+      case OnboardingStep.aadhaarEntry:
         step.value = OnboardingStep.proof;
+      case OnboardingStep.identityType:
+        step.value = OnboardingStep.aadhaarEntry;
       case OnboardingStep.identityCapture:
         step.value = capturingLicence.value
             ? OnboardingStep.proof
@@ -493,6 +586,44 @@ class PartnerOnboardingController extends GetxController {
   void onInit() {
     super.onInit();
     _restoreDraft();
+    _loadIdentity();
+    // Back from DigiLocker in the browser: collect the result.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (isAwaitingAadhaar.value) checkAadhaar();
+      },
+    );
+  }
+
+  /// Whether PAN checks are available, and a PAN this account already
+  /// verified (on another phone, or before the app was closed).
+  Future<void> _loadIdentity() async {
+    try {
+      final identity = await _partnerService.getIdentity();
+      if (isClosed) return;
+      _applyIdentity(identity);
+    } catch (error) {
+      // Offline or an older server: the photo flow still works.
+      Get.log('Loading the identity status failed: $error');
+    }
+  }
+
+  /// Applies the server's identity status (GET /identity and friends).
+  void _applyIdentity(Map<String, dynamic> identity) {
+    panCheckAvailable.value = identity['panCheckAvailable'] != false;
+    aadhaarCheckAvailable.value = identity['aadhaarCheckAvailable'] != false;
+    final pan = '${identity['pan'] ?? ''}';
+    if (pan.isNotEmpty) {
+      verifiedPan.value = pan;
+      verifiedPanName.value = '${identity['panName'] ?? ''}';
+    }
+    final aadhaar = '${identity['aadhaarMasked'] ?? ''}';
+    if (aadhaar.isNotEmpty) {
+      aadhaarMasked.value = aadhaar;
+      aadhaarName.value = '${identity['aadhaarName'] ?? ''}';
+    }
+    isIdentityVerified.value =
+        isAadhaarVerified || _identityDocumentUrl.isNotEmpty;
   }
 
   Map<String, dynamic> _draftJson() => {
@@ -536,6 +667,14 @@ class PartnerOnboardingController extends GetxController {
     'lat': pinnedPoint.value?.latitude,
     'lng': pinnedPoint.value?.longitude,
     'licenceUrl': _licenceDocumentUrl,
+    // The date of birth isn't kept on the phone; the server keeps only
+    // that it matched.
+    'pan': panNumber.text,
+    'panName': panName.text,
+    'unverifiedPan': unverifiedPan.value,
+    'gstRegistered': gstRegistered.value,
+    'gstin': gstinField.text,
+    'gstState': gstStateCode.value,
   };
 
   Future<void> _restoreDraft() async {
@@ -625,7 +764,19 @@ class PartnerOnboardingController extends GetxController {
     _licenceDocumentUrl = document('licenceUrl');
     documentConsent.value = d['documentConsent'] == true;
     pinnedPoint.value = GeoPoint.tryParse(d['lat'], d['lng']);
-    isIdentityVerified.value = _identityDocumentUrl.isNotEmpty;
+    panNumber.text = text('pan');
+    panName.text = text('panName');
+    unverifiedPan.value = text('unverifiedPan');
+    gstRegistered.value = d['gstRegistered'] is bool
+        ? d['gstRegistered'] as bool
+        : null;
+    gstinField.text = text('gstin');
+    gstStateCode.value = gstStates.containsKey(text('gstState'))
+        ? text('gstState')
+        : null;
+    // An Aadhaar verified meanwhile (see _loadIdentity) counts too.
+    isIdentityVerified.value =
+        _identityDocumentUrl.isNotEmpty || isAadhaarVerified;
     isLicenceVerified.value = _licenceDocumentUrl.isNotEmpty;
 
     final saved = OnboardingStep.values.firstWhere(
@@ -636,6 +787,8 @@ class PartnerOnboardingController extends GetxController {
     step.value = switch (saved) {
       OnboardingStep.phoneEntry ||
       OnboardingStep.identityType ||
+      OnboardingStep.panEntry ||
+      OnboardingStep.aadhaarEntry ||
       OnboardingStep.identityCapture => OnboardingStep.proof,
       _ => saved,
     };
@@ -769,6 +922,124 @@ class PartnerOnboardingController extends GetxController {
     } finally {
       isUploadingDocument.value = false;
     }
+  }
+
+  void onPanChanged() {
+    panError.value = '';
+    step.refresh();
+  }
+
+  void setPanDateOfBirth(DateTime date) {
+    panDateOfBirth.value = date;
+    panError.value = '';
+  }
+
+  /// Checks the PAN through the server (Cashfree Secure ID). On success the
+  /// identity row is done and no ID photo is needed.
+  Future<void> verifyPan() async {
+    if (!canVerifyPan) return;
+    // Checks unavailable: keep the number for the team to check.
+    if (!panCheckAvailable.value) {
+      unverifiedPan.value = panNumber.text.trim().toUpperCase();
+      step.value = OnboardingStep.proof;
+      return;
+    }
+    isVerifyingPan.value = true;
+    panError.value = '';
+    try {
+      final result = await _partnerService.verifyPan(
+        pan: panNumber.text.trim().toUpperCase(),
+        name: panName.text.trim(),
+        dateOfBirth: panDateOfBirth.value!,
+      );
+      if (isClosed) return;
+      _applyIdentity(result);
+      unverifiedPan.value = '';
+      panDateOfBirth.value = null;
+      step.value = OnboardingStep.proof;
+      _snack('PAN verified', 'Your PAN is confirmed.');
+    } on ApiException catch (error) {
+      if (error.statusCode == 503) {
+        // Not available right now: the number can still be saved for the
+        // team to check.
+        panCheckAvailable.value = false;
+        panError.value =
+            "PAN verification isn't available right now. Tap Save PAN and "
+            'our team will check it.';
+      } else {
+        panError.value = error.message;
+      }
+    } finally {
+      isVerifyingPan.value = false;
+    }
+  }
+
+  /// Opens DigiLocker in the browser, where the partner signs in and agrees
+  /// to share their Aadhaar. The result is collected when they come back.
+  Future<void> startAadhaar() async {
+    if (isStartingAadhaar.value) return;
+    isStartingAadhaar.value = true;
+    aadhaarError.value = '';
+    try {
+      final session = await _partnerService.startAadhaar();
+      final url = Uri.tryParse('${session['url'] ?? ''}');
+      if (url == null || !url.hasScheme) {
+        aadhaarError.value =
+            'DigiLocker could not be opened. Please try again.';
+        return;
+      }
+      isAwaitingAadhaar.value = true;
+      final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+      if (!opened) {
+        isAwaitingAadhaar.value = false;
+        aadhaarError.value =
+            'DigiLocker could not be opened. Please try again.';
+      }
+    } on ApiException catch (error) {
+      if (error.statusCode == 503) aadhaarCheckAvailable.value = false;
+      aadhaarError.value = error.message;
+    } finally {
+      isStartingAadhaar.value = false;
+    }
+  }
+
+  bool _checkingAadhaar = false;
+
+  /// Collects the DigiLocker result. Called on return to the app and from
+  /// the "I've shared it" button.
+  Future<void> checkAadhaar() async {
+    if (_checkingAadhaar) return;
+    _checkingAadhaar = true;
+    aadhaarError.value = '';
+    try {
+      final result = await _partnerService.completeAadhaar();
+      if (isClosed) return;
+      if (result['aadhaarPending'] == true) {
+        aadhaarError.value =
+            'Not finished yet. Complete the steps in DigiLocker, then come '
+            'back here.';
+        return;
+      }
+      isAwaitingAadhaar.value = false;
+      _applyIdentity(result);
+      if (isAadhaarVerified) {
+        step.value = OnboardingStep.proof;
+        _snack('Aadhaar verified', 'Your identity is confirmed.');
+      }
+    } on ApiException catch (error) {
+      if (error.statusCode == 400) isAwaitingAadhaar.value = false;
+      aadhaarError.value = error.message;
+    } finally {
+      _checkingAadhaar = false;
+    }
+  }
+
+  /// "Use another ID instead" — the photo route for partners who don't
+  /// want to use Aadhaar.
+  void useAnotherId() {
+    isAwaitingAadhaar.value = false;
+    aadhaarError.value = '';
+    step.value = OnboardingStep.identityType;
   }
 
   /// E.164 form of what's typed: the dial code plus the local digits.
@@ -955,9 +1226,15 @@ class PartnerOnboardingController extends GetxController {
       'state': state.text.trim(),
       'pincode': pincode.text.trim(),
       'description': listingDescription.text.trim(),
-      'identityDocumentType': ?_identityDocumentType,
+      'pan': _applicationPan,
+      'gstRegistered': gstRegistered.value == true,
+      if (gstRegistered.value == true) 'gstin': _gstin,
+      if (gstRegistered.value == true) 'gstState': gstStateCode.value,
+      // A verified Aadhaar is the ID; otherwise the photo of another ID.
+      if (!isAadhaarVerified) 'identityDocumentType': ?_identityDocumentType,
       'documentUrls': [
-        if (_identityDocumentUrl.isNotEmpty) _identityDocumentUrl,
+        if (!isAadhaarVerified && _identityDocumentUrl.isNotEmpty)
+          _identityDocumentUrl,
         if (_licenceDocumentUrl.isNotEmpty) _licenceDocumentUrl,
       ],
       'documentConsent': documentConsent.value,

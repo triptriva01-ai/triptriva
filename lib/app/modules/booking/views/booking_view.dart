@@ -177,9 +177,13 @@ class _DateAndSlotStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Sheet(
       children: [
-        const _Heading(
-          icon: Icons.calendar_month,
-          label: BookingStrings.selectDate,
+        Obx(
+          () => _Heading(
+            icon: Icons.calendar_month,
+            label: controller.isStay
+                ? BookingStrings.selectStayDates
+                : BookingStrings.selectDate,
+          ),
         ),
         const SizedBox(height: BookingSizes.headingToBody),
         Obx(() {
@@ -190,6 +194,17 @@ class _DateAndSlotStep extends StatelessWidget {
           final full = controller.fullDays.toSet();
           final offer = controller.offerDays.toSet();
           final season = controller.seasonDays.toSet();
+          // A stay paints check-out and the nights between, once chosen.
+          final checkOut =
+              controller.isStay && !controller.awaitingCheckOut.value
+              ? controller.checkOutDate.value
+              : null;
+          final checkOutKey = checkOut == null
+              ? null
+              : BookingController.formatDate(checkOut);
+          final firstKey = selected == null
+              ? null
+              : BookingController.formatDate(selected);
 
           return MonthCalendar(
             month: month,
@@ -202,10 +217,20 @@ class _DateAndSlotStep extends StatelessWidget {
                   selected != null &&
                   BookingController.formatDate(selected) == key;
 
-              if (isSelected) {
+              if (isSelected || key == checkOutKey) {
                 return const DayStyle(
                   fill: BookingPalette.offer,
                   textColor: BookingPalette.white,
+                );
+              }
+              // yyyy-MM-dd sorts as text, so this is "between the two days".
+              if (firstKey != null &&
+                  checkOutKey != null &&
+                  key.compareTo(firstKey) > 0 &&
+                  key.compareTo(checkOutKey) < 0) {
+                return const DayStyle(
+                  fill: BookingPalette.stayRange,
+                  textColor: BookingPalette.offer,
                 );
               }
               if (full.contains(key)) {
@@ -237,22 +262,51 @@ class _DateAndSlotStep extends StatelessWidget {
           final checkIn = controller.selectedDate.value;
           final checkOut = controller.checkOutDate.value;
           if (checkIn == null || checkOut == null) {
-            return const SizedBox.shrink();
+            return controller.isStay
+                ? const Padding(
+                    padding: EdgeInsets.only(bottom: BookingSizes.sectionGap),
+                    child: Text(
+                      BookingStrings.pickCheckIn,
+                      textAlign: TextAlign.center,
+                      style: BookingStyle.dateLabel,
+                    ),
+                  )
+                : const SizedBox.shrink();
           }
 
           return Padding(
             padding: const EdgeInsets.only(bottom: BookingSizes.sectionGap),
-            child: DateRangeRow(
-              checkIn: BookingController.formatLong(checkIn),
-              checkOut: BookingController.formatLong(checkOut),
+            child: Column(
+              children: [
+                DateRangeRow(
+                  checkIn: BookingController.formatLong(checkIn),
+                  checkOut: BookingController.formatLong(checkOut),
+                ),
+                if (controller.isStay) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    controller.awaitingCheckOut.value
+                        ? BookingStrings.pickCheckOut
+                        : BookingStrings.nights(controller.totalDays),
+                    textAlign: TextAlign.center,
+                    style: BookingStyle.dateLabel,
+                  ),
+                ],
+              ],
             ),
           );
         }),
-        const _Heading(
-          icon: Icons.access_time,
-          label: BookingStrings.selectSlot,
+        Obx(
+          () => controller.slots.isEmpty
+              ? const SizedBox.shrink()
+              : const Padding(
+                  padding: EdgeInsets.only(bottom: BookingSizes.headingToBody),
+                  child: _Heading(
+                    icon: Icons.access_time,
+                    label: BookingStrings.selectSlot,
+                  ),
+                ),
         ),
-        const SizedBox(height: BookingSizes.headingToBody),
         Obx(() {
           final slots = controller.slots.toList();
           final selected = controller.selectedSlot.value;
@@ -332,8 +386,12 @@ Widget _buildBottomBar(BookingController controller) {
     note: listing?.cancellationNote,
     // Only the people step shows the price; before a slot is picked there
     // is nothing to price.
-    priceCaption: isPeopleStep && slot != null
+    priceCaption: !isPeopleStep
+        ? null
+        : slot != null
         ? BookingStrings.forSlot(slot.name)
+        : controller.isStay
+        ? BookingStrings.forNights(controller.totalDays)
         : null,
     price: isPeopleStep
         ? BookingController.formatRupees(controller.total)
@@ -362,9 +420,14 @@ Widget _buildBottomBar(BookingController controller) {
     mainAxisSize: MainAxisSize.min,
     children: [
       BookingBillSheet(
-        chargeLabel: slot == null
-            ? BookingStrings.dayTripCharge
-            : '${slot.name} Charge',
+        chargeLabel: slot != null
+            ? '${slot.name} Charge'
+            : controller.isStay
+            ? BookingStrings.stayCharge
+            : BookingStrings.dayTripCharge,
+        daysLabel: controller.isStay
+            ? BookingStrings.totalNights
+            : BookingStrings.totalDays,
         basePrice: controller.basePrice.value,
         discountedPrice: controller.discountedPrice.value,
         pax: controller.pax.value,

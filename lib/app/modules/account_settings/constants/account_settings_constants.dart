@@ -54,12 +54,10 @@ class SupportLine {
 }
 
 abstract final class AccountSettingsConfig {
+  /// The app is English-only for now. Add a language here only once its
+  /// translations exist, or picking it changes nothing.
   static const languages = [
     AppLanguage(code: 'en', nativeName: 'English', englishName: 'English'),
-    AppLanguage(code: 'hi', nativeName: 'हिंदी', englishName: 'Hindi'),
-    AppLanguage(code: 'ml', nativeName: 'മലയാളം', englishName: 'Malayalam'),
-    AppLanguage(code: 'ta', nativeName: 'தமிழ்', englishName: 'Tamil'),
-    AppLanguage(code: 'kn', nativeName: 'ಕನ್ನಡ', englishName: 'Kannada'),
   ];
 
   static const defaultLanguageCode = 'en';

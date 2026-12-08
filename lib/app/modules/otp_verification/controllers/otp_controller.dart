@@ -100,7 +100,7 @@ class OtpController extends GetxController {
       // Cache the signed-in user so AdminGuard can answer synchronously,
       // and so admins land in the admin panel rather than on Home.
       await AdminSession.refresh();
-      await goToLanding(AdminSession.landingRoute());
+      await goToLanding(AdminSession.landingRoute(), afterSignIn: true);
     } on ApiException catch (error) {
       _error(error.message);
       code.value = '';

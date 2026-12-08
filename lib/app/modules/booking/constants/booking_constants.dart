@@ -26,10 +26,22 @@ abstract final class BookingStrings {
   static String forSlot(String slot) => 'For $slot';
   static String times(int count) => 'x$count';
 
+  // Stays sold by the night.
+  static const selectStayDates = 'Select check-in & check-out';
+  static const pickCheckIn = 'Tap your check-in date.';
+  static const pickCheckOut =
+      'Now tap your check-out date, or continue for one night.';
+  static const stayCharge = 'Stay Charge';
+  static const totalNights = 'Total Nights';
+  static String nights(int count) => count == 1 ? '1 night' : '$count nights';
+  static String forNights(int count) => 'For ${nights(count)}';
+  static String nightUnavailable(String day) =>
+      '$day is not available, so the stay can\'t run through it. '
+      'Pick a check-out on or before that day.';
+  static const maxNightsTitle = 'Stay too long';
+  static String maxNights(int max) => 'A stay can be at most $max nights.';
+
   static const errorTitle = 'Something went wrong';
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class BookingDurations {
@@ -97,6 +109,9 @@ abstract final class BookingPalette {
   /// Calendar key.
   static const full = Color(0xFFFF0000);
   static const offer = Color(0xFF1F7A62);
+
+  /// The nights between check-in and check-out.
+  static const stayRange = Color(0x331F7A62);
   static const season = Color(0xFF2D9CDB);
 }
 
