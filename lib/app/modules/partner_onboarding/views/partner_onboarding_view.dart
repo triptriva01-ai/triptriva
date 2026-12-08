@@ -79,9 +79,14 @@ class PartnerOnboardingView extends GetView<PartnerOnboardingController> {
       ),
       OnboardingStep.finishIntro => const OnboardingIntroStep(stepIndex: 3),
       OnboardingStep.aboutYou => AboutYouStep(controller: controller),
+      OnboardingStep.gstRegistration => GstRegistrationStep(
+        controller: controller,
+      ),
       OnboardingStep.proof => ProofStep(controller: controller),
       OnboardingStep.phoneEntry => PhoneEntryStep(controller: controller),
       OnboardingStep.identityType => IdentityTypeStep(controller: controller),
+      OnboardingStep.panEntry => PanEntryStep(controller: controller),
+      OnboardingStep.aadhaarEntry => AadhaarEntryStep(controller: controller),
       OnboardingStep.identityCapture => IdentityCaptureStep(
         controller: controller,
       ),

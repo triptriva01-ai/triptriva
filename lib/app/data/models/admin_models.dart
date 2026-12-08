@@ -41,7 +41,12 @@ class PartnerApplication {
     this.contactEmail = '',
     this.address = '',
     this.gstin = '',
+    this.gstStatus = '',
     this.pan = '',
+    this.panVerified = false,
+    this.panName = '',
+    this.aadhaarMasked = '',
+    this.aadhaarName = '',
     this.identityDocumentType = '',
     this.documentUrls = const [],
     this.description = '',
@@ -70,7 +75,19 @@ class PartnerApplication {
         text('pincode'),
       ].where((part) => part.isNotEmpty).join(', '),
       gstin: text('gstin'),
+      gstStatus: switch (json['gstRegistered']) {
+        true => [
+          'Registered · ${text('gstin')}',
+          if (text('gstState').isNotEmpty) '(${text('gstState')})',
+        ].join(' '),
+        false => 'Not registered (no TCS)',
+        _ => text('gstin'),
+      },
       pan: text('pan'),
+      panVerified: json['panVerified'] == true,
+      panName: text('panName'),
+      aadhaarMasked: text('aadhaarMasked'),
+      aadhaarName: text('aadhaarName'),
       identityDocumentType: text('identityDocumentType'),
       documentUrls: strings('documentUrls'),
       description: text('description'),
@@ -90,7 +107,22 @@ class PartnerApplication {
   final String contactEmail;
   final String address;
   final String gstin;
+
+  /// "Registered · 32ABCDE1234F1Z5 (Kerala)", "Not registered (no TCS)",
+  /// or just the GSTIN on older applications.
+  final String gstStatus;
   final String pan;
+
+  /// Checked with the Income Tax Department (Cashfree Secure ID).
+  final bool panVerified;
+
+  /// The name on the department's records, when verified.
+  final String panName;
+
+  /// "XXXX XXXX 1234" when Aadhaar was shared through DigiLocker; empty when
+  /// another ID was uploaded instead.
+  final String aadhaarMasked;
+  final String aadhaarName;
   final String identityDocumentType;
 
   /// Private references ("doc:documents/…"); open with
@@ -123,49 +155,68 @@ class RevenueSummary {
   const RevenueSummary({
     this.monthTotal = 0,
     this.yearTotal = 0,
-    this.monthGrowthPercent = 0,
+    this.monthGrowthPercent,
+    this.previousPeriodTotal = 0,
+    this.lastMonthTotal = 0,
     this.bookingCount = 0,
+    this.asOf,
   });
 
   factory RevenueSummary.fromJson(Map<String, dynamic> json) {
     return RevenueSummary(
       monthTotal: _toDouble(json['monthTotal'] ?? json['thisMonthTotal']) ?? 0,
       yearTotal: _toDouble(json['yearTotal']) ?? 0,
-      monthGrowthPercent:
-          _toDouble(json['monthGrowthPercent'] ?? json['growthPercent']) ?? 0,
+      // Null when last month had nothing to compare with — not "0%".
+      monthGrowthPercent: _toDouble(
+        json['monthGrowthPercent'] ?? json['growthPercent'],
+      ),
+      previousPeriodTotal: _toDouble(json['previousPeriodTotal']) ?? 0,
+      lastMonthTotal: _toDouble(json['lastMonthTotal']) ?? 0,
       bookingCount:
           _toInt(json['bookingCount'] ?? json['totalBookingsThisYear']) ?? 0,
+      asOf: DateTime.tryParse('${json['asOf'] ?? ''}'),
     );
   }
 
+  /// This calendar month so far.
   final double monthTotal;
   final double yearTotal;
 
-  /// Month-on-month change, e.g. 12.5 for "+12.5%".
-  final double monthGrowthPercent;
+  /// This month so far against the same days of last month, e.g. 12.5 for
+  /// "+12.5%". Null when those days of last month had no income.
+  final double? monthGrowthPercent;
+
+  /// Last month, up to the same day and time — what the growth compares to.
+  final double previousPeriodTotal;
+
+  /// The whole of last month.
+  final double lastMonthTotal;
+
   final int bookingCount;
+
+  /// When the figures were worked out (UTC).
+  final DateTime? asOf;
 }
 
-/// One bucket of the income growth curve.
+/// One day of the income curve.
 class RevenuePoint {
-  const RevenuePoint({required this.label, required this.value});
+  const RevenuePoint({required this.label, required this.value, this.date});
 
   factory RevenuePoint.fromJson(Map<String, dynamic> json) {
+    final date = DateTime.tryParse('${json['date'] ?? ''}');
     return RevenuePoint(
-      label: '${json['label'] ?? _dayLabel(json['date'])}',
+      label: '${json['label'] ?? (date == null ? '' : '${date.day}')}',
       value: _toDouble(json['value'] ?? json['amount']) ?? 0,
+      date: date,
     );
   }
 
-  /// "2026-11-03" → "3".
-  static String _dayLabel(dynamic date) {
-    final parsed = DateTime.tryParse('${date ?? ''}');
-    return parsed == null ? '${date ?? ''}' : '${parsed.day}';
-  }
-
-  /// X-axis caption, e.g. "M" or "Jan".
+  /// X-axis caption, e.g. "3".
   final String label;
   final double value;
+
+  /// The calendar day (India time), when the server gave one.
+  final DateTime? date;
 }
 
 /// A booking row on the Revenue dashboard.
@@ -382,15 +433,15 @@ class SupportQuery {
   String get senderLabel => senderDeleted
       ? 'Deleted account'
       : senderName.isNotEmpty
-          ? senderName
-          : 'TripTriva user';
+      ? senderName
+      : 'TripTriva user';
 
   String get roleLabel => switch (senderRole) {
-        'partner' => 'Partner',
-        'admin' => 'Admin',
-        'normal' => 'Traveller',
-        _ => '',
-      };
+    'partner' => 'Partner',
+    'admin' => 'Admin',
+    'normal' => 'Traveller',
+    _ => '',
+  };
 }
 
 /// A refund still owed to a guest (the automatic one failed).

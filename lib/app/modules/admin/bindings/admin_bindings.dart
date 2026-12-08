@@ -7,6 +7,8 @@ import '../controllers/admin_support_controller.dart';
 import '../controllers/admin_broadcast_controller.dart';
 import '../controllers/admin_refunds_controller.dart';
 import '../controllers/admin_partner_statement_controller.dart';
+import '../controllers/admin_tax_report_controller.dart';
+import '../controllers/admin_booking_detail_controller.dart';
 import '../controllers/admin_payouts_controller.dart';
 import '../controllers/admin_profile_controller.dart';
 
@@ -88,6 +90,20 @@ class AdminRefundsBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<AdminRefundsController>(AdminRefundsController.new);
+  }
+}
+
+class AdminBookingDetailBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminBookingDetailController>(AdminBookingDetailController.new);
+  }
+}
+
+class AdminTaxReportBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<AdminTaxReportController>(AdminTaxReportController.new);
   }
 }
 

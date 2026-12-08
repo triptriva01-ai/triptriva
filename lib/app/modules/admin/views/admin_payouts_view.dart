@@ -53,7 +53,23 @@ class AdminPayoutsView extends GetView<AdminPayoutsController> {
                   ],
                 );
               }),
-              const Text(AdminStrings.payoutsHint, style: AdminStyle.cardMeta),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => Get.toNamed(Routes.ADMIN_TAX_REPORT),
+                  icon: const Icon(Icons.summarize_outlined, size: 18),
+                  label: const Text('GST & TCS report'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Obx(
+                () => Text(
+                  controller.autoEnabled.value
+                      ? AdminStrings.autoPayoutsOnHint
+                      : AdminStrings.payoutsHint,
+                  style: AdminStyle.cardMeta,
+                ),
+              ),
               const SizedBox(height: 16),
               Obx(() {
                 if (controller.isLoading.value) {
@@ -76,6 +92,8 @@ class AdminPayoutsView extends GetView<AdminPayoutsController> {
                   ],
                 );
               }),
+              const SizedBox(height: 12),
+              _TransfersSection(controller: controller),
             ],
           ),
         ),
@@ -195,6 +213,14 @@ class _PartnerCard extends StatelessWidget {
                 ),
               ],
               _CopyLine(
+                label: 'GST',
+                value:
+                    partner.gst?.summary ??
+                    'Not given yet — payouts on hold until the partner answers',
+                controller: controller,
+                copyable: false,
+              ),
+              _CopyLine(
                 label: AdminStrings.contact,
                 value: [
                   partner.phone,
@@ -218,7 +244,7 @@ class _PartnerCard extends StatelessWidget {
                 ),
               ),
             ],
-            if (partner.canSettle) ...[
+            if (partner.dueNow > 0) ...[
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
@@ -226,7 +252,8 @@ class _PartnerCard extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: AdminPalette.green,
                   ),
-                  onPressed: busy || account?.isVerified != true
+                  onPressed:
+                      busy || account?.isVerified != true || !partner.canSettle
                       ? null
                       : () => controller.recordTransfer(partner),
                   child: busy
@@ -238,7 +265,9 @@ class _PartnerCard extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          account?.isVerified != true
+                          partner.gst == null
+                              ? 'Waiting for GST details from the partner'
+                              : account?.isVerified != true
                               ? AdminStrings.waitingForAccount
                               : AdminStrings.recordTransfer(
                                   formatRupees(partner.dueNow),
@@ -392,6 +421,191 @@ class _CopyLine extends StatelessWidget {
               onPressed: () => controller.copy(label, value),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Automatic payouts: on or off, and the latest transfers through Cashfree.
+class _TransfersSection extends StatelessWidget {
+  const _TransfersSection({required this.controller});
+
+  final AdminPayoutsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final enabled = controller.autoEnabled.value;
+      final transfers = controller.transfers.toList();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  AdminStrings.autoPayouts,
+                  style: AdminStyle.cardTitle,
+                ),
+              ),
+              _StatusPill(
+                label: enabled
+                    ? AdminStrings.autoPayoutsOn
+                    : AdminStrings.autoPayoutsOff,
+                color: enabled ? AdminPalette.trend : AdminPalette.muted,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (!enabled) ...[
+            const Text(
+              AdminStrings.autoPayoutsOffHint,
+              style: AdminStyle.cardMeta,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (transfers.isEmpty)
+            const Text(AdminStrings.noTransfersYet, style: AdminStyle.cardMeta)
+          else
+            for (final transfer in transfers) ...[
+              _TransferCard(
+                transfer: transfer,
+                onTap: () => controller.openPartner(transfer),
+              ),
+              const SizedBox(height: AdminSizes.listGap),
+            ],
+        ],
+      );
+    });
+  }
+}
+
+class _TransferCard extends StatelessWidget {
+  const _TransferCard({required this.transfer, required this.onTap});
+
+  final PayoutTransfer transfer;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (transfer.status) {
+      'success' => AdminPalette.trend,
+      'processing' => AdminPalette.stageAdvance,
+      _ => AdminPalette.trendDown,
+    };
+    final when = transfer.completedAt ?? transfer.createdAt;
+    final detail = [
+      transfer.destinationLabel,
+      if (when != null) _stamp(when),
+      if (transfer.utr.isNotEmpty) 'UTR ${transfer.utr}',
+    ].join(' · ');
+    final problem = transfer.isSuccess || transfer.isProcessing
+        ? ''
+        : [
+            transfer.code,
+            transfer.description,
+          ].where((s) => s.isNotEmpty).join(': ');
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AdminCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    transfer.partnerName.isEmpty
+                        ? 'Partner'
+                        : transfer.partnerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AdminStyle.cardTitle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  formatRupees(transfer.amount),
+                  style: AdminStyle.cardCategory,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                _StatusPill(label: transfer.statusLabel, color: color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    detail,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AdminStyle.cardMeta,
+                  ),
+                ),
+              ],
+            ),
+            if (problem.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                problem,
+                style: AdminStyle.cardMeta.copyWith(
+                  color: AdminPalette.trendDown,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _stamp(DateTime at) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    final minute = at.minute.toString().padLeft(2, '0');
+    return '${at.day} ${months[at.month - 1]}, $hour:$minute '
+        '${at.hour < 12 ? 'am' : 'pm'}';
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/payout.dart';
+import '../../partner_payouts/widgets/payout_breakdown.dart';
 import '../constants/admin_constants.dart';
 import '../controllers/admin_partner_statement_controller.dart';
 import '../widgets/admin_shell.dart';
@@ -168,6 +169,8 @@ class _EntryRow extends StatelessWidget {
                   style: AdminStyle.cardMeta,
                 ),
                 Text(when, style: AdminStyle.cardMeta),
+                if (entry.breakdown != null && !entry.isCancelled)
+                  PayoutBreakdownLines(breakdown: entry.breakdown!),
               ],
             ),
           ),

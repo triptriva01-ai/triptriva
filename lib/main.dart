@@ -8,6 +8,7 @@ import 'app/data/providers/token_store.dart';
 import 'app/data/services/app_mode.dart';
 import 'app/data/services/listing_links.dart';
 import 'app/data/services/push_notifications.dart';
+import 'app/data/services/welcome_tour.dart';
 import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
 
@@ -28,6 +29,7 @@ Future<void> main() async {
 
   // Traveller or partner side — the app reopens where it was left.
   await AppMode.load();
+  await WelcomeTour.load();
 
   // Phone notifications (does nothing until Firebase is configured).
   await PushNotifications.init();

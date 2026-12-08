@@ -19,9 +19,6 @@ abstract final class SearchStrings {
       'No matches. Try another place or clear the filters.';
   static const removeRecent = 'Remove from recent searches?';
 
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class SearchDurations {

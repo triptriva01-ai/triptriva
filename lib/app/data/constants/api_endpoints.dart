@@ -279,12 +279,18 @@ abstract final class AdminPayoutEndpoints {
   /// GET — partners with money pending, payable ones first.
   static const String payouts = '/api/admin/payouts';
 
+  /// GET `?limit=` — whether automatic payouts are on, and recent transfers.
+  static const String transfers = '/api/admin/payouts/transfers';
+
   /// GET; `status` = pending / paid / cancelled, `page`, `limit`.
   static String partner(String partnerId) => '/api/admin/payouts/$partnerId';
 
   /// POST `{reference, amount}` — after the bank transfer is sent.
   static String settle(String partnerId) =>
       '/api/admin/payouts/$partnerId/settle';
+
+  /// GET `?month=yyyy-MM` — commission, GST on commission and TCS for a month.
+  static const String taxReport = '/api/admin/payouts/reports/gst-tcs';
 
   /// GET — partners' payout accounts waiting to be checked.
   static const String pendingAccounts = '/api/admin/payouts/accounts/pending';
@@ -298,6 +304,9 @@ abstract final class AdminPayoutEndpoints {
 abstract final class AdminBookingEndpoints {
   /// GET — refunds still owed to guests.
   static const String pendingRefunds = '/api/admin/bookings/refunds/pending';
+
+  /// GET — the booking with its guest, partner and payout entries.
+  static String detail(String id) => '/api/admin/bookings/$id';
 
   /// Body: `{manualReference?}`; without it the gateway pays the refund.
   static String refund(String id) => '/api/admin/bookings/$id/refund';
@@ -334,6 +343,19 @@ abstract final class GeoEndpoints {
 
 abstract final class PartnerEndpoints {
   static const String apply = '/api/partners/apply';
+
+  /// GET: whether PAN checks are available, and the caller's verified PAN.
+  static const String identity = '/api/partners/identity';
+
+  /// POST `{pan, name, dateOfBirth}`: checks the PAN (Cashfree Secure ID).
+  static const String verifyPan = '/api/partners/identity/pan';
+
+  /// POST: a DigiLocker link to share Aadhaar (Cashfree Secure ID).
+  static const String startAadhaar = '/api/partners/identity/aadhaar';
+
+  /// POST: collects the DigiLocker result; `aadhaarPending` until done.
+  static const String completeAadhaar =
+      '/api/partners/identity/aadhaar/complete';
   static const String me = '/api/partners/me';
   static const String myListings = '/api/partners/me/listings';
   static const String myBookings = '/api/partners/me/bookings';
@@ -345,6 +367,9 @@ abstract final class PartnerEndpoints {
   /// GET (204 when not set) / PUT `{method: bank|upi, accountHolderName,
   /// accountNumber?, ifsc?, bankName?, upiId?}`.
   static const String payoutAccount = '/api/partners/me/payout-account';
+
+  /// GET / PUT `{registered, gstin?, gstState?}` — "Are you registered under GST?"
+  static const String gst = '/api/partners/me/gst';
 
   /// Bank and branch for an IFSC (404 if unknown).
   static String ifsc(String code) =>

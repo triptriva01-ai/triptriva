@@ -12,17 +12,23 @@ class AdminStatCard extends StatelessWidget {
     required this.value,
     this.trendPercent,
     this.caption,
+    this.note,
     super.key,
   });
 
   final String label;
   final String value;
 
-  /// Month-on-month change; renders as a green "↑ 12%".
+  /// Change against an earlier period: a green "↑ 12%", a red "↓ 8%", or a
+  /// grey "– 0%".
   final double? trendPercent;
 
   /// Shown instead of the trend, e.g. "1,248 Bookings".
   final String? caption;
+
+  /// A muted line underneath saying what the figure means or is compared
+  /// with, e.g. "vs ₹12,000 on 1–6 Nov".
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -45,24 +51,7 @@ class AdminStatCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (trendPercent != null)
-            Row(
-              children: [
-                const Icon(
-                  Icons.arrow_upward,
-                  size: 12,
-                  color: AdminPalette.trend,
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    '${trendPercent!.abs().round()}%',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AdminStyle.statTrend,
-                  ),
-                ),
-              ],
-            )
+            TrendBadge(percent: trendPercent!)
           else if (caption != null)
             Text(
               caption!,
@@ -70,8 +59,44 @@ class AdminStatCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AdminStyle.statCaption,
             ),
+          if (note != null) ...[
+            const SizedBox(height: 4),
+            Text(note!, style: AdminStyle.cardMeta),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// "↑ 12%" in green, "↓ 8%" in red, "– 0%" in grey when rounded to nothing.
+class TrendBadge extends StatelessWidget {
+  const TrendBadge({required this.percent, super.key});
+
+  final double percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final rounded = percent.round();
+    final (icon, color) = rounded > 0
+        ? (Icons.arrow_upward, AdminPalette.trend)
+        : rounded < 0
+        ? (Icons.arrow_downward, AdminPalette.trendDown)
+        : (Icons.remove, AdminPalette.muted);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            '${rounded.abs()}%',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AdminStyle.statTrend.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }

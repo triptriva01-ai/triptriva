@@ -47,11 +47,14 @@ abstract class Routes {
   static const ADMIN_BROADCAST = _Paths.ADMIN_BROADCAST;
   static const ADMIN_REFUNDS = _Paths.ADMIN_REFUNDS;
   static const ADMIN_PARTNER_STATEMENT = _Paths.ADMIN_PARTNER_STATEMENT;
+  static const ADMIN_TAX_REPORT = _Paths.ADMIN_TAX_REPORT;
   static const ADMIN_PAYOUTS = _Paths.ADMIN_PAYOUTS;
+  static const ADMIN_BOOKING = _Paths.ADMIN_BOOKING;
   static const PARTNER_PAYOUTS = _Paths.PARTNER_PAYOUTS;
   static const PARTNER_START = _Paths.PARTNER_START;
   static const PARTNER_EDIT_LISTING = _Paths.PARTNER_EDIT_LISTING;
   static const PARTNER_BANK_VERIFY = _Paths.PARTNER_BANK_VERIFY;
+  static const WELCOME_TOUR = _Paths.WELCOME_TOUR;
 }
 
 abstract class _Paths {
@@ -100,9 +103,12 @@ abstract class _Paths {
   static const ADMIN_BROADCAST = '/admin/broadcast';
   static const ADMIN_REFUNDS = '/admin/refunds';
   static const ADMIN_PARTNER_STATEMENT = '/admin/partner-statement';
+  static const ADMIN_TAX_REPORT = '/admin/tax-report';
   static const ADMIN_PAYOUTS = '/admin/payouts';
+  static const ADMIN_BOOKING = '/admin/booking';
   static const PARTNER_PAYOUTS = '/partner-payouts';
   static const PARTNER_START = '/partner-start';
   static const PARTNER_EDIT_LISTING = '/partner-edit-listing';
   static const PARTNER_BANK_VERIFY = '/partner-bank-verify';
+  static const WELCOME_TOUR = '/welcome-tour';
 }

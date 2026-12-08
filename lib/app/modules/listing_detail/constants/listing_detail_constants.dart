@@ -18,9 +18,6 @@ abstract final class ListingDetailStrings {
   static const filterNegative = 'Negative';
   static const filterOld = 'Old';
 
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class ListingDetailDurations {

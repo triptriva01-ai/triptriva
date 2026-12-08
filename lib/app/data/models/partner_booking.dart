@@ -15,6 +15,7 @@ class PartnerBooking {
     this.listingType = '',
     this.checkedInAt,
     this.createdAt,
+    this.nights = 1,
   });
 
   factory PartnerBooking.fromJson(Map<String, dynamic> json) {
@@ -24,6 +25,7 @@ class PartnerBooking {
       listingTitle: '${json['listingTitle'] ?? ''}',
       guestName: '${json['guestName'] ?? ''}',
       date: _calendarDate(json['date']),
+      nights: (json['nights'] as num?)?.toInt() ?? 1,
       slotStartTime: json['slotStartTime'] as String?,
       slotEndTime: json['slotEndTime'] as String?,
       pax: (json['pax'] as num?)?.toInt() ?? 0,
@@ -38,7 +40,21 @@ class PartnerBooking {
   final String listingId;
   final String listingTitle;
   final String guestName;
+
+  /// The day booked; a stay's check-in day.
   final DateTime date;
+
+  /// Nights stayed — 1 for activities and one-night stays.
+  final int nights;
+
+  /// The last night of a stay (= [date] for one night).
+  DateTime get lastNight =>
+      DateTime(date.year, date.month, date.day + nights - 1);
+
+  /// The day a stay's guest leaves.
+  DateTime get checkOutDate =>
+      DateTime(date.year, date.month, date.day + nights);
+
   final String? slotStartTime;
   final String? slotEndTime;
   final int pax;
@@ -59,13 +75,13 @@ class PartnerBooking {
 
   bool get isCheckedIn => checkedInAt != null;
 
-  /// Completed, or confirmed with the date already passed — the same rule as
-  /// the backend's "completed" filter.
+  /// Completed, or confirmed with its last night already passed — the same
+  /// rule as the backend's "completed" filter.
   bool get isCompleted {
     if (status == 'completed') return true;
     final now = DateTime.now();
     return status == 'confirmed' &&
-        date.isBefore(DateTime(now.year, now.month, now.day));
+        lastNight.isBefore(DateTime(now.year, now.month, now.day));
   }
 
   bool get isCancelled => status == 'cancelled';
@@ -86,12 +102,20 @@ class PartnerBooking {
         value.day == now.day;
   }
 
-  /// "10:00 - 16:00", or empty for a whole-day booking.
-  String get slotLabel => slotStartTime == null || slotStartTime!.isEmpty
-      ? ''
-      : '$slotStartTime - ${slotEndTime ?? ''}';
+  /// "10:00 - 16:00"; "3 nights" for a longer stay; empty for one whole day.
+  String get slotLabel => slotStartTime != null && slotStartTime!.isNotEmpty
+      ? '$slotStartTime - ${slotEndTime ?? ''}'
+      : nights > 1
+      ? '$nights nights'
+      : '';
 
-  String get dateLabel => '${date.day} ${_months[date.month - 1]} ${date.year}';
+  /// "12 Dec 2026", or "12 Dec – 15 Dec 2026" (check-in to check-out) for a longer stay.
+  String get dateLabel {
+    final first = '${date.day} ${_months[date.month - 1]}';
+    if (nights <= 1) return '$first ${date.year}';
+    final out = checkOutDate;
+    return '$first – ${out.day} ${_months[out.month - 1]} ${out.year}';
+  }
 
   /// Short reference a guest can read out — the tail of the booking id.
   String get shortRef => id.length <= 6
@@ -112,6 +136,7 @@ class PartnerBooking {
     listingType: type,
     checkedInAt: checkedInAt,
     createdAt: createdAt,
+    nights: nights,
   );
 
   /// The backend sends the booked day as midnight UTC. Keep that calendar

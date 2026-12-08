@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../data/models/payout.dart';
 import '../../../data/providers/api_exception.dart';
+import '../../../routes/app_pages.dart';
 import '../constants/admin_constants.dart';
 import '../widgets/admin_nav.dart';
 import 'admin_controller.dart';
@@ -22,6 +23,12 @@ class AdminPayoutsController extends AdminBaseController {
   /// Payout accounts waiting for the team to check them.
   final accountsToVerify = <AdminPayoutAccountReview>[].obs;
   final isLoading = false.obs;
+
+  /// Automatic payouts through Cashfree: switched on (with keys) on the server.
+  final autoEnabled = false.obs;
+
+  /// The latest automatic transfers, newest first.
+  final transfers = <PayoutTransfer>[].obs;
 
   /// The partner whose transfer is being recorded.
   final busyId = ''.obs;
@@ -65,7 +72,32 @@ class AdminPayoutsController extends AdminBaseController {
     } finally {
       isLoading.value = false;
     }
+    await _loadTransfers();
   }
+
+  /// Separate from [load] so a problem here never hides who is owed what.
+  Future<void> _loadTransfers() async {
+    try {
+      final data = await adminService.getPayoutTransfers();
+      if (data is! Map) return;
+      autoEnabled.value = data['enabled'] == true;
+      final items = data['transfers'];
+      transfers.assignAll(
+        items is List
+            ? items.whereType<Map>().map(
+                (e) => PayoutTransfer.fromJson(e.cast()),
+              )
+            : const <PayoutTransfer>[],
+      );
+    } on ApiException catch (error) {
+      Get.log('Payout transfers load failed: $error');
+    }
+  }
+
+  void openPartner(PayoutTransfer transfer) => Get.toNamed(
+    Routes.ADMIN_PARTNER_STATEMENT,
+    arguments: {'partnerId': transfer.partnerId, 'title': transfer.partnerName},
+  );
 
   void toggle(AdminPartnerPayout partner) => expandedId.value =
       expandedId.value == partner.partnerId ? '' : partner.partnerId;

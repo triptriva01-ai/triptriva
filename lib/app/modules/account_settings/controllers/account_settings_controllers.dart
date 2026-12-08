@@ -48,7 +48,9 @@ class LanguageController extends GetxController {
     try {
       final data = await _profileService.getLanguage();
       final code = data is Map ? data['languageCode'] : null;
-      if (code is String && code.isNotEmpty) {
+      // A language picked before it was withdrawn falls back to the default.
+      if (code is String &&
+          AccountSettingsConfig.languages.any((l) => l.code == code)) {
         selected.value = code;
       }
     } catch (error) {

@@ -13,6 +13,7 @@ class PartnerTextField extends StatelessWidget {
     this.maxLength,
     this.keyboardType,
     this.onChanged,
+    this.textCapitalization = TextCapitalization.none,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class PartnerTextField extends StatelessWidget {
   final int? maxLength;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
+  final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +55,7 @@ class PartnerTextField extends StatelessWidget {
             maxLength: maxLength,
             keyboardType: keyboardType,
             onChanged: onChanged,
+            textCapitalization: textCapitalization,
             style: PartnerStyle.fieldValue,
             decoration: InputDecoration(
               isDense: true,
@@ -183,8 +186,9 @@ class PartnerOptionCard extends StatelessWidget {
       child: Container(
         // Minimum, not fixed: the card grows for a long label or a large
         // system font rather than clipping its contents.
-        constraints:
-            description == null ? BoxConstraints(minHeight: height) : null,
+        constraints: description == null
+            ? BoxConstraints(minHeight: height)
+            : null,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: PartnerPalette.white,

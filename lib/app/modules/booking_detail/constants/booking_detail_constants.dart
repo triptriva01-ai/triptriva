@@ -55,9 +55,6 @@ abstract final class BookingDetailStrings {
   static const reviewHint = 'Tell others what it was like';
   static const submit = 'Submit';
 
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class BookingDetailDurations {

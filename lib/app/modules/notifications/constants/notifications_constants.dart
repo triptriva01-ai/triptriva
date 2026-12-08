@@ -6,9 +6,6 @@ abstract final class NotificationsStrings {
   static const tabOffers = 'Offers';
   static const empty = 'Nothing new right now.';
 
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class NotificationsDurations {

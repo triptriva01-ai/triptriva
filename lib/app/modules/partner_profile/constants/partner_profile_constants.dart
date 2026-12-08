@@ -6,6 +6,7 @@ abstract final class PartnerProfileStrings {
   static const brandLight = 'trip';
   static const brandBold = 'triva';
   static const accountsSection = 'Accounts & Personal';
+  static const editProfile = 'Edit profile';
   static const payouts = 'Payouts & bank details';
   static const language = 'Language';
   static const dataPrivacy = 'Data Control & Privacy';
@@ -13,10 +14,6 @@ abstract final class PartnerProfileStrings {
   static const about = 'About';
   static const switchToTraveller = 'Switch to traveller';
   static const logout = 'Log Out';
-
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class PartnerProfileDurations {

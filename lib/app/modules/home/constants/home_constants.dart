@@ -57,9 +57,6 @@ abstract final class HomeStrings {
   static const wishlistFailed = 'Could not update wishlist';
   static const emptySection = 'Nothing here yet';
 
-  static const pendingTitle = 'Coming soon';
-  static String pendingMessage(String feature) =>
-      '$feature will open once the screen is built.';
 }
 
 abstract final class HomeDurations {

@@ -7,13 +7,14 @@ import '../providers/api_client.dart';
 class PricingService extends GetxService {
   final ApiClient _api = Get.find<ApiClient>();
 
-  /// Dynamic pricing. Params: slotId, pax, date.
+  /// Dynamic pricing. Params: slotId, pax, date, and a stay's checkOutDate.
   /// Returns: basePrice, discountedPrice, couponDiscount, finalAmount.
   Future<dynamic> getPricing(
     String listingId, {
     String? slotId,
     required int pax,
     required String date,
+    String? checkOutDate,
     String? couponCode,
   }) => _api.getRequest(
     PricingEndpoints.pricing(listingId),
@@ -21,6 +22,7 @@ class PricingService extends GetxService {
       'slotId': ?slotId,
       'pax': pax,
       'date': date,
+      'checkOutDate': ?checkOutDate,
       'couponCode': ?couponCode,
     },
   );
@@ -43,6 +45,7 @@ class PricingService extends GetxService {
     required String listingId,
     String? slotId,
     required String date,
+    String? checkOutDate,
     required int pax,
     String? couponCode,
   }) => _api.postRequest(
@@ -51,6 +54,7 @@ class PricingService extends GetxService {
       'listingId': listingId,
       'slotId': ?slotId,
       'date': date,
+      'checkOutDate': ?checkOutDate,
       'pax': pax,
       'couponCode': ?couponCode,
     },

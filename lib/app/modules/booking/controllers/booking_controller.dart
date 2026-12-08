@@ -23,8 +23,14 @@ class BookingController extends GetxController {
   final month = DateTime(DateTime.now().year, DateTime.now().month).obs;
   final selectedDate = Rxn<DateTime>();
 
-  /// Only used by slots that run overnight.
+  /// A stay's check-out day (or the morning after an overnight slot).
   final checkOutDate = Rxn<DateTime>();
+
+  /// A stay's check-in is picked and the next later tap sets check-out.
+  final awaitingCheckOut = false.obs;
+
+  /// The longest stay one booking can hold (the server's limit too).
+  static const maxNights = 30;
 
   final slots = <ListingSlot>[].obs;
   final selectedSlot = Rxn<ListingSlot>();
@@ -163,14 +169,85 @@ class BookingController extends GetxController {
     loadAvailability();
   }
 
+  /// Sold by the night with no sessions: the guest picks check-in and
+  /// check-out, and every night between is booked.
+  bool get isStay => (listing.value?.isPerNight ?? false) && slots.isEmpty;
+
   void selectDate(DateTime day) {
+    final checkIn = selectedDate.value;
+
+    // Second tap on a stay: a later day is the check-out. It may be a full
+    // day — the guest leaves that morning and doesn't need the night.
+    if (isStay &&
+        awaitingCheckOut.value &&
+        checkIn != null &&
+        _dayDiff(checkIn, day) > 0) {
+      _setCheckOut(checkIn, day);
+      return;
+    }
+
     if (isFull(day)) return;
     selectedDate.value = day;
     // A new date invalidates whatever slot was chosen for the old one.
     selectedSlot.value = null;
     checkOutDate.value = null;
+    awaitingCheckOut.value = false;
+    finalAmount.value = null;
     loadSlots();
   }
+
+  /// Whole days from [from] to [to], ignoring the time of day.
+  static int _dayDiff(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
+  static DateTime _plusDays(DateTime day, int days) =>
+      DateTime(day.year, day.month, day.day + days);
+
+  void _setCheckOut(DateTime checkIn, DateTime checkOut) {
+    final count = _dayDiff(checkIn, checkOut);
+    if (count > maxNights) {
+      _snack(
+        BookingStrings.maxNightsTitle,
+        BookingStrings.maxNights(maxNights),
+      );
+      return;
+    }
+
+    // Every night slept must be free; the check-out day itself needn't be.
+    for (var i = 1; i < count; i++) {
+      final night = _plusDays(checkIn, i);
+      if (isFull(night)) {
+        _snack(
+          BookingStrings.errorTitle,
+          BookingStrings.nightUnavailable(formatLong(night)),
+        );
+        return;
+      }
+    }
+
+    checkOutDate.value = checkOut;
+    awaitingCheckOut.value = false;
+    finalAmount.value = null;
+    refreshPricing();
+  }
+
+  /// Puts a stay back to one night from its check-in, ready for a new check-out.
+  void _resetToOneNight() {
+    final checkIn = selectedDate.value;
+    if (checkIn == null) return;
+    checkOutDate.value = _plusDays(checkIn, 1);
+    awaitingCheckOut.value = true;
+  }
+
+  void _snack(String title, String message) => Get.snackbar(
+    title,
+    message,
+    duration: BookingDurations.snackbar,
+    snackPosition: SnackPosition.BOTTOM,
+  );
 
   Future<void> loadSlots() async {
     final date = selectedDate.value;
@@ -186,6 +263,9 @@ class BookingController extends GetxController {
         );
       }
       if (data is Map && slots.isEmpty) {
+        // A stay starts as one night; the next later tap picks check-out.
+        if (isStay) _resetToOneNight();
+
         // A per-night stay: the day's own price is the price.
         final price = _toDouble(data['price']);
         if (price != null && price > 0) {
@@ -223,8 +303,17 @@ class BookingController extends GetxController {
   }
 
   bool get needsDateRange {
+    if (isStay) return true;
     final slot = selectedSlot.value;
     return slot != null && _isOvernight(slot);
+  }
+
+  /// A stay's check-out day, sent only for more than one night.
+  String? get _checkOutParam {
+    final checkOut = checkOutDate.value;
+    return isStay && checkOut != null && totalDays > 1
+        ? formatDate(checkOut)
+        : null;
   }
 
   void toggleRefreshingRoom() => wantsRefreshingRoom.toggle();
@@ -269,6 +358,7 @@ class BookingController extends GetxController {
         slotId: slot?.id,
         pax: pax.value,
         date: formatDate(date),
+        checkOutDate: _checkOutParam,
       );
       if (data is Map<String, dynamic>) {
         basePrice.value = _toDouble(data['basePrice']) ?? basePrice.value;
@@ -282,6 +372,15 @@ class BookingController extends GetxController {
       }
     } on ApiException catch (error) {
       Get.log('Pricing load failed: $error');
+      if (_checkOutParam != null) {
+        // A night in the stay isn't open (often in a month not on screen):
+        // say so and fall back to one night.
+        _snack(BookingStrings.errorTitle, error.message);
+        _resetToOneNight();
+        finalAmount.value = null;
+        await refreshPricing();
+        return;
+      }
       // Keep the slot's own prices; they are already on screen.
       savings.value = basePrice.value - discountedPrice.value;
     }
@@ -346,6 +445,7 @@ class BookingController extends GetxController {
         listingId: listingId,
         slotId: slot?.id,
         date: formatDate(date),
+        checkOutDate: _checkOutParam,
         pax: pax.value,
       );
       final booking = data is Map ? data.cast<String, dynamic>() : null;
@@ -380,12 +480,7 @@ class BookingController extends GetxController {
       );
     } on ApiException catch (error) {
       Get.log('Booking failed: $error');
-      Get.snackbar(
-        BookingStrings.errorTitle,
-        error.message,
-        duration: BookingDurations.snackbar,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      _snack(BookingStrings.errorTitle, error.message);
     } finally {
       isBooking.value = false;
     }

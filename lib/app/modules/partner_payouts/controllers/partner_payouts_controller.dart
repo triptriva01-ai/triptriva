@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/gst.dart';
 import '../../../data/models/payout.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/partner_service.dart';
@@ -40,6 +41,14 @@ class PartnerPayoutsController extends GetxController {
   final ifsc = TextEditingController();
   final upiId = TextEditingController();
 
+  // ── GST details ("Are you registered under GST?") ──
+  final isEditingGst = false.obs;
+  final isSavingGst = false.obs;
+  final gstRegistered = RxnBool();
+  final gstin = TextEditingController();
+  final gstStateCode = RxnString();
+  final gstError = ''.obs;
+
   String _lookedUp = '';
   Timer? _lookupDelay;
 
@@ -63,8 +72,79 @@ class PartnerPayoutsController extends GetxController {
       confirmAccountNumber,
       ifsc,
       upiId,
+      gstin,
     ]);
     super.onClose();
+  }
+
+  /// Opens the GST form, filled in with the current answer.
+  void startEditingGst() {
+    final current = summary.value?.gst;
+    gstRegistered.value = current?.registered;
+    gstin.text = current?.gstin ?? '';
+    gstStateCode.value = current?.stateCode.isNotEmpty == true
+        ? current!.stateCode
+        : null;
+    gstError.value = '';
+    isEditingGst.value = true;
+  }
+
+  void cancelEditingGst() {
+    gstError.value = '';
+    isEditingGst.value = false;
+  }
+
+  void setGstRegistered(bool value) {
+    gstRegistered.value = value;
+    gstError.value = '';
+  }
+
+  void setGstState(String? code) {
+    gstStateCode.value = code;
+    gstError.value = '';
+  }
+
+  void onGstinChanged() => gstError.value = '';
+
+  Future<void> saveGst() async {
+    final registered = gstRegistered.value;
+    if (registered == null) {
+      gstError.value = 'Choose Yes or No.';
+      return;
+    }
+    final number = gstin.text.trim().toUpperCase();
+    if (registered) {
+      if (gstStateCode.value == null) {
+        gstError.value = 'Choose the state your GST registration is in.';
+        return;
+      }
+      final problem = gstinProblem(number, gstStateCode.value);
+      if (problem != null) {
+        gstError.value = problem;
+        return;
+      }
+    }
+
+    isSavingGst.value = true;
+    gstError.value = '';
+    try {
+      await _partnerService.setGst(
+        registered: registered,
+        gstin: number,
+        stateCode: gstStateCode.value,
+      );
+      isEditingGst.value = false;
+      await load();
+      Get.snackbar(
+        'GST details saved',
+        'This applies to bookings paid from now on.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } on ApiException catch (error) {
+      gstError.value = error.message;
+    } finally {
+      isSavingGst.value = false;
+    }
   }
 
   Future<void> load() async {
@@ -78,6 +158,8 @@ class PartnerPayoutsController extends GetxController {
       if (saved == null || (!saved.isVerified && !saved.isPending)) {
         startEditing();
       }
+      // Payouts wait for the GST answer: ask straight away.
+      if (result.gst == null && !isEditingGst.value) startEditingGst();
     } on ApiException catch (error) {
       errorMessage.value = error.statusCode == 403
           ? 'Payouts open once your partner account is approved.'

@@ -24,6 +24,7 @@ class Booking {
   /// ISO `date`, `slotStartTime`/`slotEndTime`) and the older shape alike.
   factory Booking.fromJson(Map<String, dynamic> json) {
     final when = DateTime.tryParse('${json['date'] ?? ''}');
+    final leaves = DateTime.tryParse('${json['checkOutDate'] ?? ''}');
     final slot = ListingSlot.formatRange(
       json['slotStartTime'] as String?,
       json['slotEndTime'] as String?,
@@ -37,7 +38,12 @@ class Booking {
         '${json['imageUrl'] ?? json['coverImage'] ?? json['image'] ?? ''}',
       ),
       people: _toInt(json['people'] ?? json['pax']) ?? 0,
-      date: when == null ? '${json['date'] ?? ''}' : _dayMonth(when),
+      // A longer stay reads "12 Dec – 15 Dec": check-in to check-out.
+      date: when == null
+          ? '${json['date'] ?? ''}'
+          : (json['nights'] as num? ?? 1) > 1 && leaves != null
+          ? '${_dayMonth(when)} – ${_dayMonth(leaves)}'
+          : _dayMonth(when),
       timeSlot: '${json['timeSlot'] ?? json['slot'] ?? slot}',
       groupLabel:
           '${json['groupLabel'] ?? (when == null ? '' : _monthDay(when))}',

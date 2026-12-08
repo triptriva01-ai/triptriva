@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../data/constants/google_auth_config.dart';
@@ -23,8 +22,8 @@ class SignInController extends GetxController {
   final AppleAuthService _appleAuth = Get.find<AppleAuthService>();
   final AuthService _authService = Get.find<AuthService>();
 
-  /// Accepts either a phone number or an email address.
-  final identifierController = TextEditingController();
+  /// What has been typed: a phone number or an email address. The field
+  /// widget owns the TextEditingController.
   final identifier = ''.obs;
   final isGoogleLoading = false.obs;
   final isAppleLoading = false.obs;
@@ -48,13 +47,7 @@ class SignInController extends GetxController {
         _phonePattern.hasMatch(value.replaceAll(' ', ''));
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    identifierController.addListener(_syncIdentifier);
-  }
-
-  void _syncIdentifier() => identifier.value = identifierController.text;
+  void onIdentifierChanged(String value) => identifier.value = value;
 
   /// Requests a one-time code, then hands off to the verification screen.
   Future<void> submit() async {
@@ -123,7 +116,7 @@ class SignInController extends GetxController {
       // Cache the signed-in user so AdminGuard can answer synchronously,
       // and so admins land in the admin panel rather than on Home.
       await AdminSession.refresh();
-      await goToLanding(AdminSession.landingRoute());
+      await goToLanding(AdminSession.landingRoute(), afterSignIn: true);
     } on GoogleAuthException catch (error) {
       // Surface the provider's own code so setup problems are diagnosable.
       Get.log('Google sign-in failed: $error');
@@ -170,7 +163,7 @@ class SignInController extends GetxController {
         nonce: credential.rawNonce,
       );
       await AdminSession.refresh();
-      await goToLanding(AdminSession.landingRoute());
+      await goToLanding(AdminSession.landingRoute(), afterSignIn: true);
     } on AppleAuthException catch (error) {
       Get.log('Apple sign-in failed: $error');
       _error('[${error.code}] ${error.description ?? ''}');
@@ -194,13 +187,5 @@ class SignInController extends GetxController {
       duration: SignInDurations.snackbar,
       snackPosition: SnackPosition.BOTTOM,
     );
-  }
-
-  @override
-  void onClose() {
-    identifierController
-      ..removeListener(_syncIdentifier)
-      ..dispose();
-    super.onClose();
   }
 }

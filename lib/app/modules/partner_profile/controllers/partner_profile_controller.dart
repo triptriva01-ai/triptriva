@@ -1,14 +1,15 @@
 import 'package:get/get.dart';
 
 import '../../../data/constants/api_endpoints.dart';
+import '../../../data/models/user.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/providers/token_store.dart';
 import '../../../data/services/app_mode.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/partner_service.dart';
 import '../../../routes/app_pages.dart';
+import '../../../routes/side_switch.dart';
 import '../../account_settings/constants/account_settings_constants.dart';
-import '../constants/partner_profile_constants.dart';
 
 /// Partner-side Page 06 — Profile.
 class PartnerProfileController extends GetxController {
@@ -66,16 +67,25 @@ class PartnerProfileController extends GetxController {
 
   void goBack() => Get.back();
 
-  /// FR-02 — "Back to triptriva" returns the partner to the traveller app.
-  Future<void> backToTripTrivia() async {
-    await Get.offAllNamed(Routes.HOME);
+  /// FR-02 — "Back to triptriva": the traveller app, through its own login
+  /// (traveller and partner accounts are separate).
+  Future<void> backToTripTrivia() => switchSideToSignIn(AppSide.traveller);
+
+  /// The same Edit profile page travellers use; refreshes this screen after.
+  Future<void> openEditProfile() async {
+    final updated = await Get.toNamed(Routes.EDIT_PROFILE);
+    if (updated is User) {
+      name.value = updated.name;
+      phone.value = updated.phone.isNotEmpty ? updated.phone : updated.email;
+      avatarUrl.value = ApiConfig.mediaUrl(updated.avatarUrl ?? '');
+      _partnerService.clearCache();
+    }
   }
 
   void openPayouts() => Get.toNamed(Routes.PARTNER_PAYOUTS);
 
   void openLanguage() => Get.toNamed(Routes.LANGUAGE);
 
-  // No design yet for data control & privacy.
   void openDataPrivacy() =>
       Get.toNamed(Routes.DATA_PRIVACY, arguments: AboutAudience.partner);
 
@@ -84,11 +94,8 @@ class PartnerProfileController extends GetxController {
   void openAbout() =>
       Get.toNamed(Routes.ABOUT, arguments: AboutAudience.partner);
 
-  /// Back to booking trips, still signed in. The app reopens there too.
-  Future<void> switchToTraveller() async {
-    await AppMode.set(AppSide.traveller);
-    await Get.offAllNamed(Routes.HOME);
-  }
+  /// To the traveller login (traveller and partner accounts are separate).
+  Future<void> switchToTraveller() => switchSideToSignIn(AppSide.traveller);
 
   Future<void> logout() async {
     try {
@@ -101,14 +108,5 @@ class PartnerProfileController extends GetxController {
     await _tokenStore.clear();
     _partnerService.clearCache();
     await Get.offAllNamed(Routes.SIGN_IN);
-  }
-
-  void _pending(String feature) {
-    Get.snackbar(
-      PartnerProfileStrings.pendingTitle,
-      PartnerProfileStrings.pendingMessage(feature),
-      duration: PartnerProfileDurations.snackbar,
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 }

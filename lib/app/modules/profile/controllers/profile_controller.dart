@@ -8,6 +8,7 @@ import '../../../data/services/auth_service.dart';
 import '../../../data/services/users_service.dart';
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
+import '../../../routes/side_switch.dart';
 import '../../account_settings/constants/account_settings_constants.dart';
 import '../constants/profile_constants.dart';
 
@@ -119,13 +120,11 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// FR-04 — partner banner. Switches to the partner side, still signed in:
-  /// the dashboard for an approved partner, otherwise the page to list a
-  /// business. The app reopens on the partner side from then on.
-  Future<void> openPartnerRegistration() async {
-    await AppMode.set(AppSide.partner);
-    await Get.offAllNamed(AdminSession.partnerLandingRoute());
-  }
+  /// FR-04 — partner banner. Opens the partner login (traveller and partner
+  /// accounts are separate). Signing in there lands on the dashboard for an
+  /// approved partner, otherwise on the page to list a business. The app
+  /// reopens on the partner side from then on.
+  Future<void> openPartnerRegistration() => switchSideToSignIn(AppSide.partner);
 
   /// FR-05 — payment methods.
 
@@ -164,14 +163,5 @@ class ProfileController extends GetxController {
 
     AdminSession.clear();
     await Get.offAllNamed(Routes.SIGN_IN);
-  }
-
-  void _pending(String feature) {
-    Get.snackbar(
-      ProfileStrings.pendingTitle,
-      ProfileStrings.pendingMessage(feature),
-      duration: ProfileDurations.snackbar,
-      snackPosition: SnackPosition.BOTTOM,
-    );
   }
 }

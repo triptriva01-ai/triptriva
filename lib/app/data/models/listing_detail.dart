@@ -172,6 +172,7 @@ class ListingDetail {
     this.cancellationNote = '',
     this.refreshingRoomNote = '',
     this.type = '',
+    this.priceUnit = '',
     this.shareUrl = '',
     this.shareText = '',
   });
@@ -284,6 +285,7 @@ class ListingDetail {
       cancellationNote:
           '${json['cancellationNote'] ?? _cancellationText(policy['cancellationPolicy'])}',
       type: '${json['type'] ?? ''}',
+      priceUnit: '${price['unit'] ?? json['priceUnit'] ?? ''}',
       refreshingRoomNote: '${json['refreshingRoomNote'] ?? ''}',
       shareUrl: '${nested('share')['url'] ?? ''}',
       shareText: '${nested('share')['text'] ?? ''}',
@@ -354,6 +356,12 @@ class ListingDetail {
   /// `stay`, `houseboat` or `adventure`.
   final String type;
 
+  /// per_night (stays: can be booked for several nights) or per_person.
+  final String priceUnit;
+
+  /// Sold by the night: the guest picks check-in and check-out.
+  bool get isPerNight => priceUnit == 'per_night';
+
   /// The listing's public page on triptriva.com (with a WhatsApp preview),
   /// and a ready message ending with it — from the API's `share`.
   final String shareUrl;
@@ -399,6 +407,7 @@ class ListingDetail {
       shareUrl: shareUrl,
       shareText: shareText,
       type: type,
+      priceUnit: priceUnit,
     );
   }
 

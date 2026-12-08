@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../constants/api_endpoints.dart';
 import '../models/partner_activity.dart';
 import '../models/partner_booking.dart';
+import '../models/gst.dart';
 import '../models/payout.dart';
 import '../providers/api_client.dart';
 import '../providers/api_exception.dart';
@@ -38,6 +39,47 @@ class PartnerService extends GetxService {
 
   Future<dynamic> apply(Map<String, dynamic> body) =>
       _api.postRequest(PartnerEndpoints.apply, body: body);
+
+  /// `{panCheckAvailable, pan, panName, panVerifiedAt}` — pan is null until
+  /// one is verified.
+  Future<Map<String, dynamic>> getIdentity() async {
+    final data = await _api.getRequest(PartnerEndpoints.identity);
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  /// Checks a PAN with the Income Tax Department. Throws [ApiException]
+  /// with the reason (400) when it doesn't match, 429 after too many tries,
+  /// 503 when checks aren't available. [dateOfBirth] is checked, not stored.
+  Future<Map<String, dynamic>> verifyPan({
+    required String pan,
+    required String name,
+    required DateTime dateOfBirth,
+  }) async {
+    final dob =
+        '${dateOfBirth.year.toString().padLeft(4, '0')}-'
+        '${dateOfBirth.month.toString().padLeft(2, '0')}-'
+        '${dateOfBirth.day.toString().padLeft(2, '0')}';
+    final data = await _api.postRequest(
+      PartnerEndpoints.verifyPan,
+      body: {'pan': pan, 'name': name, 'dateOfBirth': dob},
+    );
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  /// `{url, expiresAt}`: the DigiLocker page where the partner shares their
+  /// Aadhaar. Valid for 10 minutes.
+  Future<Map<String, dynamic>> startAadhaar() async {
+    final data = await _api.postRequest(PartnerEndpoints.startAadhaar);
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  /// The identity status after DigiLocker; `aadhaarPending` is true until
+  /// the partner has finished there. Throws [ApiException] (400) with the
+  /// reason when it was declined, expired or doesn't match the PAN.
+  Future<Map<String, dynamic>> completeAadhaar() async {
+    final data = await _api.postRequest(PartnerEndpoints.completeAadhaar);
+    return (data as Map).cast<String, dynamic>();
+  }
 
   /// `{user, isPartner, applicationStatus, rejectionReason, listingsTotal, …}`.
   Future<Map<String, dynamic>> getProfile() async {
@@ -89,8 +131,12 @@ class PartnerService extends GetxService {
   }
 
   /// `{summary: {thisMonthTotal, growthPercent, yearTotal, …}, byListing: [...]}`.
-  Future<Map<String, dynamic>> getMyRevenue() async {
-    final data = await _api.getRequest(PartnerEndpoints.myRevenue);
+  /// [days] sets how far back the daily `trend` goes (server default 30).
+  Future<Map<String, dynamic>> getMyRevenue({int? days}) async {
+    final data = await _api.getRequest(
+      PartnerEndpoints.myRevenue,
+      query: {'days': ?days},
+    );
     return (data as Map).cast<String, dynamic>();
   }
 
@@ -116,10 +162,10 @@ class PartnerService extends GetxService {
     try {
       final data = await _api.getRequest(PartnerEndpoints.ifsc(ifsc));
       if (data is! Map) return null;
-      return [data['bank'], data['branch']]
-          .whereType<String>()
-          .where((part) => part.trim().isNotEmpty)
-          .join(' · ');
+      return [
+        data['bank'],
+        data['branch'],
+      ].whereType<String>().where((part) => part.trim().isNotEmpty).join(' · ');
     } on ApiException catch (error) {
       if (error.statusCode == 404) return null;
       rethrow;
@@ -134,6 +180,30 @@ class PartnerService extends GetxService {
       body: account.toJson(),
     );
     return PayoutAccount.fromJson((data as Map).cast<String, dynamic>());
+  }
+
+  /// The partner's GST answer (null until given) and its history.
+  Future<GstStatus> getGst() async {
+    final data = await _api.getRequest(PartnerEndpoints.gst);
+    return GstStatus.fromJson((data as Map).cast<String, dynamic>());
+  }
+
+  /// Answers or changes "Are you registered under GST?". Applies to
+  /// bookings paid from now on.
+  Future<GstStatus> setGst({
+    required bool registered,
+    String? gstin,
+    String? stateCode,
+  }) async {
+    final data = await _api.putRequest(
+      PartnerEndpoints.gst,
+      body: {
+        'registered': registered,
+        if (registered) 'gstin': gstin,
+        if (registered) 'gstState': stateCode,
+      },
+    );
+    return GstStatus.fromJson((data as Map).cast<String, dynamic>());
   }
 
   /// Adds a walk-in booking; returns the created booking (with `checkInCode`).

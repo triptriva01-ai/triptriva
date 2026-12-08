@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../widgets/partner/gst_registration_fields.dart';
 import '../../../widgets/partner/partner_fields.dart';
 import '../../../widgets/partner/partner_primary_button.dart';
 import '../../../widgets/partner/partner_theme.dart';
@@ -38,6 +39,41 @@ class AboutYouStep extends StatelessWidget {
           keyboardType: TextInputType.emailAddress,
           onChanged: (_) => controller.step.refresh(),
         ),
+      ],
+    );
+  }
+}
+
+/// Step 4b — "Are you registered under GST?" Required: TCS on payouts
+/// depends on it. It can be changed later from the Payouts screen.
+class GstRegistrationStep extends StatelessWidget {
+  const GstRegistrationStep({required this.controller, super.key});
+
+  final PartnerOnboardingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const OnboardingStepHeading(
+          title: 'Are you registered under GST?',
+          subtitle: 'You can change this later from Payouts.',
+          alignment: CrossAxisAlignment.start,
+        ),
+        Obx(() {
+          // Read so the fields redraw as the GSTIN is typed.
+          controller.step.value;
+          return GstRegistrationFields(
+            registered: controller.gstRegistered.value,
+            onRegisteredChanged: controller.setGstRegistered,
+            gstin: controller.gstinField,
+            onGstinChanged: controller.step.refresh,
+            stateCode: controller.gstStateCode.value,
+            onStateChanged: controller.setGstState,
+            error: controller.gstError,
+          );
+        }),
       ],
     );
   }
@@ -95,12 +131,30 @@ class ProofStep extends StatelessWidget {
               ),
               const SizedBox(height: 70),
               _ProofRow(
-                title: 'Verify your identity',
-                description:
-                    "Add your government ID to help us make sure you're really "
-                    'you and is required to publish your listing',
+                title: 'Verify your PAN',
+                description: controller.verifiedPan.value.isNotEmpty
+                    ? 'PAN ${_maskPan(controller.verifiedPan.value)} verified'
+                          '${controller.verifiedPanName.value.isEmpty ? '' : ' · ${controller.verifiedPanName.value}'}'
+                    : controller.unverifiedPan.value.isNotEmpty
+                    ? 'PAN ${_maskPan(controller.unverifiedPan.value)} saved '
+                          '· our team will check it'
+                    : 'Checked instantly with the Income Tax Department. '
+                          'Required to publish your listing.',
+                isDone: controller.isPanDone,
+                onTap: () => controller.goTo(OnboardingStep.panEntry),
+              ),
+              const SizedBox(height: 70),
+              _ProofRow(
+                title: 'Verify your Aadhaar',
+                description: controller.isAadhaarVerified
+                    ? 'Aadhaar ${controller.aadhaarMasked.value} verified'
+                          '${controller.aadhaarName.value.isEmpty ? '' : ' · ${controller.aadhaarName.value}'}'
+                    : controller.isIdentityVerified.value
+                    ? 'Another ID uploaded · our team will review it'
+                    : "Share it securely through DigiLocker to confirm you're "
+                          'really you. Required to publish your listing.',
                 isDone: controller.isIdentityVerified.value,
-                onTap: () => controller.goTo(OnboardingStep.identityType),
+                onTap: () => controller.goTo(OnboardingStep.aadhaarEntry),
               ),
               const SizedBox(height: 70),
               _ProofRow(
@@ -118,6 +172,10 @@ class ProofStep extends StatelessWidget {
     );
   }
 }
+
+/// "ABCDE1234F" → "ABCDE****F": enough to recognise, not to copy.
+String _maskPan(String pan) =>
+    pan.length == 10 ? '${pan.substring(0, 5)}****${pan.substring(9)}' : pan;
 
 class _ProofRow extends StatelessWidget {
   const _ProofRow({
@@ -359,9 +417,8 @@ class IdentityTypeStep extends StatelessWidget {
 
   static const _icons = [
     Icons.badge_outlined,
-    Icons.credit_card,
-    Icons.account_box_outlined,
     Icons.book_outlined,
+    Icons.how_to_vote_outlined,
   ];
 
   @override
@@ -370,12 +427,13 @@ class IdentityTypeStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Verifying your identity',
+          title: 'Use another ID',
           alignment: CrossAxisAlignment.start,
         ),
         const Text(
-          'Choose one method and we will verify it and won’t share it with '
-          'others partners or guest',
+          "If you'd rather not use Aadhaar, upload a photo of one of these. "
+          'Our team will review it, and it is never shared with other '
+          'partners or guests.',
           style: TextStyle(color: PartnerPalette.black, fontSize: 18),
         ),
         const SizedBox(height: 20),
@@ -419,7 +477,283 @@ class IdentityTypeStep extends StatelessWidget {
   }
 }
 
-/// Step 4b-iii — "Capture the front side" of the chosen document, or of the
+/// Step 4b-ii (PAN) — checked with the Income Tax Department through the
+/// server (Cashfree Secure ID): number, name and date of birth as printed.
+class PanEntryStep extends StatelessWidget {
+  const PanEntryStep({required this.controller, super.key});
+
+  final PartnerOnboardingController controller;
+
+  static const notice =
+      'We check your PAN with the Income Tax Department. We keep your PAN '
+      'and the name on it to verify you and for tax on your payouts. Your '
+      'date of birth is only used for this check and is not stored.';
+
+  Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate:
+          controller.panDateOfBirth.value ??
+          DateTime(now.year - 30, now.month, now.day),
+      firstDate: DateTime(1900),
+      lastDate: now,
+      helpText: 'Date of birth on your PAN',
+    );
+    if (picked != null) controller.setPanDateOfBirth(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const OnboardingStepHeading(
+          title: 'Verify your PAN',
+          subtitle: 'Enter the details exactly as printed on your PAN card.',
+          alignment: CrossAxisAlignment.start,
+        ),
+        Obx(
+          () => controller.verifiedPan.value.isEmpty
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    'Verified: ${_maskPan(controller.verifiedPan.value)}. '
+                    'Enter another PAN only to replace it.',
+                    style: PartnerStyle.rowCaption,
+                  ),
+                ),
+        ),
+        PartnerTextField(
+          hint: 'ABCDE1234F',
+          label: 'PAN',
+          controller: controller.panNumber,
+          maxLength: 10,
+          textCapitalization: TextCapitalization.characters,
+          onChanged: (_) => controller.onPanChanged(),
+        ),
+        const SizedBox(height: 16),
+        PartnerTextField(
+          hint: 'Name on your PAN card',
+          label: 'Name',
+          controller: controller.panName,
+          textCapitalization: TextCapitalization.words,
+          onChanged: (_) => controller.onPanChanged(),
+        ),
+        const SizedBox(height: 16),
+        Obx(() {
+          final date = controller.panDateOfBirth.value;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _pickDate(context),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              decoration: PartnerDecoration.field(),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Date of birth (or of incorporation, for a business)',
+                          style: TextStyle(
+                            color: PartnerPalette.muted,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w300,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          date == null
+                              ? 'Select a date'
+                              : '${date.day.toString().padLeft(2, '0')}/'
+                                    '${date.month.toString().padLeft(2, '0')}/'
+                                    '${date.year}',
+                          style: date == null
+                              ? PartnerStyle.fieldLabel
+                              : PartnerStyle.fieldValue,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 20,
+                    color: PartnerPalette.mutedStrong,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 16),
+        const Text(
+          notice,
+          style: TextStyle(
+            color: PartnerPalette.bodyDark,
+            fontSize: 13,
+            height: 1.4,
+          ),
+        ),
+        Obx(() {
+          final error = controller.panError.value;
+          final busy = controller.isVerifyingPan.value;
+          final available = controller.panCheckAvailable.value;
+          // Read so the button re-evaluates as fields are typed.
+          controller.step.value;
+          controller.panDateOfBirth.value;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (error.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  error,
+                  style: const TextStyle(
+                    color: PartnerPalette.danger,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: PartnerPrimaryButton(
+                  label: busy
+                      ? 'Verifying…'
+                      : available
+                      ? 'Verify PAN'
+                      : 'Save PAN',
+                  expand: true,
+                  onPressed: controller.canVerifyPan
+                      ? controller.verifyPan
+                      : null,
+                ),
+              ),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+/// Step 4b-iii — Aadhaar through DigiLocker. The partner signs in there and
+/// agrees to share it; the app collects the result when they come back.
+/// Partners who'd rather not use Aadhaar upload another ID instead.
+class AadhaarEntryStep extends StatelessWidget {
+  const AadhaarEntryStep({required this.controller, super.key});
+
+  final PartnerOnboardingController controller;
+
+  static const notice =
+      'You will sign in to DigiLocker (a Government of India service) and '
+      'choose to share your Aadhaar with TripTriva. We keep only the last 4 '
+      'digits and your name, to confirm who you are. Your full Aadhaar '
+      'number, address, photo and date of birth are not stored.';
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final verified = controller.isAadhaarVerified;
+      final available = controller.aadhaarCheckAvailable.value;
+      final starting = controller.isStartingAadhaar.value;
+      final awaiting = controller.isAwaitingAadhaar.value;
+      final error = controller.aadhaarError.value;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const OnboardingStepHeading(
+            title: 'Verify your Aadhaar',
+            subtitle: 'Securely through DigiLocker — no photo needed.',
+            alignment: CrossAxisAlignment.start,
+          ),
+          if (verified) ...[
+            Text(
+              'Aadhaar ${controller.aadhaarMasked.value} verified'
+              '${controller.aadhaarName.value.isEmpty ? '' : '\n${controller.aadhaarName.value}'}',
+              style: const TextStyle(
+                color: PartnerPalette.black,
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ] else ...[
+            const Text(
+              notice,
+              style: TextStyle(
+                color: PartnerPalette.bodyDark,
+                fontSize: 14,
+                height: 1.45,
+              ),
+            ),
+            if (error.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                error,
+                style: const TextStyle(
+                  color: PartnerPalette.danger,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: PartnerPrimaryButton(
+                label: starting
+                    ? 'Opening DigiLocker…'
+                    : 'Continue to DigiLocker',
+                expand: true,
+                leading: const Icon(
+                  Icons.verified_user_outlined,
+                  size: 20,
+                  color: PartnerPalette.white,
+                ),
+                onPressed: available && !starting
+                    ? controller.startAadhaar
+                    : null,
+              ),
+            ),
+            if (awaiting) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: PartnerPrimaryButton(
+                  label: "I've shared it in DigiLocker",
+                  expand: true,
+                  onPressed: controller.checkAadhaar,
+                ),
+              ),
+            ],
+          ],
+          const SizedBox(height: 28),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: controller.useAnotherId,
+            child: Text(
+              verified
+                  ? 'Use another ID instead'
+                  : "Don't want to use Aadhaar? Upload another ID instead",
+              style: PartnerStyle.rowCaption.copyWith(
+                color: PartnerPalette.black,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+/// Step 4b-iv — "Capture the front side" of the chosen document, or of the
 /// activity licence when reached from "Verify your licence".
 class IdentityCaptureStep extends StatelessWidget {
   const IdentityCaptureStep({required this.controller, super.key});
