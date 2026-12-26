@@ -83,10 +83,13 @@ class PayoutAccount {
   };
 }
 
-/// How an entry's amount was reached: booking value − commission − GST on
-/// the commission − TCS = net payout, with the rates used.
+/// How an entry's amount was reached, with the rates used. When
+/// [commissionPaidByGuest], the guest paid commission and GST on top, so the
+/// net payout is booking value − TCS. Older bookings: booking value −
+/// commission − GST on the commission − TCS.
 class PayoutBreakdown {
   const PayoutBreakdown({
+    this.commissionPaidByGuest = false,
     required this.bookingValue,
     required this.commission,
     required this.gstOnCommission,
@@ -101,6 +104,7 @@ class PayoutBreakdown {
 
   factory PayoutBreakdown.fromJson(Map<String, dynamic> json) =>
       PayoutBreakdown(
+        commissionPaidByGuest: json['commissionPaidByGuest'] == true,
         bookingValue: _num(json['bookingValue']),
         commission: _num(json['commission']),
         gstOnCommission: _num(json['gstOnCommission']),
@@ -115,6 +119,7 @@ class PayoutBreakdown {
         gstin: _text(json['gstin']),
       );
 
+  final bool commissionPaidByGuest;
   final double bookingValue;
   final double commission;
   final double gstOnCommission;

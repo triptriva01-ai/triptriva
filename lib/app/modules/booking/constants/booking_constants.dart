@@ -20,6 +20,8 @@ abstract final class BookingStrings {
   static const dayTripCharge = 'Day Trip Charge';
   static const totalDays = 'Total Days';
   static const couponDiscount = 'Coupon Discount';
+  static const bookingFee = 'Booking Fee';
+  static const gstOnCommission = 'GST';
   static const youHaveSaved = 'You have saved';
   static const toPay = 'To pay';
 

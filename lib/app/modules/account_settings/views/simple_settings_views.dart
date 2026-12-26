@@ -87,6 +87,7 @@ class CustomerSupportView extends GetView<CustomerSupportController> {
             if (index > 0) const SizedBox(height: 16),
             SettingsTile(
               title: line.label,
+              caption: line.display.isEmpty ? null : line.display,
               onTap: () => controller.call(line),
               trailing: _CallBadge(
                 color: index.isEven

@@ -147,12 +147,20 @@ class _Body extends StatelessWidget {
               ),
             if (b.listingDiscount > 0)
               _Line('Listing discount', '− ${formatRupees(b.listingDiscount)}'),
+            if (b.serviceFeeGst > 0)
+              _Line('GST on commission', formatRupees(b.serviceFeeGst)),
+            if (b.stayGst > 0)
+              _Line('GST on stay', formatRupees(b.stayGst)),
+            if (b.bookingFee > 0)
+              _Line('Booking fee', formatRupees(b.bookingFee)),
             if (b.couponDiscount > 0)
               _Line(
                 b.couponCode.isEmpty ? 'Coupon' : 'Coupon ${b.couponCode}',
                 '− ${formatRupees(b.couponDiscount)}',
               ),
             _Line('Total', formatRupees(b.finalAmount), strong: true),
+            if (b.serviceFee > 0)
+              _Line('Includes commission', formatRupees(b.serviceFee)),
           ],
         ),
         const SizedBox(height: AdminSizes.listGap),

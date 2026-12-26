@@ -13,9 +13,6 @@ abstract final class OtpStrings {
   static const failedTitle = 'Verification failed';
   static const sentTitle = 'Code sent';
   static const sentMessage = 'A new code is on its way.';
-
-  /// Only shown while the server exposes the code for local testing.
-  static String devCode(String code) => 'Dev code: $code';
 }
 
 abstract final class OtpDurations {
@@ -108,14 +105,6 @@ abstract final class OtpStyle {
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 1.19,
-    letterSpacing: 0,
-  );
-
-  static const devCode = TextStyle(
-    color: OtpPalette.disabled,
-    fontSize: 13,
-    fontWeight: FontWeight.w400,
-    height: 1.2,
     letterSpacing: 0,
   );
 }

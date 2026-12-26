@@ -11,7 +11,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524"
+   "text": "Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
   },
   {
    "type": "paragraph",
@@ -47,18 +47,18 @@
   },
   {
    "type": "paragraph",
-   "text": "Payment is made via TripTriva's available (possibly third-party) methods, with taxes/fees disclosed where applicable. TripTriva's platform charge (currently 10% of the service price) is included in the final displayed price. No separate booking charge currently applies; if one is introduced, it will be shown before you pay."
+   "text": "Payment is made via TripTriva's available (possibly third-party) methods, with taxes/fees disclosed where applicable. TripTriva's platform charge (currently 13% of the service price) is included in the final displayed price. No separate booking charge currently applies; if one is introduced, it will be shown before you pay."
   },
   {
    "type": "paragraph",
-   "text": "Cancellation and refund rights follow the policy below, or the Partner's policy shown on the listing where applicable. Refund percentages apply to the total amount you paid, including the platform charge, and the non-refundable portion is passed on to the Partner. Refunds are processed via the original payment method per TripTriva's refund procedures, subject to bank/provider timelines. If a Partner cancels or cannot deliver, you will receive a full refund. Failing to attend without timely cancellation is a non-refundable no-show."
+   "text": "Cancellation and refund rights follow the cancellation policy shown on the listing. Each Partner chooses Policy A (Flexible) or Policy B (Moderate), below, for each of its listings, whether a stay, houseboat or activity, and the policy shown when you book applies to that booking. Notice is counted to the start of the booking date (the check-in or activity day). Refund percentages apply to the total amount you paid, including the platform charge, and the non-refundable portion is passed on to the Partner. Refunds are processed via the original payment method per TripTriva's refund procedures, subject to bank/provider timelines. If a Partner cancels or cannot deliver, you will receive a full refund. Failing to attend without timely cancellation is a non-refundable no-show."
   },
   {
    "type": "table",
-   "caption": "Houseboats & Stays: Policy A (Flexible) – customer-friendly",
+   "caption": "Policy A (Flexible) – customer-friendly",
    "rows": [
     [
-     "Cancellation time before check-in",
+     "Cancellation time before the booking date",
      "Customer refund"
     ],
     [
@@ -85,10 +85,10 @@
   },
   {
    "type": "table",
-   "caption": "Houseboats & Stays: Policy B (Moderate)",
+   "caption": "Policy B (Moderate)",
    "rows": [
     [
-     "Cancellation time before check-in",
+     "Cancellation time before the booking date",
      "Customer refund"
     ],
     [
@@ -114,30 +114,16 @@
    ]
   },
   {
-   "type": "table",
-   "caption": "Other Activities",
-   "rows": [
-    [
-     "Cancellation time before activity start",
-     "Customer refund"
-    ],
-    [
-     "More than 24 hours",
-     "100%"
-    ],
-    [
-     "Within 24 hours",
-     "90% (10% cancellation fee)"
-    ],
-    [
-     "No-show",
-     "0%"
-    ]
-   ]
+   "type": "heading",
+   "text": "5. Taxes and statutory deduction"
+  },
+  {
+   "type": "paragraph",
+   "text": "All applicable Goods and Services Tax (GST) and other statutory taxes or levies, as prescribed by the Government of India or other relevant tax authorities, shall be charged to the customer in addition to the applicable booking amount, wherever applicable. The applicable tax rates and amounts are subject to change in accordance with amendments to government regulations, tax laws, or notifications issued by the relevant authorities. TripTriva reserves the right to revise the applicable tax charges accordingly, without prior notice where permitted by law."
   },
   {
    "type": "heading",
-   "text": "5. Safety & User Responsibility"
+   "text": "6. Safety & User Responsibility"
   },
   {
    "type": "paragraph",
@@ -145,7 +131,7 @@
   },
   {
    "type": "heading",
-   "text": "6. Partners & Communication"
+   "text": "7. Partners & Communication"
   },
   {
    "type": "paragraph",
@@ -153,7 +139,7 @@
   },
   {
    "type": "heading",
-   "text": "7. Reviews & User Content"
+   "text": "8. Reviews & User Content"
   },
   {
    "type": "paragraph",
@@ -161,7 +147,7 @@
   },
   {
    "type": "heading",
-   "text": "8. Prohibited Conduct"
+   "text": "9. Prohibited Conduct"
   },
   {
    "type": "paragraph",
@@ -169,7 +155,7 @@
   },
   {
    "type": "heading",
-   "text": "9. Intellectual Property"
+   "text": "10. Intellectual Property"
   },
   {
    "type": "paragraph",
@@ -177,7 +163,7 @@
   },
   {
    "type": "heading",
-   "text": "10. Third-Party Services"
+   "text": "11. Third-Party Services"
   },
   {
    "type": "paragraph",
@@ -185,7 +171,7 @@
   },
   {
    "type": "heading",
-   "text": "11. Liability & Force Majeure"
+   "text": "12. Liability & Force Majeure"
   },
   {
    "type": "paragraph",
@@ -193,7 +179,7 @@
   },
   {
    "type": "heading",
-   "text": "12. User Conduct & Property Damage"
+   "text": "13. User Conduct & Property Damage"
   },
   {
    "type": "paragraph",
@@ -201,7 +187,7 @@
   },
   {
    "type": "heading",
-   "text": "13. Privacy"
+   "text": "14. Privacy"
   },
   {
    "type": "paragraph",
@@ -209,7 +195,7 @@
   },
   {
    "type": "heading",
-   "text": "14. Suspension, Changes, Governing Law & Disputes"
+   "text": "15. Suspension, Changes, Governing Law & Disputes"
   },
   {
    "type": "paragraph",
@@ -221,19 +207,43 @@
   },
   {
    "type": "heading",
-   "text": "15. Support & Grievances"
+   "text": "16. Support & Grievances"
   },
   {
    "type": "paragraph",
-   "text": "Grievance Officer: [Name], [Designation], [Email], [Phone]. We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
+   "text": "Grievance Officer: Gopal P A, (Director), Email :grievance@triptriva.com,"
   },
   {
    "type": "paragraph",
-   "text": "TripTriva Private Limited, Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524. Email: [Official Support Email] | Phone: [Official Support Number]"
+   "text": "Phone: 8075298116."
+  },
+  {
+   "type": "paragraph",
+   "text": "We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva Private Limited,"
+  },
+  {
+   "type": "paragraph",
+   "text": "Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
+  },
+  {
+   "type": "paragraph",
+   "text": "CIN: U79110KL2026PTC106204"
+  },
+  {
+   "type": "paragraph",
+   "text": "Email: support.triptriva@gmail.com"
+  },
+  {
+   "type": "paragraph",
+   "text": "Phone: 9778174899"
   },
   {
    "type": "heading",
-   "text": "16. Acceptance"
+   "text": "17. Acceptance"
   },
   {
    "type": "paragraph",

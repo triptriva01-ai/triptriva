@@ -44,6 +44,10 @@ class EditListingController extends GetxController {
   late final List<String> facilityChoices;
 
   final type = 'stay'.obs;
+
+  /// Houseboats: guests stay the night on board (true) or it's a day cruise.
+  /// Decides the GST: stay GST, or GST on the commission only.
+  final overnightStay = true.obs;
   final title = TextEditingController();
   final description = TextEditingController();
   final address = TextEditingController();
@@ -95,6 +99,8 @@ class EditListingController extends GetxController {
 
     final savedType = text('type').toLowerCase();
     type.value = types.any((t) => t.$1 == savedType) ? savedType : 'stay';
+    final overnight = d['overnightStay'];
+    overnightStay.value = overnight is bool ? overnight : true;
     title.text = text('title');
     description.text = text('description');
     address.text = text('address');
@@ -246,6 +252,7 @@ class EditListingController extends GetxController {
 
   Map<String, dynamic> _payload(List<String> imageUrls) => {
     'type': type.value,
+    if (type.value == 'houseboat') 'overnightStay': overnightStay.value,
     'title': title.text.trim(),
     'description': description.text.trim(),
     'address': address.text.trim(),

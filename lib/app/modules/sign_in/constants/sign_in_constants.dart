@@ -7,9 +7,18 @@ abstract final class SignInStrings {
   static const loginTitle = 'Login or Sign up';
   static const partnerLoginTitle = 'Partner Login or Sign up';
   static const partnerPrompt = 'Have a business to list?';
-  static const termsPrompt = 'By continuing, you agree to our';
+  static const termsPrompt = 'I agree to the';
   static const termsLink = 'Terms & Conditions';
   static const partnerTermsLink = 'Partner Terms & Conditions';
+  static const termsAnd = 'and';
+  static const privacyLink = 'Privacy Policy';
+  static const partnerPrivacyLink = 'Partner Privacy Policy';
+  static const acceptTermsTitle = 'Please accept to continue';
+  static const acceptTermsMessage =
+      'Tick the box to agree to the Terms & Conditions and Privacy Policy.';
+  static const acceptPartnerTermsMessage =
+      'Tick the box to agree to the Partner Terms & Conditions and '
+      'Partner Privacy Policy.';
   static const partnerAction = 'Login as partner';
   static const travellerPrompt = 'Looking to book a trip?';
   static const travellerAction = 'Login as traveller';

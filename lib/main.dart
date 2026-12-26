@@ -6,6 +6,7 @@ import 'app/data/initial_binding.dart';
 import 'app/data/providers/offline_cache.dart';
 import 'app/data/providers/token_store.dart';
 import 'app/data/services/app_mode.dart';
+import 'app/data/services/legal_consent.dart';
 import 'app/data/services/listing_links.dart';
 import 'app/data/services/push_notifications.dart';
 import 'app/data/services/welcome_tour.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   // Traveller or partner side — the app reopens where it was left.
   await AppMode.load();
   await WelcomeTour.load();
+  await LegalConsent.load();
 
   // Phone notifications (does nothing until Firebase is configured).
   await PushNotifications.init();

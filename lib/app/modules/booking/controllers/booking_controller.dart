@@ -51,6 +51,13 @@ class BookingController extends GetxController {
   final basePrice = 0.0.obs;
   final discountedPrice = 0.0.obs;
   final couponDiscount = 0.0.obs;
+
+  /// Flat fee per booking, on top of the charge (server's `bookingFee`).
+  final bookingFee = 0.0.obs;
+
+  /// All GST added at checkout (server's `gst`): on the service, plus on the
+  /// stay for accommodation.
+  final commissionGst = 0.0.obs;
   final savings = 0.0.obs;
 
   String get listingId => listing.value?.id ?? '';
@@ -341,7 +348,10 @@ class BookingController extends GetxController {
 
   double get total =>
       finalAmount.value ??
-      (discountedPrice.value * totalDays) - couponDiscount.value;
+      (discountedPrice.value * totalDays) +
+          commissionGst.value +
+          bookingFee.value -
+          couponDiscount.value;
 
   /// Server quote for the whole party: `basePrice` and `discountedPrice`
   /// already cover every guest, `finalAmount` is what will be charged.
@@ -365,6 +375,9 @@ class BookingController extends GetxController {
         discountedPrice.value =
             _toDouble(data['discountedPrice']) ?? discountedPrice.value;
         couponDiscount.value = _toDouble(data['couponDiscount']) ?? 0;
+        bookingFee.value = _toDouble(data['bookingFee']) ?? 0;
+        commissionGst.value =
+            _toDouble(data['gst']) ?? _toDouble(data['serviceFeeGst']) ?? 0;
         finalAmount.value = _toDouble(data['finalAmount']);
         savings.value =
             _toDouble(data['savings']) ??

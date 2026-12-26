@@ -349,21 +349,24 @@ class _HowItWorks extends StatelessWidget {
     final tcs = _pct(summary.tcsPercent);
     final advance = _pct(summary.advancePercent);
     final lines = [
-      'TripTriva keeps a $commission% commission on what the guest pays, '
-          'plus $gst% GST on that commission.',
+      'You get the full price you list. Guests see your price plus '
+          'TripTriva\'s $commission% commission, and pay the GST at checkout '
+          '($gst% on the commission for activities and day cruises, or GST '
+          'on the whole stay for stays and overnight houseboats) — nothing '
+          'comes out of yours.',
+      'We send $advance% of your price as an advance once the guest pays, '
+          'and the balance 24 hours before the trip.',
       if (summary.gst?.registered != false)
-        'As you are GST-registered, $tcs% TCS on the booking value is '
-            'collected and filed against your GSTIN — you can claim it in '
+        'As you are GST-registered, $tcs% TCS on your price is taken from '
+            'the balance and filed against your GSTIN — you can claim it in '
             'your GST returns.',
-      'The rest is yours: $advance% is sent as an advance once the guest '
-          'pays, the balance 24 hours before the trip.',
-      'If a guest cancels, commission, GST and TCS are reduced in proportion '
-          'and you keep your share of whatever is not refunded.',
+      'If a guest cancels, you keep the same share of your price that the '
+          'guest is not refunded.',
     ];
     if (summary.gst == null) {
-      lines[1] =
-          'If you are GST-registered, $tcs% TCS on the booking value is also '
-          'collected and filed against your GSTIN.';
+      lines[2] =
+          'If you are GST-registered, $tcs% TCS on your price is taken from '
+          'the balance and filed against your GSTIN.';
     }
     return Container(
       padding: const EdgeInsets.all(16),

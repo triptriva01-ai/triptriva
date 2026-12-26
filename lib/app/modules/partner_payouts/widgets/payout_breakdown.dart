@@ -7,9 +7,10 @@ String _pct(double value) => value == value.roundToDouble()
     ? value.toStringAsFixed(0)
     : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
 
-/// Booking value − commission − GST on commission − TCS = net payout, one
-/// line each, for a statement entry. Shared by the partner's and the admin's
-/// statements.
+/// How a statement entry's net payout was reached, one line each. Shared by
+/// the partner's and the admin's statements. The guest pays commission and
+/// GST on top of the partner's price, so only TCS comes off it; older
+/// bookings had commission and GST deducted too.
 class PayoutBreakdownLines extends StatelessWidget {
   const PayoutBreakdownLines({required this.breakdown, super.key});
 
@@ -19,15 +20,20 @@ class PayoutBreakdownLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = breakdown;
     final rows = <(String, String)>[
-      ('Booking value', formatRupees(b.bookingValue)),
-      (
-        'Commission (${_pct(b.commissionPercent)}%)',
-        formatRupees(-b.commission),
-      ),
-      (
-        'GST on commission (${_pct(b.gstPercent)}%)',
-        formatRupees(-b.gstOnCommission),
-      ),
+      if (b.commissionPaidByGuest) ...[
+        ('Your price', formatRupees(b.bookingValue)),
+        ('Commission & GST', 'paid by the guest'),
+      ] else ...[
+        ('Booking value', formatRupees(b.bookingValue)),
+        (
+          'Commission (${_pct(b.commissionPercent)}%)',
+          formatRupees(-b.commission),
+        ),
+        (
+          'GST on commission (${_pct(b.gstPercent)}%)',
+          formatRupees(-b.gstOnCommission),
+        ),
+      ],
       if (b.tcsPending)
         ('TCS', 'once GST details are given')
       else if (b.gstRegistered == true)

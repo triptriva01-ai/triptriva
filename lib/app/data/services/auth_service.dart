@@ -74,8 +74,7 @@ class AuthService extends GetxService {
 
   /// Sends a one-time code to a phone number or email address.
   ///
-  /// Returns the raw response: `expiresInSeconds`, `resendAfterSeconds`, and
-  /// `devCode` when the server is configured to expose it for local testing.
+  /// Returns the raw response: `expiresInSeconds` and `resendAfterSeconds`.
   Future<Map<String, dynamic>> requestOtp(String identifier) async {
     final data = await _api.postRequest(
       AuthEndpoints.otpRequest,

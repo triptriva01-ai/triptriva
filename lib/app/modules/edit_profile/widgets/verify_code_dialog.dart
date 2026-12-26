@@ -6,32 +6,25 @@ import '../constants/edit_profile_constants.dart';
 
 /// Asks for the 6-digit code sent to a new email or phone.
 ///
-/// Returns the code, or null when the user cancels. [devCode] (development
-/// builds only) prefills the box so testing doesn't need a real inbox.
-Future<String?> showVerifyCodeDialog({
-  required String destination,
-  String? devCode,
-}) {
+/// Returns the code, or null when the user cancels.
+Future<String?> showVerifyCodeDialog({required String destination}) {
   return Get.dialog<String>(
-    _VerifyCodeDialog(destination: destination, devCode: devCode),
+    _VerifyCodeDialog(destination: destination),
     barrierDismissible: false,
   );
 }
 
 class _VerifyCodeDialog extends StatefulWidget {
-  const _VerifyCodeDialog({required this.destination, this.devCode});
+  const _VerifyCodeDialog({required this.destination});
 
   final String destination;
-  final String? devCode;
 
   @override
   State<_VerifyCodeDialog> createState() => _VerifyCodeDialogState();
 }
 
 class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
-  late final TextEditingController _code = TextEditingController(
-    text: widget.devCode ?? '',
-  );
+  final TextEditingController _code = TextEditingController();
 
   @override
   void dispose() {

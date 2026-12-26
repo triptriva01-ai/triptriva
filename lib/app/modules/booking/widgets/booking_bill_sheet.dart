@@ -17,6 +17,8 @@ class BookingBillSheet extends StatelessWidget {
     required this.pax,
     required this.totalDays,
     required this.couponDiscount,
+    required this.bookingFee,
+    required this.commissionGst,
     required this.savings,
     required this.total,
     required this.onCollapse,
@@ -34,6 +36,13 @@ class BookingBillSheet extends StatelessWidget {
   /// "Total Days", or "Total Nights" for a stay.
   final String daysLabel;
   final double couponDiscount;
+
+  /// Flat fee per booking, added on top of the charge.
+  final double bookingFee;
+
+  /// GST (on TripTriva's commission), added on top of the charge. Shown to
+  /// guests simply as "GST": the commission itself isn't itemised.
+  final double commissionGst;
   final double savings;
   final double total;
 
@@ -99,6 +108,20 @@ class BookingBillSheet extends StatelessWidget {
           const SizedBox(height: BookingSizes.billRowGap),
           _BillRow(label: daysLabel, value: BookingStrings.times(totalDays)),
           const SizedBox(height: BookingSizes.billRowGap),
+          if (commissionGst > 0) ...[
+            _BillRow(
+              label: BookingStrings.gstOnCommission,
+              value: BookingController.formatRupees(commissionGst),
+            ),
+            const SizedBox(height: BookingSizes.billRowGap),
+          ],
+          if (bookingFee > 0) ...[
+            _BillRow(
+              label: BookingStrings.bookingFee,
+              value: BookingController.formatRupees(bookingFee),
+            ),
+            const SizedBox(height: BookingSizes.billRowGap),
+          ],
           _BillRow(
             label: BookingStrings.couponDiscount,
             value: '- ${BookingController.formatRupees(coupon)}',

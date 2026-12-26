@@ -147,8 +147,9 @@ class SideSwitchLink extends StatelessWidget {
   }
 }
 
-/// "By continuing, you agree to the Terms & Conditions" — the terms for the
-/// side being signed in to, one tap away, before any way of signing in.
+/// "[ ] I agree to the Terms & Conditions and Privacy Policy" — the
+/// documents for the side being signed in to, each one tap away. Nothing
+/// signs in until the box is ticked (SignInController checks it).
 class TermsNotice extends StatelessWidget {
   const TermsNotice({required this.controller, super.key});
 
@@ -157,36 +158,85 @@ class TermsNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final doc = LegalDoc.termsFor(partner: controller.isPartner);
-      return Center(
-        child: Semantics(
-          link: true,
-          label: '${SignInStrings.termsPrompt} ${doc.label}',
-          excludeSemantics: true,
-          child: InkWell(
-            onTap: () => Get.toNamed(Routes.LEGAL, arguments: doc),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    const TextSpan(text: '${SignInStrings.termsPrompt} '),
-                    TextSpan(
-                      text: controller.isPartner
-                          ? SignInStrings.partnerTermsLink
-                          : SignInStrings.termsLink,
-                      style: SignInStyle.termsLink,
-                    ),
-                  ],
-                ),
-                textAlign: TextAlign.center,
-                style: SignInStyle.terms,
-              ),
+      final partner = controller.isPartner;
+      final accepted = controller.acceptedTerms.value;
+      final terms = partner
+          ? SignInStrings.partnerTermsLink
+          : SignInStrings.termsLink;
+      final privacy = partner
+          ? SignInStrings.partnerPrivacyLink
+          : SignInStrings.privacyLink;
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Semantics(
+            label: '${SignInStrings.termsPrompt} $terms '
+                '${SignInStrings.termsAnd} $privacy',
+            checked: accepted,
+            child: Checkbox(
+              value: accepted,
+              onChanged: controller.toggleTerms,
+              activeColor: SignInPalette.wordmark,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
             ),
           ),
-        ),
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: controller.toggleTerms,
+                  child: const Text(
+                    '${SignInStrings.termsPrompt} ',
+                    style: SignInStyle.terms,
+                  ),
+                ),
+                _DocLink(
+                  label: terms,
+                  doc: LegalDoc.termsFor(partner: partner),
+                ),
+                const Text(
+                  ' ${SignInStrings.termsAnd} ',
+                  style: SignInStyle.terms,
+                ),
+                _DocLink(
+                  label: privacy,
+                  doc: LegalDoc.privacyFor(partner: partner),
+                ),
+              ],
+            ),
+          ),
+        ],
       );
     });
+  }
+}
+
+/// An underlined document name that opens it in the legal reader.
+class _DocLink extends StatelessWidget {
+  const _DocLink({required this.label, required this.doc});
+
+  final String label;
+  final LegalDoc doc;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => Get.toNamed(Routes.LEGAL, arguments: doc),
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            label,
+            style: SignInStyle.terms.merge(SignInStyle.termsLink),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -110,6 +110,17 @@ class _Form extends StatelessWidget {
             ],
           ),
         ),
+        Obx(
+          () => controller.type.value != 'houseboat'
+              ? const SizedBox.shrink()
+              : SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(EditListingStrings.overnightStay),
+                  subtitle: const Text(EditListingStrings.overnightStayHint),
+                  value: controller.overnightStay.value,
+                  onChanged: (v) => controller.overnightStay.value = v,
+                ),
+        ),
 
         const _Section(EditListingStrings.location),
         PartnerTextField(
@@ -715,6 +726,9 @@ class _SaveBar extends StatelessWidget {
 
 abstract final class EditListingStrings {
   static const title = 'Edit business';
+  static const overnightStay = 'Guests stay overnight';
+  static const overnightStayHint =
+      'Turn off for day cruises. This decides the GST on your bookings.';
   static const photos = 'Photos';
   static const photosHint =
       'Tap a photo to make it the cover. The cover is what guests see first.';

@@ -300,9 +300,6 @@ class PartnerOnboardingController extends GetxController {
   final otpError = ''.obs;
   final secondsUntilResend = 0.obs;
 
-  /// Present only while the server exposes codes for local testing.
-  final otpDevCode = RxnString();
-
   /// The number the current code was sent to — verify must use the same one.
   String _otpPhone = '';
   Timer? _resendTicker;
@@ -1064,7 +1061,6 @@ class PartnerOnboardingController extends GetxController {
       final phone = _fullPhone;
       final result = await _authService.requestPhoneOtp(phone);
       _otpPhone = phone;
-      otpDevCode.value = result['devCode'] as String?;
       phoneCode.clear();
       isOtpSent.value = true;
       _startResendCooldown(
@@ -1083,7 +1079,6 @@ class PartnerOnboardingController extends GetxController {
     if (isOtpSent.value && _fullPhone != _otpPhone) {
       isOtpSent.value = false;
       phoneCode.clear();
-      otpDevCode.value = null;
     }
     otpError.value = '';
     step.refresh();
