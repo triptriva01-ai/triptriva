@@ -91,6 +91,15 @@
 				<string>triptriva</string>
 			</array>
 		</dict>
+		<!-- Google sign-in returns here: the iOS client ID, reversed (see GoogleAuthConfig.iosClientId). -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.737609790235-932au95tgmnf2vru6dqpi3skrnb6f3vt</string>
+			</array>
+		</dict>
 	</array>
 	<!-- Shared listing links are opened by the app itself (ListingLinks). -->
 	<key>FlutterDeepLinkingEnabled</key>

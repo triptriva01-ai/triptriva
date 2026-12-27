@@ -3,7 +3,7 @@
  "blocks": [
   {
    "type": "paragraph",
-   "text": "Version 1.0  |  Effective Date: [Date]  |  Available in English and Malayalam"
+   "text": "Version 1.0  |  Effective Date: 1 January 2027  |  Available in English"
   },
   {
    "type": "paragraph",
@@ -73,7 +73,7 @@
     ],
     [
      "Payments",
-     "Payment status and reference from our payment provider; if you save a payment method: a token, card network, last 4 digits, or UPI ID [confirm exact fields with payment provider]",
+     "Payment status and reference from our payment provider; if you save a payment method: a token, card network, last 4 digits, or UPI ID",
      "You and our payment provider. Full card numbers, CVV and UPI PINs are entered on the payment provider's page and never reach TripTriva"
     ],
     [
@@ -202,11 +202,6 @@
      "To send you booking and app notifications"
     ],
     [
-     "Analytics and crash reporting [list tools used]",
-     "Usage and technical information",
-     "To understand how the app is used and fix problems. Only if you allow analytics"
-    ],
-    [
      "Cloud hosting and IT providers",
      "Data stored on or passing through their systems",
      "To run the app securely"
@@ -244,7 +239,7 @@
     ],
     [
      "Inactive accounts",
-     "If you do not use the app for [3] years, we will delete the account after telling you at least [15] days in advance, unless a law requires us to keep the data"
+     "If you do not use the app for 3 years, we will delete the account after telling you at least 15 days in advance, unless a law requires us to keep the data"
     ],
     [
      "One-time sign-in codes",
@@ -282,7 +277,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Your data is stored on servers in [India / country of hosting — to confirm]."
+   "text": "Your data is stored on servers in India."
   },
   {
    "type": "paragraph",
@@ -314,7 +309,7 @@
     ],
     [
      "Withdraw consent",
-     "Profile → Data Control & Privacy → Withdraw consent [confirm in-app path], or turn off location, photo and analytics permissions in your settings. Withdrawing is as easy as giving consent. It does not affect processing already done, and some features may stop working"
+     "Email support.triptriva@gmail.com, or delete your account in Profile → Data Control & Privacy. You can also turn off location and photo permissions in your phone settings. Withdrawing is as easy as giving consent. It does not affect processing already done, and some features may stop working"
     ],
     [
      "Nominate someone to act for you if you die or become incapacitated",
