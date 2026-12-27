@@ -11,15 +11,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Trip reminders survive a phone restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- usesCleartextTraffic: the dev API server speaks plain HTTP on port
-         5080 and Android 9+ blocks cleartext by default.
-         TODO(release): remove it and serve the API over HTTPS, or narrow it
-         with a network security config. -->
     <application
         android:label="TripTriva"
         android:name="${applicationName}"
-        android:icon="@mipmap/launcher_icon"
-        android:usesCleartextTraffic="true">
+        android:icon="@mipmap/launcher_icon">
         <activity
             android:name=".MainActivity"
             android:exported="true"

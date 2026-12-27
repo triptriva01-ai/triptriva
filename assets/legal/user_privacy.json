@@ -1,9 +1,13 @@
 {
- "title": "TripTriva - User Privacy Policy",
+ "title": "TripTriva — User Privacy Policy",
  "blocks": [
   {
    "type": "paragraph",
-   "text": "This Privacy Policy explains what personal data TripTriva collects from Users, why, who it is shared with, and the rights you have over it. It is issued under the Digital Personal Data Protection Act, 2023 (\"DPDP Act\") and the Information Technology Act, 2000 and its rules. It applies to the TripTriva app, website and related services (\"Services\"), and should be read with the User Terms & Conditions."
+   "text": "Version 1.0  |  Effective Date: [Date]  |  Available in English and Malayalam"
+  },
+  {
+   "type": "paragraph",
+   "text": "This Privacy Policy explains what personal data TripTriva collects from Users, why, who it is shared with, and the rights you have over it. It is issued under the Digital Personal Data Protection Act, 2023 (\"DPDP Act\"), the Digital Personal Data Protection Rules, 2025, and the Information Technology Act, 2000 and its rules. It applies to the TripTriva app, website and related services (\"Services\"), and should be read with the User Terms & Conditions."
   },
   {
    "type": "paragraph",
@@ -15,7 +19,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524"
+   "text": "Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
   },
   {
    "type": "paragraph",
@@ -23,7 +27,7 @@
   },
   {
    "type": "paragraph",
-   "text": "By creating an account or using the Services, you consent to the processing described here. You can withdraw that consent at any time (see section 6)."
+   "text": "When you sign up, we will ask you to accept this Policy by ticking a box. Location, photos and analytics are optional and are asked separately, so you can say no to them and still use the app. You can withdraw your consent at any time (see section 6). You may also ask for this Policy in English or in any language listed in the Eighth Schedule of the Constitution of India."
   },
   {
    "type": "paragraph",
@@ -34,11 +38,8 @@
    "text": "1. Personal data we collect"
   },
   {
-   "type": "paragraph",
-   "text": "We collect only what we need to run your account and bookings."
-  },
-  {
    "type": "table",
+   "caption": "We collect only what we need to run your account and bookings.",
    "rows": [
     [
      "Type",
@@ -61,8 +62,18 @@
      "Created when you book"
     ],
     [
+     "Other guests and minors",
+     "Names and ages of people included in your booking, and a contact number for the group if needed",
+     "You, as the person making the booking"
+    ],
+    [
+     "Identity documents",
+     "Where the law requires it, such as for foreign nationals: passport and visa details, nationality, arrival and departure dates; ID details a Partner must check at check-in",
+     "You, at booking or check-in"
+    ],
+    [
      "Payments",
-     "Payment status and reference from our payment provider; saved methods: card network, last 4 digits, expiry, name on card, UPI ID",
+     "Payment status and reference from our payment provider; if you save a payment method: a token, card network, last 4 digits, or UPI ID [confirm exact fields with payment provider]",
      "You and our payment provider. Full card numbers, CVV and UPI PINs are entered on the payment provider's page and never reach TripTriva"
     ],
     [
@@ -94,7 +105,7 @@
   },
   {
    "type": "paragraph",
-   "text": "We do not collect sensitive data such as health, religion, caste, biometric or financial account passwords."
+   "text": "We do not collect health, religion, caste, biometric data or financial account passwords. Identity documents are collected only where a law or the check-in process requires them."
   },
   {
    "type": "heading",
@@ -102,7 +113,7 @@
   },
   {
    "type": "paragraph",
-   "text": "We use your personal data on the basis of your consent, or for a legitimate use the DPDP Act allows (such as meeting a legal duty). We use it to:"
+   "text": "We process your personal data with your consent, or for a legitimate use the DPDP Act allows (such as meeting a legal duty). We use it to:"
   },
   {
    "type": "paragraph",
@@ -122,6 +133,10 @@
   },
   {
    "type": "paragraph",
+   "text": "• Help Partners meet legal guest-reporting duties, such as Form C for foreign nationals."
+  },
+  {
+   "type": "paragraph",
    "text": "• Answer your support requests and grievances."
   },
   {
@@ -134,11 +149,11 @@
   },
   {
    "type": "paragraph",
-   "text": "• Improve the app using usage information."
+   "text": "• Improve the app using usage information, if you have allowed analytics."
   },
   {
    "type": "paragraph",
-   "text": "We do not sell your personal data, and we do not use it for third-party advertising."
+   "text": "We do not sell your personal data. We do not use it for third-party advertising. We do not track or monitor the behaviour of children, or direct advertising at them."
   },
   {
    "type": "heading",
@@ -158,8 +173,8 @@
     ],
     [
      "The Partner you book with",
-     "Your name, phone number, booking details and number of guests",
-     "To host you and deliver the service"
+     "Your name, phone number, booking details and number of guests; for foreign nationals, the identity details needed for guest reporting",
+     "To host you and deliver the service. Once a Partner receives your data, it must handle it as the law requires and use it only for your booking"
     ],
     [
      "Payment provider (Razorpay)",
@@ -182,20 +197,30 @@
      "To send one-time codes and booking messages"
     ],
     [
+     "Push notification services (Google, Apple)",
+     "Your device notification token and the message",
+     "To send you booking and app notifications"
+    ],
+    [
+     "Analytics and crash reporting [list tools used]",
+     "Usage and technical information",
+     "To understand how the app is used and fix problems. Only if you allow analytics"
+    ],
+    [
      "Cloud hosting and IT providers",
      "Data stored on or passing through their systems",
      "To run the app securely"
     ],
     [
      "Government and law enforcement",
-     "Data a law or a lawful order requires",
+     "Data a law or a lawful order requires, including foreign guest reports to the FRRO or police",
      "To comply with law"
     ]
    ]
   },
   {
    "type": "paragraph",
-   "text": "Foreign nationals: Partners must report your stay to the authorities (Form C) using the details you provide at check-in."
+   "text": "Some of these providers may process data outside India. We make such transfers only as the DPDP Act and the Government's rules allow."
   },
   {
    "type": "paragraph",
@@ -206,11 +231,8 @@
    "text": "4. How long we keep it"
   },
   {
-   "type": "paragraph",
-   "text": "We keep personal data only while your account is active or a law requires it."
-  },
-  {
    "type": "table",
+   "caption": "We keep personal data only while your account is active or a law requires it.",
    "rows": [
     [
      "Data",
@@ -218,7 +240,11 @@
     ],
     [
      "Account, wishlist, search history, saved payment methods, notifications, support messages",
-     "Until you delete your account"
+     "Until you delete your account, or until we delete an inactive account (see below)"
+    ],
+    [
+     "Inactive accounts",
+     "If you do not use the app for [3] years, we will delete the account after telling you at least [15] days in advance, unless a law requires us to keep the data"
     ],
     [
      "One-time sign-in codes",
@@ -226,11 +252,15 @@
     ],
     [
      "Booking, payment, invoice and refund records",
-     "Up to 8 years, as required by tax and company law, without your profile"
+     "Up to 8 years, as required by tax and company law. These are kept against the booking ID and not your profile, except where an invoice must show your name"
+    ],
+    [
+     "Technical logs and traffic data",
+     "At least 1 year, as required by law, and then deleted"
     ],
     [
      "Reviews",
-     "Stay on the listing after you delete your account, shown as \"Triptriva guest\""
+     "Stay on the listing after you delete your account, shown as \"TripTriva guest\" with your name and profile photo removed. You can ask us to remove photos in a review"
     ],
     [
      "Data needed for a dispute, investigation or legal claim",
@@ -244,7 +274,7 @@
   },
   {
    "type": "paragraph",
-   "text": "We protect your data with encrypted connections (HTTPS), access controls and restricted staff access. Sign-in tokens on your phone are kept in the device's secure storage. No system is completely secure, so please keep your phone and sign-in codes private."
+   "text": "We protect your data with encrypted connections (HTTPS), access controls and restricted staff access. Sign-in tokens on your phone are kept in the device's secure storage. Service providers that process data for us do so under written contracts that require them to protect it. No system is completely secure, so please keep your phone and sign-in codes private."
   },
   {
    "type": "paragraph",
@@ -252,18 +282,19 @@
   },
   {
    "type": "paragraph",
-   "text": "Your data is stored on servers in [India / country of hosting — to confirm]. If a personal data breach affects you, we will tell you and the Data Protection Board of India as the DPDP Act requires."
+   "text": "Your data is stored on servers in [India / country of hosting — to confirm]."
+  },
+  {
+   "type": "paragraph",
+   "text": "If a personal data breach affects you, we will tell you without delay, and we will report it to the Data Protection Board of India as the DPDP Act and Rules require, including a detailed report within 72 hours of becoming aware of it."
   },
   {
    "type": "heading",
    "text": "6. Your rights"
   },
   {
-   "type": "paragraph",
-   "text": "Under the DPDP Act you can:"
-  },
-  {
    "type": "table",
+   "caption": "Under the DPDP Act you can:",
    "rows": [
     [
      "Right",
@@ -271,7 +302,7 @@
     ],
     [
      "Know what we hold and who we shared it with",
-     "Email the Grievance Officer; we reply within 30 days"
+     "Email the Grievance Officer; we reply within 15 days"
     ],
     [
      "Correct or update your data",
@@ -279,14 +310,18 @@
     ],
     [
      "Delete your account and personal data",
-     "Profile → Data Control & Privacy → Delete my account. Upcoming trips must be completed or cancelled first"
+     "Profile → Data Control & Privacy → Delete my account. Upcoming trips must be completed or cancelled first. We will still keep records the law requires (see section 4)"
     ],
     [
      "Withdraw consent",
-     "Delete your account, or turn off location and photo permissions in your phone settings. This does not affect processing already done"
+     "Profile → Data Control & Privacy → Withdraw consent [confirm in-app path], or turn off location, photo and analytics permissions in your settings. Withdrawing is as easy as giving consent. It does not affect processing already done, and some features may stop working"
     ],
     [
      "Nominate someone to act for you if you die or become incapacitated",
+     "Email the Grievance Officer"
+    ],
+    [
+     "Receive this Policy in English or another Eighth Schedule language",
      "Email the Grievance Officer"
     ],
     [
@@ -305,7 +340,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Children: You must be 18 or older to create an account. Minors may take part only on a booking made by a parent or guardian, who provides any details needed about them. We do not knowingly create accounts for children; if we learn of one, we delete it."
+   "text": "Children: You must be 18 or older to create an account. A minor may take part only in a booking made by a parent or lawful guardian. When you add a minor's details to a booking, you confirm that you are the minor's parent or lawful guardian and you consent to our processing those details to make and manage the booking. We use a child's data only for the booking and for safety and legal reporting. We do not track or monitor a child's behaviour or show them targeted advertising. If a person has a lawful guardian because of a disability, the guardian gives consent in the same way. We do not knowingly create accounts for children; if we learn of one, we delete it."
   },
   {
    "type": "paragraph",
@@ -313,11 +348,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Cookies and analytics: Our website may use essential cookies, and we may use basic analytics to understand how the app is used. We do not use them for third-party advertising."
+   "text": "Cookies and analytics: Our website may use essential cookies. We use analytics only if you allow it, and we do not use them for third-party advertising."
   },
   {
    "type": "paragraph",
-   "text": "Changes: We may update this Policy. We will tell you about material changes in the app or by email before they take effect."
+   "text": "Changes: We may update this Policy. We will tell you about material changes in the app or by email before they take effect, and ask for your consent again where the law requires it."
   },
   {
    "type": "heading",
@@ -325,11 +360,31 @@
   },
   {
    "type": "paragraph",
-   "text": "Grievance Officer: [Name], [Designation], grievance@triptriva.com, [Phone]. We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
+   "text": "Grievance Officer: Gopal P A, (Director), email:grievance@triptriva.com,"
   },
   {
    "type": "paragraph",
-   "text": "TripTriva Private Limited, Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524. Email: [Official Support Email] | Phone: [Official Support Number]"
+   "text": "Phone : 8075298116"
+  },
+  {
+   "type": "paragraph",
+   "text": "We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva Private Limited, Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
+  },
+  {
+   "type": "paragraph",
+   "text": "CIN: U79110KL2026PTC106204"
+  },
+  {
+   "type": "paragraph",
+   "text": "Email: support.triptriva@gmail.com"
+  },
+  {
+   "type": "paragraph",
+   "text": "Phone: 9778174899"
   },
   {
    "type": "paragraph",

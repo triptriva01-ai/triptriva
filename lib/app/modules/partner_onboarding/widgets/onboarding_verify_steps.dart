@@ -305,7 +305,6 @@ class PhoneEntryStep extends StatelessWidget {
         Obx(() {
           final sent = controller.isOtpSent.value;
           final error = controller.otpError.value;
-          final devCode = controller.otpDevCode.value;
           final wait = controller.secondsUntilResend.value;
           final busy =
               controller.isSendingOtp.value || controller.isVerifyingOtp.value;
@@ -348,12 +347,7 @@ class PhoneEntryStep extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        devCode == null ? '' : 'Dev code: $devCode',
-                        style: PartnerStyle.rowCaption,
-                      ),
-                    ),
+                    const Spacer(),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: controller.canSendOtp

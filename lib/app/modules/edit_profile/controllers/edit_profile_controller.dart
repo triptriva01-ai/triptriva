@@ -191,21 +191,15 @@ class EditProfileController extends GetxController {
 
   /// Null when the user backs out of the code dialog.
   Future<User?> _confirmEmail(String email) async {
-    final sent = await _usersService.requestEmailCode(email);
-    final code = await showVerifyCodeDialog(
-      destination: email,
-      devCode: sent['devCode'] as String?,
-    );
+    await _usersService.requestEmailCode(email);
+    final code = await showVerifyCodeDialog(destination: email);
     if (code == null) return null;
     return _usersService.confirmEmail(email: email, code: code);
   }
 
   Future<User?> _confirmPhone(String phone) async {
-    final sent = await _authService.requestPhoneOtp(phone);
-    final code = await showVerifyCodeDialog(
-      destination: phone,
-      devCode: sent['devCode'] as String?,
-    );
+    await _authService.requestPhoneOtp(phone);
+    final code = await showVerifyCodeDialog(destination: phone);
     if (code == null) return null;
     return _authService.verifyPhone(phone: phone, code: code);
   }

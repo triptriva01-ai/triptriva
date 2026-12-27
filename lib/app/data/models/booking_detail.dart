@@ -168,6 +168,13 @@ class BookingDetail {
     final base = money('basePrice');
     final discounted = money('discountedPrice');
     final coupon = money('couponDiscount');
+    final fee = money('bookingFee');
+    // All GST in one line (on the service, plus on the stay for
+    // accommodation). Older servers send only serviceFeeGst.
+    final commissionGst = pricing.containsKey('gst')
+        ? money('gst')
+        : money('serviceFeeGst');
+    final saved = (base - discounted) + coupon;
     final finalAmount = BillLine._toDouble(pricing['finalAmount']);
     final method = '${payment['method'] ?? ''}';
 
@@ -188,18 +195,20 @@ class BookingDetail {
                 amount: base - discounted,
                 isDeduction: true,
               ),
+            if (commissionGst > 0)
+              BillLine(
+                label: 'GST',
+                amount: commissionGst,
+              ),
+            if (fee > 0) BillLine(label: 'Booking fee', amount: fee),
             if (coupon > 0)
               BillLine(
                 label: 'Coupon ${pricing['couponCode'] ?? ''}'.trim(),
                 amount: coupon,
                 isDeduction: true,
               ),
-            if (base - (finalAmount ?? discounted) > 0)
-              BillLine(
-                label: 'You have saved',
-                amount: base - (finalAmount ?? discounted),
-                isSaving: true,
-              ),
+            if (saved > 0)
+              BillLine(label: 'You have saved', amount: saved, isSaving: true),
           ];
 
     return BookingDetail(

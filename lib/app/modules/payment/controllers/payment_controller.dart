@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -162,7 +163,8 @@ class PaymentController extends GetxController {
 
       final result = switch (provider) {
         'razorpay' => await _openRazorpay(order.cast<String, dynamic>()),
-        'sandbox' => await _sandboxCheckout(orderId),
+        // Development servers only; a store build never fakes a payment.
+        'sandbox' when !kReleaseMode => await _sandboxCheckout(orderId),
         _ => throw const ApiException(message: PaymentStrings.gatewayMissing),
       };
 

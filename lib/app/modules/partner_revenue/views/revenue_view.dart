@@ -274,8 +274,9 @@ class _ChartCard extends StatelessWidget {
               onRange: controller.selectCurveRange,
               ranges: RevenueController.curveRanges,
               description:
-                  'What guests paid for your listings each day, after '
-                  'refunds. Your payout is this minus commission and tax.',
+                  'What you earned from your listings each day, at your own '
+                  'prices, after refunds. Your payout is this minus TCS if '
+                  'you are GST-registered.',
             ),
           ),
         ],

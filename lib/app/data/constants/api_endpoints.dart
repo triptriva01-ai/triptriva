@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 /// Central registry of every backend endpoint used by the TripTrivia app.
 ///
 /// Paths are sourced from `Backend_APIs.xlsx`. Parameterised routes (those that
@@ -37,11 +39,16 @@ abstract final class ApiConfig {
   /// refuses plain http) and anything released. Empty means local development.
   static const String _baseUrlOverride = String.fromEnvironment('API_BASE_URL');
 
-  /// The API serves plain HTTP in development, so Android needs
-  /// `usesCleartextTraffic` (already set in AndroidManifest.xml).
+  /// The production API. Store builds use it unless API_BASE_URL says otherwise.
+  static const String productionBaseUrl = 'https://api.triptriva.com';
+
+  /// Debug builds default to the local dev server over plain HTTP (allowed by
+  /// the debug-only AndroidManifest.xml); release builds never do.
   static String get baseUrl {
     final override = _baseUrlOverride.trim();
-    if (override.isEmpty) return 'http://$host:$port';
+    if (override.isEmpty) {
+      return kReleaseMode ? productionBaseUrl : 'http://$host:$port';
+    }
     return override.endsWith('/')
         ? override.substring(0, override.length - 1)
         : override;
@@ -198,6 +205,9 @@ abstract final class ProfileEndpoints {
   static const String partnerRegister = '/api/partners/register';
   static const String deletionCheck = '/api/users/me/deletion-check';
   static const String me = '/api/users/me';
+
+  /// POST `{side, version}` — the account agreed to the terms and privacy policy.
+  static const String consents = '/api/users/me/consents';
 }
 
 /// Notifications page — `Notifications` sheet (Page 8).

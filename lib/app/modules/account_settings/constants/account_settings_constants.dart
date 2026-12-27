@@ -44,13 +44,21 @@ class AppLanguage {
 
 /// A support phone line shown on the Customer Support page.
 class SupportLine {
-  const SupportLine({required this.label, required this.phone});
+  const SupportLine({
+    required this.label,
+    required this.phone,
+    this.display = '',
+  });
 
   final String label;
 
-  /// Empty until the support team's number is configured; the button then
-  /// explains the line is not available rather than dialling nothing.
+  /// What the dialler is given, with the country code (e.g. +918075298116).
+  /// Empty if a line isn't set up: the button then explains the line is not
+  /// available rather than dialling nothing.
   final String phone;
+
+  /// The number as shown under the label, e.g. "+91 80752 98116".
+  final String display;
 }
 
 abstract final class AccountSettingsConfig {
@@ -62,10 +70,19 @@ abstract final class AccountSettingsConfig {
 
   static const defaultLanguageCode = 'en';
 
-  // TODO(support): fill in the support team's numbers before release.
+  /// TripTriva's customer care numbers (also in the Terms and privacy
+  /// policies).
   static const supportLines = [
-    SupportLine(label: 'Customer Support 1', phone: ''),
-    SupportLine(label: 'Customer Support 2', phone: ''),
+    SupportLine(
+      label: 'Customer Support 1',
+      phone: '+918075298116',
+      display: '+91 80752 98116',
+    ),
+    SupportLine(
+      label: 'Customer Support 2',
+      phone: '+919778174899',
+      display: '+91 97781 74899',
+    ),
   ];
 }
 

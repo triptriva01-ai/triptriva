@@ -60,6 +60,10 @@ class AdminBookingDetail {
     required this.listingDiscount,
     required this.couponCode,
     required this.couponDiscount,
+    this.bookingFee = 0,
+    this.serviceFee = 0,
+    this.serviceFeeGst = 0,
+    this.stayGst = 0,
     required this.finalAmount,
     required this.paymentMethod,
     required this.paymentProvider,
@@ -111,6 +115,10 @@ class AdminBookingDetail {
       listingDiscount: _num(pricing['listingDiscount']),
       couponCode: _text(pricing['couponCode']),
       couponDiscount: _num(pricing['couponDiscount']),
+      bookingFee: _num(pricing['bookingFee']),
+      serviceFee: _num(pricing['serviceFee']),
+      serviceFeeGst: _num(pricing['serviceFeeGst']),
+      stayGst: _num(pricing['stayGst']),
       finalAmount: _num(pricing['finalAmount']),
       paymentMethod: _text(payment['method']),
       paymentProvider: _text(payment['provider']),
@@ -179,6 +187,17 @@ class AdminBookingDetail {
   final double listingDiscount;
   final String couponCode;
   final double couponDiscount;
+
+  /// Booking fee the guest paid on top (0 under the current pricing).
+  final double bookingFee;
+
+  /// TripTriva's commission (already inside the prices) and the GST on it
+  /// (added on top).
+  final double serviceFee;
+  final double serviceFeeGst;
+
+  /// GST on the accommodation (stays, overnight houseboats), kept by TripTriva.
+  final double stayGst;
   final double finalAmount;
 
   final String paymentMethod;

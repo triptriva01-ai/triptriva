@@ -8,6 +8,7 @@ import '../../../data/services/app_mode.dart';
 import '../../../data/services/apple_auth_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/google_auth_service.dart';
+import '../../../data/services/legal_consent.dart';
 import '../../../modules/otp_verification/controllers/otp_controller.dart';
 import '../../../routes/admin_guard.dart';
 import '../../../routes/app_pages.dart';
@@ -29,6 +30,32 @@ class SignInController extends GetxController {
   final isAppleLoading = false.obs;
   final isSubmitting = false.obs;
 
+  /// The "I agree to the Terms & Conditions and Privacy Policy" box. Every
+  /// way of signing in waits for it. Remembered on the phone per side
+  /// (LegalConsent), so it starts ticked for a side already agreed to.
+  late final acceptedTerms = LegalConsent.hasAccepted(side).obs;
+
+  void toggleTerms([bool? value]) {
+    acceptedTerms.value = value ?? !acceptedTerms.value;
+    LegalConsent.set(side, acceptedTerms.value);
+  }
+
+  /// True when the box is ticked; otherwise says why nothing happened.
+  bool _checkTerms() {
+    if (acceptedTerms.value) {
+      return true;
+    }
+    Get.snackbar(
+      SignInStrings.acceptTermsTitle,
+      isPartner
+          ? SignInStrings.acceptPartnerTermsMessage
+          : SignInStrings.acceptTermsMessage,
+      duration: SignInDurations.snackbar,
+      snackPosition: SnackPosition.BOTTOM,
+    );
+    return false;
+  }
+
   /// Traveller or partner login. Starts on the side last used, so a partner
   /// who signed out comes back to the partner login.
   AppSide get side => AppMode.side.value;
@@ -36,7 +63,12 @@ class SignInController extends GetxController {
 
   /// The switch on the login screen. Saved straight away: whichever side
   /// someone signs in on is where the app opens from then on.
-  void chooseSide(AppSide value) => AppMode.set(value);
+  /// Partners agree to different documents, so the box shows whether this
+  /// side has been agreed to.
+  void chooseSide(AppSide value) {
+    acceptedTerms.value = LegalConsent.hasAccepted(value);
+    AppMode.set(value);
+  }
 
   bool get canContinue {
     final value = identifier.value.trim();
@@ -51,6 +83,9 @@ class SignInController extends GetxController {
 
   /// Requests a one-time code, then hands off to the verification screen.
   Future<void> submit() async {
+    if (!_checkTerms()) {
+      return;
+    }
     if (!canContinue) {
       Get.snackbar(
         SignInStrings.invalidIdentifierTitle,
@@ -76,7 +111,6 @@ class SignInController extends GetxController {
           identifier: value,
           resendAfterSeconds:
               (result['resendAfterSeconds'] as num?)?.toInt() ?? 60,
-          devCode: result['devCode'] as String?,
         ),
       );
     } on ApiException catch (error) {
@@ -95,6 +129,9 @@ class SignInController extends GetxController {
   /// Google sign-in: get an ID token from Google, hand it to our backend, and
   /// store the session it returns.
   Future<void> signInWithGoogle() async {
+    if (!_checkTerms()) {
+      return;
+    }
     if (!GoogleAuthConfig.isConfigured) {
       _error(SignInStrings.googleNotConfigured);
       return;
@@ -140,6 +177,9 @@ class SignInController extends GetxController {
   /// Apple sign-in: same hand-off as Google, plus the nonce and the name
   /// Apple shares on the first sign-in only.
   Future<void> signInWithApple() async {
+    if (!_checkTerms()) {
+      return;
+    }
     if (!AppleAuthService.isSupported) {
       _error(SignInStrings.appleUnsupported);
       return;

@@ -50,7 +50,6 @@ class OtpView extends GetView<OtpController> {
                         _VerifyButton(controller: controller),
                         const SizedBox(height: OtpSizes.buttonToResend),
                         _ResendRow(controller: controller),
-                        const _DevCodeHint(),
                       ],
                     ),
                   ),
@@ -169,29 +168,3 @@ class _ResendRow extends StatelessWidget {
   }
 }
 
-/// Visible only while the server is configured to return codes for local
-/// testing, so the flow can be exercised without an SMS provider.
-class _DevCodeHint extends StatelessWidget {
-  const _DevCodeHint();
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<OtpController>();
-
-    return Obx(() {
-      final code = controller.devCode.value;
-      if (code == null || code.isEmpty) {
-        return const SizedBox.shrink();
-      }
-
-      return Padding(
-        padding: const EdgeInsets.only(top: OtpSizes.titleToSubtitle),
-        child: Text(
-          OtpStrings.devCode(code),
-          textAlign: TextAlign.center,
-          style: OtpStyle.devCode,
-        ),
-      );
-    });
-  }
-}

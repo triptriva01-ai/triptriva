@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../data/services/app_mode.dart';
+import '../data/services/legal_consent.dart';
 import '../data/services/listing_links.dart';
 import '../data/services/push_notifications.dart';
 import '../data/services/welcome_tour.dart';
@@ -18,6 +19,10 @@ import 'app_pages.dart';
 /// Not `await Get.offAllNamed(...)`: that future only completes when the new
 /// screen is closed, so anything after it would never run.
 Future<void> goToLanding(String route, {bool afterSignIn = false}) async {
+  // The account's record that it agreed to this side's terms and privacy
+  // policy (ticked on the login screen). Not awaited: it mustn't hold up
+  // the next screen.
+  if (afterSignIn) LegalConsent.recordForAccount(AppMode.side.value);
   if (afterSignIn &&
       !AdminSession.isAdmin &&
       !WelcomeTour.hasSeen(AppMode.side.value)) {

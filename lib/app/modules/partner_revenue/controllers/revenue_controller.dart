@@ -71,8 +71,8 @@ class RevenueController extends GetxController {
   }
 
   /// Totals from /me/revenue; the chart is this year's split by listing; the
-  /// list is the latest paid bookings (amounts are what the guest paid, not a
-  /// payout — no platform commission is defined yet).
+  /// list is the latest paid bookings (amounts are the partner's own price;
+  /// commission and GST are paid by the guest on top).
   Future<void> loadRevenue() async {
     isLoading.value = true;
     try {

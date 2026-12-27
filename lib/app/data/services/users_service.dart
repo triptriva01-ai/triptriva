@@ -85,7 +85,7 @@ class UsersService extends GetxService {
   }
 
   /// POST /api/auth/email/otp — emails a code to the new address.
-  /// Returns `{expiresInSeconds, resendAfterSeconds, devCode?}`.
+  /// Returns `{expiresInSeconds, resendAfterSeconds}`.
   Future<Map<String, dynamic>> requestEmailCode(String email) async {
     final data = await _api.postRequest(
       AuthEndpoints.emailOtp,

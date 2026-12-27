@@ -1,13 +1,17 @@
 {
- "title": "TripTriva - Partner Privacy Policy",
+ "title": "TripTriva — Partner Privacy Policy",
  "blocks": [
   {
    "type": "paragraph",
-   "text": "This Privacy Policy explains what personal data TripTriva collects from Partners — tourism businesses, activity operators, property owners, guides and their representatives — how it is used and shared, and the rights Partners have. It also sets out how Partners must handle the guest data they receive. It is issued under the Digital Personal Data Protection Act, 2023 (\"DPDP Act\") and should be read with the Partner Terms & Conditions."
+   "text": "Version 1.0  |  Effective Date: [Date]  |  Available in English and Malayalam"
   },
   {
    "type": "paragraph",
-   "text": "TripTriva Private Limited (\"TripTriva\", \"we\", \"us\") is the Data Fiduciary for Partners' personal data."
+   "text": "This Privacy Policy explains what personal data TripTriva collects from Partners — the people and businesses who list stays and activities on TripTriva — why, who it is shared with, and the rights you have over it. It is issued under the Digital Personal Data Protection Act, 2023 (\"DPDP Act\"), the Digital Personal Data Protection Rules, 2025, and the Information Technology Act, 2000 and its rules. It applies to the Partner features of the TripTriva app, website and related services (\"Services\"), and should be read with the Partner Terms & Conditions."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva Private Limited (\"TripTriva\", \"we\", \"us\") is the Data Fiduciary for your personal data."
   },
   {
    "type": "paragraph",
@@ -15,7 +19,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524"
+   "text": "Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
   },
   {
    "type": "paragraph",
@@ -23,100 +27,198 @@
   },
   {
    "type": "paragraph",
-   "text": "By registering as a Partner or using Partner Services, you consent to the processing described here. If you give us details of your staff or representatives, you confirm they have agreed to this."
+   "text": "When you apply to become a Partner, we will ask you to accept this Policy by ticking a box. Uploading a photo of an identity document or a licence needs a separate consent, which we ask for on that screen. Location, photos and analytics are optional and are asked separately. You can withdraw your consent at any time (see section 6). You may also ask for this Policy in English or in any language listed in the Eighth Schedule of the Constitution of India."
+  },
+  {
+   "type": "paragraph",
+   "text": "When you use TripTriva as a traveller — searching, booking and paying for your own trips — the User Privacy Policy covers that. This Policy covers what you give us as a Partner, and how you must handle the guest data you receive through TripTriva (section 7)."
   },
   {
    "type": "heading",
-   "text": "1. Personal data we collect from Partners"
+   "text": "1. Personal data we collect"
+  },
+  {
+   "type": "paragraph",
+   "text": "We collect only what we need to review your application, publish your listings and pay you."
   },
   {
    "type": "table",
    "rows": [
     [
      "Type",
-     "What it includes"
+     "What it includes",
+     "Where it comes from"
     ],
     [
      "Account",
-     "Name, email address, mobile number, profile photo, preferred language, sign-in details (OTP, Google or Apple)"
+     "Name, email address, mobile number, profile photo, preferred language",
+     "You, when you sign up or edit your profile"
     ],
     [
-     "Business and contact",
-     "Business name, contact person, phone, email, address, city, state, PIN code, map location of the business"
+     "Sign-in",
+     "One-time codes (OTP); your Google or Apple account name and email if you use those",
+     "You, Google, Apple"
     ],
     [
-     "Identity and licence documents",
-     "Identity proof (driving licence, PAN card, passport or voter ID), licences, permits and registration details you upload or declare"
+     "Business details",
+     "Business or trade name, the kinds of listings you offer, contact person's name, phone number and email, business address, city, state and PIN code, and a short description",
+     "You, in the Partner application"
     ],
     [
-     "Payout details",
-     "Bank account holder name, account number, IFSC, bank name, or UPI ID; the account holder's name as your bank reports it, and the result and date of the bank verification"
+     "PAN",
+     "Your PAN and the name registered against it. We check your PAN, name and date of birth with the Income Tax Department, but we keep only the result of that check, not your date of birth",
+     "You, and the Income Tax Department through our verification provider"
+    ],
+    [
+     "Aadhaar",
+     "If you choose to verify with Aadhaar: only the last 4 digits and your name, shared by you through DigiLocker. We never receive or keep your full Aadhaar number, a copy of your Aadhaar, your photo, address or date of birth",
+     "You, through DigiLocker and our verification provider"
+    ],
+    [
+     "Identity document",
+     "If you choose not to use Aadhaar: a photo of your driving licence, passport or voter ID",
+     "You, with your separate consent"
+    ],
+    [
+     "Licences and registrations",
+     "A photo of the licence or registration for your stay or activity [list documents required, e.g. tourism department registration], if you hold one",
+     "You, with your separate consent"
+    ],
+    [
+     "Staff and guide details",
+     "Names, certificates or licences of guides, instructors or other staff, if you give them to us",
+     "You. You must have each person's consent (see section 7)"
+    ],
+    [
+     "GST",
+     "Whether you are registered under GST, your GSTIN and state of registration, and a record of changes to these",
+     "You"
+    ],
+    [
+     "Payout account",
+     "Account holder name, account number, IFSC and bank name, or your UPI ID; the name your bank holds for the account, confirmed by a ₹1 test deposit",
+     "You, and your bank through our payout provider"
     ],
     [
      "Listings",
-     "Descriptions, photos, prices, availability, slots, capacity, facilities, house rules, cancellation policy"
+     "Titles, descriptions, photos, prices, availability, time slots, amenities, house rules or policies, and location. Listings are public once approved; for stays that are also your home, only an approximate location is shown until a booking is confirmed",
+     "You"
     ],
     [
-     "Bookings and payouts",
-     "Bookings received, check-ins, cancellations, refunds, payout amounts, transfer references, tax deductions"
+     "Bookings and earnings",
+     "Bookings and cancellations for your listings, what guests paid, commission, GST on commission, tax deducted or collected at source, advances, balances, adjustments, payout status and bank references (UTR)",
+     "Created when guests book and when we pay you"
     ],
     [
-     "Communications",
-     "Messages to TripTriva support, notifications, and records of complaints about your listings"
+     "Reviews",
+     "Ratings and reviews guests leave on your listings",
+     "Guests"
+    ],
+    [
+     "Location",
+     "Your device location, only while the app is open and only if you allow it",
+     "Your device"
+    ],
+    [
+     "Photos",
+     "Pictures you choose or take for your listings, profile, identity document or licence",
+     "Your device, with your permission"
+    ],
+    [
+     "Support",
+     "Messages you send to Customer Support or the Grievance Officer",
+     "You"
     ],
     [
      "Device",
-     "Device and app version, push notification token, technical logs, and location if you allow it to pin your business"
+     "Device and app version, push notification token, and technical logs",
+     "Your device"
     ]
    ]
   },
   {
    "type": "paragraph",
-   "text": "We do not accept Aadhaar. Identity and licence documents are collected only with your explicit consent, stored privately with no public link, opened only by authorised TripTriva staff to verify you, and every view is logged. We do not ask for passwords, PINs or OTPs for your bank account."
+   "text": "We do not collect health, religion, caste or biometric data, or your bank passwords, PINs or bank OTPs. We do not keep a copy of your Aadhaar or your full Aadhaar number. Identity documents and licences are collected only to verify you and your business."
   },
   {
    "type": "heading",
-   "text": "2. How we use it"
+   "text": "2. How we use your data"
   },
   {
    "type": "paragraph",
-   "text": "We use Partner data, on the basis of consent or a legitimate use the DPDP Act allows, to:"
+   "text": "We process your personal data with your consent, or for a legitimate use the DPDP Act allows (such as meeting a legal duty). We use it to:"
   },
   {
    "type": "paragraph",
-   "text": "• Review your application and documents, and approve, restrict or remove listings."
+   "text": "• Create and secure your account, and sign you in."
   },
   {
    "type": "paragraph",
-   "text": "• Publish your listings and business details to Users."
+   "text": "• Review your Partner application and verify your identity, business, licence and GST status."
   },
   {
    "type": "paragraph",
-   "text": "• Manage bookings, check-ins, cancellations and refunds."
+   "text": "• Publish your listings and show them to travellers."
   },
   {
    "type": "paragraph",
-   "text": "• Calculate and send payouts, recover amounts owed, and keep tax and accounting records."
+   "text": "• Send you bookings, cancellations and the guest details you need to host them."
   },
   {
    "type": "paragraph",
-   "text": "• Verify your payout account with your bank before we pay into it. Our team sends ₹1 to the account or UPI ID from TripTriva's bank, and your bank shows us the account holder's name, usually within 1 working day. We check that the name matches your name or your business name on your partner application, so your earnings only go to you. You may try up to 5 times a day."
+   "text": "• Give a guest your contact name and phone number from 24 hours before their trip, so they can reach you."
   },
   {
    "type": "paragraph",
-   "text": "• Contact you about bookings, payouts, policy changes and complaints."
+   "text": "• Verify your payout account and pay you your advance and balance by bank or UPI transfer."
   },
   {
    "type": "paragraph",
-   "text": "• Prevent fraud and misuse, investigate complaints, and meet legal and regulatory duties."
+   "text": "• Work out commission and taxes, deduct or collect tax where the law requires, issue statements and invoices, and file returns, including those that show your GSTIN and PAN."
   },
   {
    "type": "paragraph",
-   "text": "We do not sell Partner data."
+   "text": "• Answer your support requests and grievances, and resolve disputes with guests."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Prevent fraud, fake listings, misuse and unauthorised access."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Keep tax, accounting and legal records, and respond to lawful requests from authorities."
+  },
+  {
+   "type": "paragraph",
+   "text": "• Improve the app using usage information, if you have allowed analytics."
+  },
+  {
+   "type": "paragraph",
+   "text": "We do not sell your personal data. We do not use it for third-party advertising. Your PAN, Aadhaar details, identity documents and payout account are never shown to travellers."
+  },
+  {
+   "type": "paragraph",
+   "text": "Tax and compliance"
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva will comply with all tax laws and other laws, rules, regulations, notifications, orders and provisions issued by the Government of India, the Government of Kerala or any authority, as they apply and are amended from time to time. This includes GST, tax deducted or collected at source, income tax, guest-reporting requirements (such as Form C) and any registration, licensing or reporting rule that applies to a stay or activity."
+  },
+  {
+   "type": "paragraph",
+   "text": "Partners, and everyone else who uses the Services, are bound to comply with these laws and provisions. You must give us the information and documents we need to comply (such as your PAN, GSTIN and bank details), keep them accurate and up to date, and follow any new requirement we notify to you."
+  },
+  {
+   "type": "paragraph",
+   "text": "To comply, TripTriva may deduct or collect tax from your payouts, report your data to tax and other authorities, and change how we handle data, payouts or listings, giving notice where practicable. If a Partner does not comply, we may hold payouts, pause or remove listings, or close the account, as the Partner Terms allow."
   },
   {
    "type": "heading",
    "text": "3. Who we share it with"
+  },
+  {
+   "type": "paragraph",
+   "text": "We share personal data only as needed to deliver the Services, and each recipient may use it only for that purpose."
   },
   {
    "type": "table",
@@ -127,136 +229,270 @@
      "Why"
     ],
     [
-     "Users who view or book your listing",
-     "Business name, listing details, photos, location, and the contact number needed for the booking",
-     "To find, book and reach you"
+     "Travellers",
+     "Your listings, business name, photos, location, prices and ratings (public); for a confirmed booking, the booking details, the exact address, and your contact name and phone number from 24 hours before the trip",
+     "So travellers can choose, book and reach you"
     ],
     [
-     "Our bank and payment providers (such as Razorpay)",
-     "Payout details (account holder name, account number and IFSC, or UPI ID) and transfer amounts",
-     "To verify your account with a ₹1 test deposit, pay you, and process refunds"
+     "Verification provider (Cashfree)",
+     "Your PAN, name and date of birth for the PAN check; your DigiLocker consent for Aadhaar; your bank account or UPI ID for the ₹1 test deposit",
+     "To verify your identity and that the payout account is yours"
     ],
     [
-     "SMS, email, maps and cloud hosting providers",
-     "Data needed for their service",
-     "To run the platform"
+     "Payout provider (Cashfree Payouts)",
+     "Your name, bank account and IFSC or UPI ID, email, phone number and the amount",
+     "To send your payouts"
     ],
     [
-     "Tax authorities",
-     "Payout and tax-deduction details",
-     "Where tax law requires it"
+     "Payment provider (Razorpay)",
+     "Booking amounts and references. It does not receive your payout account",
+     "To take guest payments and send refunds"
     ],
     [
-     "Government, regulators and law enforcement",
-     "Licence, registration, business and booking details",
-     "When a law, an authority's direction or a lawful order requires it"
+     "Tax authorities (GST Network, Income Tax Department)",
+     "Your GSTIN, PAN and the value of bookings, commission and tax deducted or collected, as the law requires",
+     "To file returns and meet tax law"
+    ],
+    [
+     "Sign-in providers (Google, Apple)",
+     "Only what is needed to confirm your sign-in",
+     "If you choose to sign in with them"
+    ],
+    [
+     "Maps and location services (Google)",
+     "Search text and listing locations",
+     "To place your listings on the map and show directions"
+    ],
+    [
+     "SMS and email providers",
+     "Your phone number or email address and the message",
+     "To send one-time codes, booking and payout messages"
+    ],
+    [
+     "Push notification services (Google, Apple)",
+     "Your device notification token and the message",
+     "To send you booking, payout and app notifications"
+    ],
+    [
+     "Analytics and crash reporting [list tools used]",
+     "Usage and technical information",
+     "To understand how the app is used and fix problems. Only if you allow analytics"
+    ],
+    [
+     "Cloud hosting and IT providers",
+     "Data stored on or passing through their systems",
+     "To run the app securely"
+    ],
+    [
+     "Government and law enforcement",
+     "Data a law or a lawful order requires",
+     "To comply with law"
     ]
    ]
   },
   {
    "type": "paragraph",
-   "text": "Your identity documents and bank details are never shown to Users."
+   "text": "Some of these providers may process data outside India. We make such transfers only as the DPDP Act and the Government's rules allow."
+  },
+  {
+   "type": "paragraph",
+   "text": "If TripTriva is merged, acquired or restructured, your data may pass to the new owner under this Policy."
   },
   {
    "type": "heading",
-   "text": "4. Guest data you receive"
-  },
-  {
-   "type": "paragraph",
-   "text": "For each booking you receive the guest's name, phone number, booking details and number of guests. You must:"
-  },
-  {
-   "type": "paragraph",
-   "text": "• Use it only to deliver that booking and meet legal duties."
-  },
-  {
-   "type": "paragraph",
-   "text": "• Not market to guests, sell, share or publish their details without their consent."
-  },
-  {
-   "type": "paragraph",
-   "text": "• Keep it secure, and limit access to staff who need it."
-  },
-  {
-   "type": "paragraph",
-   "text": "• Keep guest ID records as the law requires, and for foreign nationals submit Form C / Form III through the FRRO portal within 24 hours of arrival."
-  },
-  {
-   "type": "paragraph",
-   "text": "• Delete guest details you no longer need, once your legal record-keeping period ends."
-  },
-  {
-   "type": "paragraph",
-   "text": "• Tell TripTriva within 24 hours of any loss, leak or misuse of guest data."
-  },
-  {
-   "type": "paragraph",
-   "text": "Misuse of guest data may lead to suspension or removal under the Partner Terms."
-  },
-  {
-   "type": "heading",
-   "text": "5. How long we keep it"
+   "text": "4. How long we keep it"
   },
   {
    "type": "table",
+   "caption": "We keep personal data only while your Partner account is active or a law requires it.",
    "rows": [
     [
      "Data",
      "Kept for"
     ],
     [
-     "Account, business profile, listings, payout details, identity and licence documents",
-     "Until you delete your account; documents are deleted with it"
+     "Account, business details, listings, payout account, notifications, support messages",
+     "Until you close your Partner account, or until we delete an inactive account (see below)"
     ],
     [
-     "Bank verification result (name the bank reported, date, verification reference)",
-     "With your payout details: replaced when you change your account, deleted with your account. A record of verification attempts is kept for 24 hours to enforce the daily limit."
+     "Inactive accounts",
+     "If you do not use the app for [3] years and have no bookings or money owed, we will delete the account after telling you at least [15] days in advance, unless a law requires us to keep the data"
     ],
     [
-     "Payout, commission, tax-deduction, booking and refund records",
+     "One-time sign-in codes",
+     "A few minutes"
+    ],
+    [
+     "Identity document photos",
+     "Deleted within [30] days after verification is complete. We keep only the result of the check"
+    ],
+    [
+     "Licence and registration photos",
+     "For as long as your listing is live, then deleted within [90] days of the account closing, unless needed for a dispute or legal claim"
+    ],
+    [
+     "PAN, Aadhaar last 4 digits and name, GSTIN and verification results",
+     "While you are a Partner, and then as long as tax law requires for the records that use them (up to 8 years)"
+    ],
+    [
+     "Booking, payout, commission, tax and invoice records",
      "Up to 8 years, as required by tax and company law"
     ],
     [
-     "Records of complaints, investigations or an authority's direction",
-     "Until resolved, or as long as the law requires"
+     "Technical logs and traffic data",
+     "At least 1 year, as required by law, and then deleted"
+    ],
+    [
+     "Reviews of your listings",
+     "Removed when the listing is removed"
+    ],
+    [
+     "Data needed for a dispute, investigation or legal claim",
+     "Until it is resolved"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "5. Security and storage"
+  },
+  {
+   "type": "paragraph",
+   "text": "We protect your data with encrypted connections (HTTPS), access controls and restricted staff access. Sign-in tokens on your phone are kept in the device's secure storage. Service providers that process data for us do so under written contracts that require them to protect it. No system is completely secure, so please keep your phone and sign-in codes private."
+  },
+  {
+   "type": "paragraph",
+   "text": "Identity document and licence photos are seen only by the staff who review Partner applications. Your full bank account number and PAN are shown only to you and to the staff who handle verification, payouts and tax. Changes to your payout account or GST details are verified again before we use them."
+  },
+  {
+   "type": "paragraph",
+   "text": "Your data is stored on servers in [India / country of hosting — to confirm]."
+  },
+  {
+   "type": "paragraph",
+   "text": "If a personal data breach affects you, we will tell you without delay, and we will report it to the Data Protection Board of India as the DPDP Act and Rules require, including a detailed report within 72 hours of becoming aware of it."
+  },
+  {
+   "type": "heading",
+   "text": "6. Your rights"
+  },
+  {
+   "type": "table",
+   "caption": "Under the DPDP Act you can:",
+   "rows": [
+    [
+     "Right",
+     "How to use it"
+    ],
+    [
+     "Know what we hold and who we shared it with",
+     "Email the Grievance Officer; we reply within 15 days"
+    ],
+    [
+     "Correct or update your data",
+     "Profile → Edit profile for your business details, or Profile → Payouts & bank details for your GST status and payout account, or email the Grievance Officer. Changes to your payout account or GSTIN are verified before we use them"
+    ],
+    [
+     "Delete your account and personal data",
+     "Profile → Data Control & Privacy → Delete my account. Upcoming bookings must be completed or cancelled, and any money owed to you or by you settled, first. We will still keep records the law requires (see section 4)"
+    ],
+    [
+     "Withdraw consent",
+     "Profile → Data Control & Privacy → Withdraw consent [confirm in-app path], or turn off location, camera, photo and analytics permissions in your settings. Withdrawing is as easy as giving consent. It does not affect processing already done. Without verification and a payout account we cannot keep your listings live or pay you"
+    ],
+    [
+     "Nominate someone to act for you if you die or become incapacitated",
+     "Email the Grievance Officer"
+    ],
+    [
+     "Receive this Policy in English or another Eighth Schedule language",
+     "Email the Grievance Officer"
+    ],
+    [
+     "Raise a grievance",
+     "Contact the Grievance Officer (section 8)"
     ]
    ]
   },
   {
    "type": "paragraph",
-   "text": "You can delete your Partner account in the app (Profile → Data Control & Privacy → Delete my account) once no guest bookings are upcoming and all payouts are settled. Your listings are removed from the app when the account is deleted."
+   "text": "If you are not satisfied with our response, you may complain to the Data Protection Board of India."
   },
   {
    "type": "heading",
-   "text": "6. Security"
+   "text": "7. Guest data, permissions and changes"
   },
   {
    "type": "paragraph",
-   "text": "We use encrypted connections (HTTPS), access controls and restricted staff access. Your bank account number is shown masked everywhere except where needed to send a payout. If a personal data breach affects you, we will tell you and the Data Protection Board of India as the DPDP Act requires. Your data is stored on servers in [India / country of hosting — to confirm]."
+   "text": "Guest data you receive: For each booking we share the guest's name, phone number, booking details and number of guests, and for foreign nationals the identity details needed for guest reporting. As a Partner you handle this data as a Data Fiduciary in your own right, so you must:"
+  },
+  {
+   "type": "paragraph",
+   "text": "• use it only to host that booking and to meet legal duties such as Form C reporting to the FRRO;"
+  },
+  {
+   "type": "paragraph",
+   "text": "• not use it for marketing, or share it with anyone else except as the law requires;"
+  },
+  {
+   "type": "paragraph",
+   "text": "• let only the staff who need it see it, and keep it secure;"
+  },
+  {
+   "type": "paragraph",
+   "text": "• delete it within 90 days after the guest checks out, except records that the law requires you to keep; and"
+  },
+  {
+   "type": "paragraph",
+   "text": "• tell us at grievance@triptriva.com within 24 hours if it is lost, leaked or misused."
+  },
+  {
+   "type": "paragraph",
+   "text": "Staff and guides: If you give us details of your staff, guides or instructors, you confirm that you have their consent to do so, and you will remove their details if they ask."
+  },
+  {
+   "type": "paragraph",
+   "text": "Who can be a Partner: You must be 18 or older to become a Partner. If you apply for a business, you confirm that you are authorised to act for it and to give us its details."
+  },
+  {
+   "type": "paragraph",
+   "text": "App permissions: The app asks for location, camera and photos, so you can photograph your listings, identity document and licence. Each is optional and can be changed any time in your phone settings. Turning one off only disables the feature that needs it."
+  },
+  {
+   "type": "paragraph",
+   "text": "Cookies and analytics: Our website may use essential cookies. We use analytics only if you allow it, and we do not use them for third-party advertising."
+  },
+  {
+   "type": "paragraph",
+   "text": "Changes: We may update this Policy. We will tell you about material changes in the app or by email before they take effect, and ask for your consent again where the law requires it."
   },
   {
    "type": "heading",
-   "text": "7. Your rights"
+   "text": "8. Grievance Officer and contact"
   },
   {
    "type": "paragraph",
-   "text": "You can ask what data we hold about you and who we shared it with, correct it (most details can be edited in the Partner app), delete your account, withdraw consent, and nominate someone to act for you. Email the Grievance Officer for anything you cannot do in the app; we reply within 30 days. Withdrawing consent may mean we can no longer list your business or send payouts. If you are not satisfied, you may complain to the Data Protection Board of India."
-  },
-  {
-   "type": "heading",
-   "text": "8. Changes, Grievance Officer and contact"
+   "text": "Grievance Officer: Gopal P A, (Director), Email: grievance@triptriva.com,"
   },
   {
    "type": "paragraph",
-   "text": "We may update this Policy, and will tell you about material changes through the Partner app or by email before they take effect."
+   "text": "Phone: 8075298116"
   },
   {
    "type": "paragraph",
-   "text": "Grievance Officer: [Name], [Designation], grievance@triptriva.com, [Phone]. We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
+   "text": "We will acknowledge your complaint within 24 hours and resolve it within 15 days, or any shorter period the law requires."
   },
   {
    "type": "paragraph",
-   "text": "TripTriva Private Limited, Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524. Email: [Official Partner Support Email] | Phone: [Official Partner Support Number]"
+   "text": "TripTriva Private Limited, Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India."
+  },
+  {
+   "type": "paragraph",
+   "text": "Email: support.triptriva@gmail.com"
+  },
+  {
+   "type": "paragraph",
+   "text": "Phone: 9778174899"
   },
   {
    "type": "paragraph",

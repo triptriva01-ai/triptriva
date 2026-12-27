@@ -433,6 +433,8 @@ Widget _buildBottomBar(BookingController controller) {
         pax: controller.pax.value,
         totalDays: controller.totalDays,
         couponDiscount: controller.couponDiscount.value,
+        bookingFee: controller.bookingFee.value,
+        commissionGst: controller.commissionGst.value,
         savings: controller.savings.value,
         total: controller.total,
         onCollapse: controller.toggleBill,

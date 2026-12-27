@@ -11,7 +11,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524"
+   "text": "Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
   },
   {
    "type": "paragraph",
@@ -55,7 +55,7 @@
   },
   {
    "type": "paragraph",
-   "text": "TripTriva charges a platform commission of 10%, collected exclusively from Users and included in the displayed price. During the initial phase, no commission is deducted from Partner payouts; any change will be notified in advance under Clause 19. Partners receive the service price (after any refund under Clause 6 and any tax deduction required by law) within 7 days of service completion, subject to holds for disputes, cancellations, or suspected fraud. A separate booking charge may be introduced later with prior notice. Where TripTriva collects customer payments, Partners must follow TripTriva's settlement process and not solicit undisclosed additional charges."
+   "text": "TripTriva charges a platform commission of 13%, collected exclusively from Users and included in the displayed price. During the initial phase, no commission is deducted from Partner payouts; any change will be notified in advance under Clause 20. Partners receive the service price (after any refund under Clause 6 and any tax deduction required by law) in two parts: an advance of 10% once the User's payment is received, and the balance 24 hours before the booking date (at once if the booking is made later than that). TCS, where it applies, is deducted from the balance. Payouts are sent by bank or UPI transfer to the Partner's verified payout account and are subject to holds for disputes, cancellations, or suspected fraud. If a booking is cancelled or refunded after a payout has been made, the difference is adjusted against the Partner's later payouts. A separate booking charge may be introduced later with prior notice. Where TripTriva collects customer payments, Partners must follow TripTriva's settlement process and not solicit undisclosed additional charges."
   },
   {
    "type": "heading",
@@ -63,7 +63,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Houseboat and stay Partners must choose Policy A (Flexible) or Policy B (Moderate) at onboarding, which applies to all their houseboat and stay listings. All other activities follow the standard activity policy. The policies are set out in Schedule A. Refund percentages apply to the total amount paid by the User, including the platform charge, and the non-refundable portion of a cancelled booking is passed on to the Partner. Refunds are processed per TripTriva's refund procedures."
+   "text": "Partners must choose Policy A (Flexible) or Policy B (Moderate) for each listing, whether a stay, houseboat or activity, when they add it, and may change it later; a change applies only to bookings made after it. Notice is counted to the start of the booking date (the check-in or activity day). The policies are set out in Schedule A. Refund percentages apply to the total amount paid by the User, including the platform charge, and the non-refundable portion of a cancelled booking is passed on to the Partner. Refunds are processed per TripTriva's refund procedures."
   },
   {
    "type": "paragraph",
@@ -71,7 +71,39 @@
   },
   {
    "type": "heading",
-   "text": "7. Safety & Insurance"
+   "text": "7. Taxes & statutory deductions"
+  },
+  {
+   "type": "paragraph",
+   "text": "Tax Collection at Source (TCS)"
+  },
+  {
+   "type": "paragraph",
+   "text": "In accordance with Section 52 of the Central Goods and Services Tax Act, 2017, and other applicable GST laws, TripTriva Private Limited shall collect Tax Collected at Source (TCS) from partner settlements wherever legally applicable."
+  },
+  {
+   "type": "paragraph",
+   "text": "The applicable TCS amount shall be calculated on the net value of taxable supplies made through the TripTriva platform for which TripTriva collects the consideration from customers. The amount shall be deducted from the respective partner's settlement and remitted to the Government within the prescribed statutory timelines."
+  },
+  {
+   "type": "paragraph",
+   "text": "The TCS amount collected and deposited by TripTriva shall be reported in the relevant GST returns and reflected in the eligible partner's electronic cash ledger, subject to applicable legal provisions."
+  },
+  {
+   "type": "paragraph",
+   "text": "The applicable TCS rates shall be determined in accordance with prevailing government notifications and tax regulations. Any changes in TCS rates, calculation methods, or statutory requirements introduced by the Government shall automatically apply to partner transactions from their respective effective dates."
+  },
+  {
+   "type": "paragraph",
+   "text": "Partners are responsible for ensuring that their GST registration details, PAN, and other tax-related information provided to TripTriva are accurate and up to date."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTriva reserves the right to make necessary adjustments to partner settlements to comply with applicable tax laws and government regulations."
+  },
+  {
+   "type": "heading",
+   "text": "8. Safety & Insurance"
   },
   {
    "type": "paragraph",
@@ -79,7 +111,7 @@
   },
   {
    "type": "heading",
-   "text": "8. Personnel & Customer Treatment"
+   "text": "9. Personnel & Customer Treatment"
   },
   {
    "type": "paragraph",
@@ -87,7 +119,7 @@
   },
   {
    "type": "heading",
-   "text": "9. Communications & Data"
+   "text": "10. Communications & Data"
   },
   {
    "type": "paragraph",
@@ -95,7 +127,7 @@
   },
   {
    "type": "heading",
-   "text": "10. Reviews"
+   "text": "11. Reviews"
   },
   {
    "type": "paragraph",
@@ -103,7 +135,7 @@
   },
   {
    "type": "heading",
-   "text": "11. Intellectual Property"
+   "text": "12. Intellectual Property"
   },
   {
    "type": "paragraph",
@@ -111,7 +143,7 @@
   },
   {
    "type": "heading",
-   "text": "12. Prohibited Activities"
+   "text": "13. Prohibited Activities"
   },
   {
    "type": "paragraph",
@@ -119,7 +151,7 @@
   },
   {
    "type": "heading",
-   "text": "13. Indemnity"
+   "text": "14. Indemnity"
   },
   {
    "type": "paragraph",
@@ -127,7 +159,7 @@
   },
   {
    "type": "heading",
-   "text": "14. Suspension & Removal"
+   "text": "15. Suspension & Removal"
   },
   {
    "type": "paragraph",
@@ -135,7 +167,7 @@
   },
   {
    "type": "heading",
-   "text": "15. Platform Role & Liability"
+   "text": "16. Platform Role & Liability"
   },
   {
    "type": "paragraph",
@@ -143,7 +175,7 @@
   },
   {
    "type": "heading",
-   "text": "16. Force Majeure"
+   "text": "17. Force Majeure"
   },
   {
    "type": "paragraph",
@@ -151,7 +183,7 @@
   },
   {
    "type": "heading",
-   "text": "17. Incidents & Disputes"
+   "text": "18. Incidents & Disputes"
   },
   {
    "type": "paragraph",
@@ -159,7 +191,7 @@
   },
   {
    "type": "heading",
-   "text": "18. Confidentiality"
+   "text": "19. Confidentiality"
   },
   {
    "type": "paragraph",
@@ -167,7 +199,7 @@
   },
   {
    "type": "heading",
-   "text": "19. Changes to Terms"
+   "text": "20. Changes to Terms"
   },
   {
    "type": "paragraph",
@@ -175,7 +207,7 @@
   },
   {
    "type": "heading",
-   "text": "20. Governing Law & Arbitration"
+   "text": "21. Governing Law & Arbitration"
   },
   {
    "type": "paragraph",
@@ -183,19 +215,51 @@
   },
   {
    "type": "heading",
-   "text": "21. Support & Grievances"
+   "text": "22. Support & Grievances"
   },
   {
    "type": "paragraph",
-   "text": "Partners may contact TripTriva via the Partner dashboard or onboarding support channels. Grievance Officer: [Name], [Email], [Phone]; complaints are acknowledged within [48 hours] and resolved within [30 days]."
+   "text": "Partners may contact TripTriva via the Partner dashboard or onboarding support channels."
   },
   {
    "type": "paragraph",
-   "text": "TripTriva Private Limited, Madathiparambil, CMC 21/250-A, Cherthala, Alappuzha, Kerala, India – 688524. Email: [Official Partner Support Email] | Phone: [Official Partner Support Number]"
+   "text": "Grievance Officer: Gopal PA,"
+  },
+  {
+   "type": "paragraph",
+   "text": "email:grievance@triptriva.com ,"
+  },
+  {
+   "type": "paragraph",
+   "text": "Phone: 8075298116"
+  },
+  {
+   "type": "paragraph",
+   "text": "complaints are acknowledged within [48 hours] and resolved within [30 days]."
+  },
+  {
+   "type": "paragraph",
+   "text": "TripTrivaPrivateLimited,"
+  },
+  {
+   "type": "paragraph",
+   "text": "Puthenpurakkal, Vettackal, Vettackal EDB.O, Cherthala, Alappuzha – 688529, Kerala, India"
+  },
+  {
+   "type": "paragraph",
+   "text": "CIN: U79110KL2026PTC106204"
+  },
+  {
+   "type": "paragraph",
+   "text": "Email: support.triptriva@gmail.com"
+  },
+  {
+   "type": "paragraph",
+   "text": "Phone: 9778174899"
   },
   {
    "type": "heading",
-   "text": "22. Acceptance"
+   "text": "23. Acceptance"
   },
   {
    "type": "paragraph",
@@ -207,10 +271,10 @@
   },
   {
    "type": "table",
-   "caption": "Houseboats & Stays: Policy A (Flexible) – customer-friendly",
+   "caption": "Policy A (Flexible) – customer-friendly",
    "rows": [
     [
-     "Cancellation time before check-in",
+     "Cancellation time before the booking date",
      "Customer refund"
     ],
     [
@@ -237,10 +301,10 @@
   },
   {
    "type": "table",
-   "caption": "Houseboats & Stays: Policy B (Moderate)",
+   "caption": "Policy B (Moderate)",
    "rows": [
     [
-     "Cancellation time before check-in",
+     "Cancellation time before the booking date",
      "Customer refund"
     ],
     [
@@ -258,28 +322,6 @@
     [
      "Less than 24 hours",
      "0%"
-    ],
-    [
-     "No-show",
-     "0%"
-    ]
-   ]
-  },
-  {
-   "type": "table",
-   "caption": "Other Activities",
-   "rows": [
-    [
-     "Cancellation time before activity start",
-     "Customer refund"
-    ],
-    [
-     "More than 24 hours",
-     "100%"
-    ],
-    [
-     "Within 24 hours",
-     "90% (10% cancellation fee)"
     ],
     [
      "No-show",

@@ -13,15 +13,11 @@ class OtpArgs {
   const OtpArgs({
     required this.identifier,
     this.resendAfterSeconds = 60,
-    this.devCode,
   });
 
   /// The phone number or email the code was sent to.
   final String identifier;
   final int resendAfterSeconds;
-
-  /// Present only while the server exposes codes for local testing.
-  final String? devCode;
 }
 
 class OtpController extends GetxController {
@@ -34,7 +30,6 @@ class OtpController extends GetxController {
   final isVerifying = false.obs;
   final isResending = false.obs;
   final secondsUntilResend = 0.obs;
-  final devCode = RxnString();
 
   late final String identifier;
 
@@ -49,7 +44,6 @@ class OtpController extends GetxController {
 
     final args = Get.arguments;
     identifier = args is OtpArgs ? args.identifier : '';
-    devCode.value = args is OtpArgs ? args.devCode : null;
 
     _startCooldown(args is OtpArgs ? args.resendAfterSeconds : 60);
   }
@@ -120,7 +114,6 @@ class OtpController extends GetxController {
     isResending.value = true;
     try {
       final result = await _authService.requestOtp(identifier);
-      devCode.value = result['devCode'] as String?;
       _startCooldown((result['resendAfterSeconds'] as num?)?.toInt() ?? 60);
 
       Get.snackbar(
