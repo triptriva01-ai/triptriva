@@ -8,6 +8,7 @@ import '../../../widgets/partner/partner_fields.dart';
 import '../../../widgets/partner/partner_theme.dart';
 import '../controllers/partner_onboarding_controller.dart';
 import 'onboarding_intro_steps.dart';
+import '../../../utils/photo_picker.dart';
 
 /// Step 2a — "Give a name".
 class ListingNameStep extends StatelessWidget {
@@ -21,11 +22,11 @@ class ListingNameStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Give a name',
+          title: 'Give it a name',
           alignment: CrossAxisAlignment.start,
         ),
         PartnerTextField(
-          hint: 'Flat , house',
+          hint: 'Flat, house',
           controller: controller.listingTitle,
           maxLength: PartnerOnboardingController.titleMaxLength,
           onChanged: (_) => controller.step.refresh(),
@@ -78,7 +79,7 @@ class ListingDetailsStep extends StatelessWidget {
         ),
         const SizedBox(height: 30),
         const Text(
-          'Instructions to the guest',
+          'Instructions for guests',
           style: PartnerStyle.formHeading,
         ),
         const SizedBox(height: 12),
@@ -209,7 +210,7 @@ class FacilitiesStep extends StatelessWidget {
           title: 'Facilities you provide',
           alignment: CrossAxisAlignment.start,
         ),
-        const Text('Set essential', style: PartnerStyle.formHeading),
+        const Text('Essentials', style: PartnerStyle.formHeading),
         const SizedBox(height: 12),
         _FacilityGrid(
           controller: controller,
@@ -277,15 +278,14 @@ class PhotosStep extends StatelessWidget {
   final PartnerOnboardingController controller;
 
   Future<void> _pick(ImageSource source) async {
-    final picker = ImagePicker();
     if (source == ImageSource.gallery) {
-      final files = await picker.pickMultiImage();
+      final files = await PhotoPicker.pickMany();
       for (final file in files) {
         controller.addPhoto(file.path);
       }
       return;
     }
-    final file = await picker.pickImage(source: source);
+    final file = await PhotoPicker.pickOne(source);
     if (file != null) {
       controller.addPhoto(file.path);
     }
@@ -299,7 +299,7 @@ class PhotosStep extends StatelessWidget {
         const OnboardingStepHeading(
           title: 'Add images of your property',
           subtitle:
-              'Need atleast '
+              'Add at least '
               '${PartnerOnboardingController.minimumPhotos} photos of your property',
         ),
         Obx(
@@ -318,7 +318,7 @@ class PhotosStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 30),
-        const Text('Want to add more images', style: PartnerStyle.formHeading),
+        const Text('Want to add more images?', style: PartnerStyle.formHeading),
         const SizedBox(height: 12),
         Row(
           children: [

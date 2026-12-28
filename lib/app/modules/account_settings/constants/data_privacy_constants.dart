@@ -26,7 +26,7 @@ abstract final class DataPrivacyStrings {
   static const keptItems = [
     'Booking and payment records, without your profile, as required by '
         'Indian tax law',
-    'Your reviews stay on the listing, shown as "Triptriva guest"',
+    'Your reviews stay on the listing, shown as "TripTriva guest"',
   ];
   static const cantUndo =
       "This can't be undone. You can sign up again later with the same email "

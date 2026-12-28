@@ -93,7 +93,7 @@ class GeoService extends GetxService {
     }
     if (permission == LocationPermission.deniedForever) {
       throw const LocationUnavailable(
-        'Location access is off for TRIPTRIVA. Turn it on in Settings.',
+        'Location access is off for TripTriva. Turn it on in Settings.',
       );
     }
 

@@ -14,8 +14,7 @@ abstract final class ReservationsStrings {
   static const offlineEmpty =
       "You're offline. Connect to the internet to load your reservations.";
 
-  static String people(int count) => '$count People';
-
+  static String people(int count) => count == 1 ? '1 Person' : '$count People';
 }
 
 abstract final class ReservationsDurations {

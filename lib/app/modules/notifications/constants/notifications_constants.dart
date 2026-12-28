@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class NotificationsStrings {
-  static const title = 'Notification';
+  static const title = 'Notifications';
   static const tabAll = 'All';
   static const tabOffers = 'Offers';
   static const empty = 'Nothing new right now.';

@@ -113,10 +113,10 @@ class PartnerOnboardingController extends GetxController {
 
   // ── Step 1: the place ───────────────────────────────────────────────
   static const activityTypes = [
-    'House Boat',
+    'Houseboat',
     'Adventure',
-    'home stay',
-    'Refreshing room',
+    'Homestay',
+    'Freshen-up room',
   ];
   final selectedActivityType = RxnInt();
 
@@ -247,11 +247,11 @@ class PartnerOnboardingController extends GetxController {
 
   // ── Step 2: making it stand out ─────────────────────────────────────
   static const essentialFacilities = [
-    'Wifi',
+    'Wi-Fi',
     'TV',
     'Parking space',
     'Gym',
-    'Air condition',
+    'Air conditioning',
   ];
   static const foodFacilities = ['Breakfast', 'Meal', 'Dinner'];
   final selectedFacilities = <String>{}.obs;

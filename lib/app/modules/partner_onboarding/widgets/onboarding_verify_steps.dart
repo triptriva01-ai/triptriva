@@ -10,6 +10,7 @@ import '../../../widgets/partner/partner_primary_button.dart';
 import '../../../widgets/partner/partner_theme.dart';
 import '../controllers/partner_onboarding_controller.dart';
 import 'onboarding_intro_steps.dart';
+import '../../../utils/photo_picker.dart';
 
 /// Step 4a — "About you": the name and email shown to guests.
 class AboutYouStep extends StatelessWidget {
@@ -23,7 +24,7 @@ class AboutYouStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(title: 'About you'),
-        const _FieldLabel(icon: Icons.person_outline, label: "partner's name"),
+        const _FieldLabel(icon: Icons.person_outline, label: "Partner's name"),
         const SizedBox(height: 12),
         PartnerTextField(
           hint: 'Your name',
@@ -31,7 +32,7 @@ class AboutYouStep extends StatelessWidget {
           onChanged: (_) => controller.step.refresh(),
         ),
         const SizedBox(height: 26),
-        const _FieldLabel(icon: Icons.mail_outline, label: "partner's mail ID"),
+        const _FieldLabel(icon: Icons.mail_outline, label: "Partner's email ID"),
         const SizedBox(height: 12),
         PartnerTextField(
           hint: 'you@example.com',
@@ -125,7 +126,7 @@ class ProofStep extends StatelessWidget {
             children: [
               _ProofRow(
                 title: 'Add your number',
-                description: 'We will sent you an otp to confirm your number.',
+                description: 'We will send you an OTP to confirm your number.',
                 isDone: controller.isPhoneVerified.value,
                 onTap: () => controller.goTo(OnboardingStep.phoneEntry),
               ),
@@ -160,8 +161,8 @@ class ProofStep extends StatelessWidget {
               _ProofRow(
                 title: 'Verify your licence',
                 description:
-                    'Share your licence of your activity to verify its a real '
-                    'activity and is required to publish your listing.',
+                    'Share your activity licence to show it is a real '
+                    'activity. Required to publish your listing.',
                 isDone: controller.isLicenceVerified.value,
                 onTap: controller.openLicenceCapture,
               ),
@@ -258,7 +259,7 @@ class PhoneEntryStep extends StatelessWidget {
       children: [
         const OnboardingStepHeading(
           title: 'Add your number',
-          subtitle: 'We will sent you an otp to confirm your number.',
+          subtitle: 'We will send you an OTP to confirm your number.',
           alignment: CrossAxisAlignment.start,
         ),
         Container(
@@ -755,8 +756,8 @@ class IdentityCaptureStep extends StatelessWidget {
   final PartnerOnboardingController controller;
 
   Future<void> _pick(ImageSource source) async {
-    final file = await ImagePicker().pickImage(
-      source: source,
+    final file = await PhotoPicker.pickOne(
+      source,
       maxWidth: 2000,
       imageQuality: 85,
     );

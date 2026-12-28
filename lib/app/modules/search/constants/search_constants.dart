@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 abstract final class SearchStrings {
   static const hint = 'Search';
   static const nearby = 'Nearby';
-  static const nearbySubtitle = 'Find what around you';
+  static const nearbySubtitle = 'Find what\'s around you';
   static const available = 'Available';
-  static const availableSubtitle = 'Available stay in this location';
-  static const mostSearchedSubtitle = 'You have most searched locations';
-  static const recentSearch = 'Recent Search';
+  static const availableSubtitle = 'Available stays in this location';
+  static const mostSearchedSubtitle = 'Your most searched locations';
+  static const recentSearch = 'Recent Searches';
   static const addDates = 'Add dates to search';
   static const addPeople = 'Add number of people';
-  static const noMoreSearch = 'No more Search';
+  static const noMoreSearch = 'No more results';
 
   static String stays(int count) => '$count+ Stays';
   static String people(int count) => count == 1 ? '1 person' : '$count people';

@@ -3,7 +3,6 @@ import '../../../theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../data/models/partner_activity.dart';
 import '../../../data/providers/api_exception.dart';
@@ -12,6 +11,7 @@ import '../../../data/services/partner_service.dart';
 import '../../../widgets/trip_loader.dart';
 import '../../partner_onboarding/controllers/partner_onboarding_controller.dart';
 import '../../../utils/dispose_later.dart';
+import '../../../utils/photo_picker.dart';
 
 /// One photo on the edit screen: already on the server ([url], as the server
 /// stores it) or just picked from the phone ([path], uploaded on save).
@@ -181,7 +181,7 @@ class EditListingController extends GetxController {
 
   Future<void> addPhotos() async {
     try {
-      final picked = await ImagePicker().pickMultiImage(
+      final picked = await PhotoPicker.pickMany(
         imageQuality: 85,
         maxWidth: 2000,
       );

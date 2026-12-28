@@ -23,7 +23,7 @@ class MyBusinessController extends GetxController {
   final selectedFilter = 0.obs;
 
   /// "Active" = accepted and live; "De active" = in review or rejected.
-  static const filters = ['All', 'Active', 'De active'];
+  static const filters = ['All', 'Active', 'Inactive'];
 
   bool get hasActivities => activities.isNotEmpty;
 

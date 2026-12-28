@@ -45,8 +45,8 @@ class MyBusinessView extends GetView<MyBusinessController> {
                 if (!controller.hasActivities) {
                   return PartnerEmptyState(
                     message:
-                        'Currently no activities available\n'
-                        "Click on the '+' sign to add a new activity",
+                        'No activities yet\n'
+                        "Tap the '+' button to add a new activity",
                     action: PartnerPrimaryButton.add(
                       label: 'Add Activity',
                       onPressed: controller.addActivity,
@@ -109,7 +109,7 @@ class _ActivityList extends StatelessWidget {
             children: [
               _FilterDropdown(controller: controller),
               Text(
-                'Total activities : $total',
+                'Total activities: $total',
                 style: const TextStyle(
                   color: PartnerPalette.black,
                   fontSize: 18,

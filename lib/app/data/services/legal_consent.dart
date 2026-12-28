@@ -9,7 +9,8 @@ import 'app_mode.dart';
 
 /// Whether "I agree to the Terms & Conditions and Privacy Policy" has been
 /// ticked on this phone, per side of the app (travellers and partners agree
-/// to different documents), so the login screen doesn't ask every time.
+/// to different documents). The login screen still starts unticked each
+/// time; this record is what [recordForAccount] sends after sign-in.
 ///
 /// Remembered against [version]: when the documents change, bump it and
 /// everyone is asked again. Survives sign-out, like the chosen side. The

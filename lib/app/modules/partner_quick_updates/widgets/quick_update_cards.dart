@@ -49,7 +49,7 @@ class SlotAllocationCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text(
-                'Currently open upto',
+                'Currently open up to',
                 style: TextStyle(
                   color: Color(0xFF838383),
                   fontSize: 16,
@@ -140,7 +140,7 @@ class PricingCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _PriceColumn(
-                    label: 'Orginal Price',
+                    label: 'Original Price',
                     value: listing.originalPrice,
                     struckThrough: true,
                   ),

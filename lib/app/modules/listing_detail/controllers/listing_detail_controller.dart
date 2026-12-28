@@ -141,9 +141,9 @@ class ListingDetailController extends GetxController {
   }
 
   static String _nearbyTitle(String type) => switch (type) {
-    'houseboat' => 'Near By House Boats',
-    'adventure' => 'Near By Adventures',
-    _ => 'Near By Stays',
+    'houseboat' => 'Nearby Houseboats',
+    'adventure' => 'Nearby Adventures',
+    _ => 'Nearby Stays',
   };
 
   Future<void> _loadWishlisted() async {
@@ -284,7 +284,7 @@ class ListingDetailController extends GetxController {
     final text = listing.shareText.isNotEmpty
         ? listing.shareText
         : url.isNotEmpty
-        ? 'Check out ${listing.name} on Triptriva: $url'
+        ? 'Check out ${listing.name} on TripTriva: $url'
         : _fallbackShareText(listing);
     try {
       await SharePlus.instance.share(

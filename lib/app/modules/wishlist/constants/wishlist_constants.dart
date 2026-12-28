@@ -5,12 +5,12 @@ abstract final class WishlistStrings {
   static const searchHint = 'Search';
 
   /// End-of-list marker, and the whole message when nothing is saved.
-  static const noMoreWishes = 'No More Wishes';
+  static const noMoreWishes = 'Your Wishlist Is Empty';
   static const emptyHint =
       'Tap the heart on a listing to keep it here for later.';
 
   static const categoryStay = 'Stay';
-  static const categoryHouseBoat = 'House Boat';
+  static const categoryHouseBoat = 'Houseboat';
   static const categoryAdventure = 'Adventure';
 
   static const errorTitle = 'Something went wrong';

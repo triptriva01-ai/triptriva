@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 abstract final class BookingDetailStrings {
   static const statusBooked = 'Booked';
   static const statusCompleted = 'Completed';
-  static const subtitle = 'booking completed now get ready for the big day';
+  static const subtitle = 'Booking complete! Get ready for the big day.';
   static const reminder = 'Reminder';
   static const bookingIdPrefix = 'Booking ID : ';
   static const copy = 'Copy';
@@ -12,11 +12,11 @@ abstract final class BookingDetailStrings {
   /// The guest reads this code out to the partner at the venue.
   static const checkInCodePrefix = 'Check-in code';
 
-  static const reviewPrompt = 'Let Know about your Adventure';
+  static const reviewPrompt = 'Tell Us About Your Adventure';
   static const writeReview = 'Write a Review';
 
   static const bookingDetails = 'Booking Details';
-  static const getDirection = 'Get Direction';
+  static const getDirection = 'Get Directions';
   static const bookingDate = 'Booking Date';
   static const stayDetails = 'Stay Details';
   static const downloadInvoice = 'Download invoice';

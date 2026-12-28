@@ -25,8 +25,8 @@ class PartnerBookingCard extends StatelessWidget {
   String? get _todayLabel => booking.isToday
       ? 'Arriving today'
       : booking.bookedToday
-          ? 'New today'
-          : null;
+      ? 'New today'
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -106,13 +106,16 @@ class PartnerBookingCard extends StatelessWidget {
               Text(booking.dateLabel, style: PartnerStyle.cardMeta),
               if (booking.slotLabel.isNotEmpty)
                 Text(booking.slotLabel, style: PartnerStyle.cardMeta),
-              Text('${booking.pax} guests', style: PartnerStyle.cardMeta),
+              Text(
+                booking.pax == 1 ? '1 guest' : '${booking.pax} guests',
+                style: PartnerStyle.cardMeta,
+              ),
               if (onConfirm != null)
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onConfirm,
                   child: const Text(
-                    'Click to Confirm',
+                    'Tap to Confirm',
                     style: PartnerStyle.cardAction,
                   ),
                 )
@@ -183,9 +186,7 @@ class PartnerCategoryChips extends StatelessWidget {
     // needing a fixed height that would clip it.
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: PartnerSizes.pagePadding,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: PartnerSizes.pagePadding),
       child: Row(
         children: [
           for (var index = 0; index < categories.length; index++) ...[

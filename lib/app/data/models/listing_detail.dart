@@ -436,9 +436,9 @@ class ListingDetail {
 
   /// "3 rooms · 3 bathroom · 6 bed" as its separate parts.
   List<String> get stayCounts => [
-    if (rooms != null) '$rooms rooms',
-    if (bathrooms != null) '$bathrooms bathroom',
-    if (beds != null) '$beds bed',
+    if (rooms != null) '$rooms room${rooms == 1 ? '' : 's'}',
+    if (bathrooms != null) '$bathrooms bathroom${bathrooms == 1 ? '' : 's'}',
+    if (beds != null) '$beds bed${beds == 1 ? '' : 's'}',
   ];
 
   static int? _toInt(dynamic value) {

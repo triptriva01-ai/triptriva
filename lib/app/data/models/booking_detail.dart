@@ -66,8 +66,8 @@ class StayDetails {
   /// "3 rooms", "3 bathroom", "6 bed" — joined with dots by the view.
   List<String> get labels => [
     if (rooms > 0) '$rooms room${rooms == 1 ? '' : 's'}',
-    if (bathrooms > 0) '$bathrooms bathroom',
-    if (beds > 0) '$beds bed',
+    if (bathrooms > 0) '$bathrooms bathroom${bathrooms == 1 ? '' : 's'}',
+    if (beds > 0) '$beds bed${beds == 1 ? '' : 's'}',
   ];
 
   static int? _toInt(dynamic value) {
@@ -402,7 +402,7 @@ class BookingDetail {
       id.length > 8 ? id.substring(id.length - 8).toUpperCase() : id;
 
   static String _typeLabel(String type) => switch (type) {
-    'houseboat' => 'House Boat',
+    'houseboat' => 'Houseboat',
     'adventure' => 'Adventure',
     'stay' => 'Stay',
     _ => '',

@@ -144,7 +144,7 @@ String _shortDate(dynamic value) {
 
 /// `houseboat` → "House Boat".
 String _categoryLabel(String value) => switch (value.toLowerCase()) {
-  'houseboat' => 'House Boat',
+  'houseboat' => 'Houseboat',
   'stay' => 'Stay',
   'adventure' => 'Adventure',
   _ => value,

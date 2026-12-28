@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Trip Trivia</string>
+	<string>TripTriva</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,15 +27,15 @@
 	<key>GMSApiKey</key>
 	<string>$(MAPS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>TRIPTRIVA uses your location to show stays and activities near you, and to pin your activity on the map when you list it.</string>
+	<string>TripTriva uses your location to show stays and activities near you, and to pin your activity on the map when you list it.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>TRIPTRIVA uses the camera to photograph your profile picture, listing photos and verification documents.</string>
+	<string>TripTriva uses the camera to photograph your profile picture, listing photos and verification documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>TRIPTRIVA uses your photo library so you can choose your profile picture, listing photos and verification documents.</string>
+	<string>TripTriva uses your photo library so you can choose your profile picture, listing photos and verification documents.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>TRIPTRIVA uses the microphone for voice search, only while you hold the search mic open.</string>
+	<string>TripTriva uses the microphone for voice search, only while you hold the search mic open.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>TRIPTRIVA turns what you say into a search for stays and activities.</string>
+	<string>TripTriva turns what you say into a search for stays and activities.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

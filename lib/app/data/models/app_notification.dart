@@ -66,7 +66,8 @@ class AppNotification {
     if (diff.inMinutes < 1) return 'Just now';
     if (diff.inHours < 1) return '${diff.inMinutes} min ago';
     if (diff.inDays < 1) return '${diff.inHours} h ago';
-    if (diff.inDays < 7) return '${diff.inDays} days ago';
+    if (diff.inDays < 7)
+      return diff.inDays == 1 ? '1 day ago' : '${diff.inDays} days ago';
     return '${at.day}/${at.month}/${at.year}';
   }
 

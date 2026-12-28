@@ -171,7 +171,7 @@ class _Body extends StatelessWidget {
 }
 
 abstract final class PartnerStartStrings {
-  static const newTitle = 'List your business on triptriva';
+  static const newTitle = 'List your business on TripTriva';
   static const newMessage =
       'Add your stay, houseboat or adventure. Once our team approves it, '
       'guests can find and book it, and you manage everything here.';
@@ -187,7 +187,7 @@ abstract final class PartnerStartStrings {
   static String rejectedWithReason(String reason) =>
       'Reason: $reason\nUpdate your business details and submit them again.';
   static const resubmit = 'Update and resubmit';
-  static const offlineTitle = "Can't reach triptriva";
+  static const offlineTitle = "Can't reach TripTriva";
   static const offlineMessage = 'Check your internet connection and try again.';
   static const switchToTraveller = 'Want to book trips? Switch to traveller';
   static const logout = 'Log out';

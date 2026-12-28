@@ -12,6 +12,8 @@ import '../constants/admin_constants.dart';
 import '../widgets/admin_nav.dart';
 import 'admin_controller.dart';
 import '../../../utils/dispose_later.dart';
+import '../../../utils/photo_picker.dart';
+import '../../../widgets/photo_options_sheet.dart';
 
 /// Admin profile, and the edit form behind it.
 class AdminProfileController extends AdminBaseController {
@@ -126,11 +128,44 @@ class AdminProfileController extends AdminBaseController {
 
   final isUploadingPhoto = false.obs;
 
+  /// "Change Picture": straight to the picker when there's no photo yet,
+  /// otherwise a choice between a new photo and removing the current one.
   Future<void> changePicture() async {
     if (isUploadingPhoto.value) return;
+    if ((user.value?.avatarUrl ?? '').isEmpty) return _pickNewPicture();
+    await PhotoOptionsSheet.show(
+      onChoose: _pickNewPicture,
+      onRemove: _removePicture,
+    );
+  }
+
+  Future<void> _removePicture() async {
+    if (isUploadingPhoto.value) return;
     try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
+      isUploadingPhoto.value = true;
+      final data = await adminService.removeProfileImage();
+      if (data is Map) {
+        final updated = User.fromJson(data.cast<String, dynamic>());
+        user.value = updated;
+        AdminSession.remember(updated);
+      }
+    } on ApiException catch (error) {
+      Get.snackbar(
+        AdminStrings.errorTitle,
+        error.message,
+        duration: AdminDurations.snackbar,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isUploadingPhoto.value = false;
+    }
+  }
+
+  Future<void> _pickNewPicture() async {
+    if (isUploadingPhoto.value) return;
+    try {
+      final picked = await PhotoPicker.pickOne(
+        ImageSource.gallery,
         // The server caps photos at 5 MB.
         maxWidth: 1024,
         maxHeight: 1024,

@@ -15,7 +15,7 @@ abstract final class AdminStrings {
   static const yearTotal = 'THIS YEAR';
   static const incomeGrowth = 'Income Over Time';
   static const incomeCategories = 'Income Categories';
-  static const usersCategories = 'Users Categories';
+  static const usersCategories = 'User Categories';
   static const bookings = 'Bookings';
   static const total = 'Total';
 
@@ -35,10 +35,10 @@ abstract final class AdminStrings {
   static const secondPayment = '2nd payment:';
   static const fullAmount = 'Full Amount';
   static const viewLess = 'View less';
-  static const bookingIdPrefix = 'Booking ID : ';
+  static const bookingIdPrefix = 'Booking ID: ';
 
   static const filterAll = 'All';
-  static const filterHouseBoat = 'House boat';
+  static const filterHouseBoat = 'Houseboat';
   static const filterStay = 'Stay';
   static const filterAdventure = 'Adventure';
   static const filterPartner = 'Partner';
@@ -224,7 +224,7 @@ abstract final class AdminStrings {
   static const changePicture = 'Change Picture';
 
   static const fieldUsername = 'Username';
-  static const fieldEmail = 'Email I’d';
+  static const fieldEmail = 'Email ID';
   static const fieldPhone = 'Phone Number';
   static const fieldPassword = 'Password';
 
@@ -234,7 +234,8 @@ abstract final class AdminStrings {
       'Only the name can be changed here. The '
       'admin email and phone number are fixed.';
 
-  static String bookingsCount(int count) => '$count Bookings';
+  static String bookingsCount(int count) =>
+      count == 1 ? '1 Booking' : '$count Bookings';
 
   static const errorTitle = 'Something went wrong';
 }

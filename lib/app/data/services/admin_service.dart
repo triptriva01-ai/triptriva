@@ -165,6 +165,9 @@ class AdminService extends GetxService {
     fieldName: 'image',
   );
 
+  Future<dynamic> removeProfileImage() =>
+      _api.deleteRequest(AdminProfileEndpoints.profileImage);
+
   Future<dynamic> getLanguage() =>
       _api.getRequest(AdminProfileEndpoints.language);
 

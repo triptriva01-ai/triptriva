@@ -25,18 +25,18 @@ class OnboardingStepCopy {
     OnboardingStepCopy(
       title: '2. Make it stand out',
       description:
-          "Add at least 5 photos plus a title and description—we'll help you out.",
+          "Add at least 5 photos plus a title and description — we'll help you out.",
       icon: Icons.photo_library_outlined,
     ),
     OnboardingStepCopy(
       title: '3. Pricing and booking type',
-      description: 'Choose a starting price, before publish your list.',
+      description: 'Choose a starting price before you publish your listing.',
       icon: Icons.sell_outlined,
     ),
     OnboardingStepCopy(
       title: '4. Finish up and publish',
       description:
-          'Verify a your details & documents, then publish your listing.',
+          'Verify your details and documents, then publish your listing.',
       icon: Icons.verified_outlined,
     ),
   ];
@@ -61,7 +61,7 @@ class OnboardingWelcomeStep extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const Text(
-          "It's easy to use. Just follow these three simple steps to publish "
+          "It's easy to use. Just follow these four simple steps to publish "
           'your place.',
           textAlign: TextAlign.center,
           style: PartnerStyle.wizardSubtitle,

@@ -13,6 +13,8 @@ import '../../../routes/landing.dart';
 import '../constants/edit_profile_constants.dart';
 import '../widgets/verify_code_dialog.dart';
 import '../../../utils/dispose_later.dart';
+import '../../../utils/photo_picker.dart';
+import '../../../widgets/photo_options_sheet.dart';
 
 /// Profile page FR-03 — edit name, email, phone and photo. (Sign-in is by
 /// code or Google/Apple, so there is no password to change here.)
@@ -76,16 +78,56 @@ class EditProfileController extends GetxController {
     avatarUrl.value = current.avatarUrl ?? '';
   }
 
+  /// "Change Picture": straight to the picker when there's no photo yet,
+  /// otherwise a choice between a new photo and removing the current one.
+  Future<void> changePicture() async {
+    if (isUploadingPhoto.value) {
+      return;
+    }
+    if (avatarUrl.value.isEmpty) {
+      return _pickNewPicture();
+    }
+    await PhotoOptionsSheet.show(
+      onChoose: _pickNewPicture,
+      onRemove: _removePicture,
+    );
+  }
+
+  Future<void> _removePicture() async {
+    if (isUploadingPhoto.value) {
+      return;
+    }
+    try {
+      isUploadingPhoto.value = true;
+      final updated = await _usersService.removeAvatar();
+      user.value = updated;
+      avatarUrl.value = updated.avatarUrl ?? '';
+      Get.snackbar(
+        EditProfileStrings.savedTitle,
+        EditProfileStrings.photoRemovedMessage,
+        duration: EditProfileDurations.snackbar,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } on ApiException catch (error) {
+      _error(error.message);
+    } catch (error) {
+      Get.log('Removing the profile photo failed: $error');
+      _error('$error');
+    } finally {
+      isUploadingPhoto.value = false;
+    }
+  }
+
   /// Picks an image and uploads it immediately, so the new photo is visible
   /// before the rest of the form is saved.
-  Future<void> changePicture() async {
+  Future<void> _pickNewPicture() async {
     if (isUploadingPhoto.value) {
       return;
     }
 
     try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
+      final picked = await PhotoPicker.pickOne(
+        ImageSource.gallery,
         // Downscale on the device: full-resolution camera images are several
         // megabytes and would hit the server's 5 MB limit.
         maxWidth: 1024,
