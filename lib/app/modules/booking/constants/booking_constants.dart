@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 abstract final class BookingStrings {
   static const selectDate = 'Select a date';
   static const selectSlot = 'Select a slot';
+  static const noSlotsOnDate =
+      'No slots are open on this date. Please pick another date.';
   static const date = 'Date';
   static const numberOfPeople = 'Number of people';
 
