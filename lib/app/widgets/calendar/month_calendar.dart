@@ -50,7 +50,7 @@ class MonthCalendar extends StatelessWidget {
   /// Called for every in-month day. Days outside the month are always muted.
   final DayStyle Function(DateTime day)? styleFor;
 
-  static const _weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'];
+  static const _weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   static const _months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',

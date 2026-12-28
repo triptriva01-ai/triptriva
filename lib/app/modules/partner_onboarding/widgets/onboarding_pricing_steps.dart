@@ -41,8 +41,8 @@ class _BasePriceStepState extends State<BasePriceStep> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Set a base prices',
-          subtitle: 'It will be fixed for 1 year',
+          title: 'Set a base price',
+          subtitle: 'It stays fixed for 1 year',
         ),
         Container(
           padding: const EdgeInsets.symmetric(vertical: 40),
@@ -85,7 +85,7 @@ class _BasePriceStepState extends State<BasePriceStep> {
         const SizedBox(height: 40),
         Center(
           child: PartnerOutlinedButton(
-            label: 'view similiar listing',
+            label: 'View similar listings',
             height: 54,
             radius: 100,
             onPressed: () => Get.snackbar(
@@ -223,8 +223,8 @@ class SeasonPricingStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Set a season prices',
-          subtitle: 'It will be fixed for 1 year',
+          title: 'Set season prices',
+          subtitle: 'It stays fixed for 1 year',
         ),
         Obx(
           () => Container(
@@ -252,7 +252,7 @@ class SeasonPricingStep extends StatelessWidget {
           children: [
             const Expanded(
               child: Text(
-                'Season slot percentage :',
+                'Season slot percentage:',
                 style: TextStyle(
                   color: Color(0xFF191C1D),
                   fontSize: 22,
@@ -350,7 +350,7 @@ class _DiscountsStepState extends State<DiscountsStep> {
       children: [
         const OnboardingStepHeading(
           title: 'Add discounts',
-          subtitle: 'Helps you to gain more guest',
+          subtitle: 'Helps you get more guests',
         ),
         Obx(
           () => PartnerValueRow(
@@ -370,13 +370,13 @@ class _DiscountsStepState extends State<DiscountsStep> {
         const SizedBox(height: 30),
         Obx(
           () => PartnerValueRow(
-            title: 'Off season discounts',
+            title: 'Off-season discounts',
             caption: 'Applied on the days you mark below',
             value:
                 '${controller.offSeasonDiscountPercent.value.toStringAsFixed(0)}%',
             onTap: () => _editPercent(
               context,
-              title: 'Off season discount',
+              title: 'Off-season discount',
               current: controller.offSeasonDiscountPercent,
             ),
           ),
@@ -400,7 +400,7 @@ class _DiscountsStepState extends State<DiscountsStep> {
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
-                        'Select you season',
+                        'Select your season',
                         style: TextStyle(
                           color: PartnerPalette.black,
                           fontSize: 20,
@@ -425,7 +425,7 @@ class _DiscountsStepState extends State<DiscountsStep> {
                 ),
                 const SizedBox(height: 20),
                 _SeasonRow(
-                  label: 'off season',
+                  label: 'Off-season',
                   selected: _editingOffSeason,
                   onTap: () => setState(() => _editingOffSeason = true),
                 ),
@@ -477,7 +477,7 @@ class _DiscountsStepState extends State<DiscountsStep> {
           const CalendarLegend(
             entries: [
               (color: PartnerPalette.headerGreen, label: 'Season'),
-              (color: PartnerPalette.danger, label: 'Off season'),
+              (color: PartnerPalette.danger, label: 'Off-season'),
             ],
           ),
         ],
@@ -569,7 +569,7 @@ class BookingTypeStep extends StatelessWidget {
       children: [
         const OnboardingStepHeading(
           title: 'Booking type',
-          subtitle: 'Your can change this at anytime',
+          subtitle: 'You can change this at any time',
         ),
         Obx(
           () => Column(
@@ -589,7 +589,7 @@ class BookingTypeStep extends StatelessWidget {
               const SizedBox(height: 20),
               PartnerOptionCard(
                 label: 'Instant booking',
-                description: 'Guest book automatically',
+                description: 'Guests book instantly',
                 icon: Icons.bolt_outlined,
                 selected:
                     controller.bookingType.value == PartnerBookingType.instant,
@@ -618,7 +618,7 @@ class CancellationPolicyStep extends StatelessWidget {
       children: [
         const OnboardingStepHeading(
           title: 'Cancellation policies',
-          subtitle: 'Select a refund plan for booking cancellation',
+          subtitle: 'Select a refund plan for cancelled bookings',
         ),
         const SizedBox(height: 24),
         Obx(

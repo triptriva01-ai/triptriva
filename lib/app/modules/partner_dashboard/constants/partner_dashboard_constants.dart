@@ -3,6 +3,6 @@
 abstract final class PartnerStrings {
   static const todayBookings = "Today's Bookings";
   static const allBookings = 'All Bookings';
-  static const emptyMessage = 'Currently no activities available';
+  static const emptyMessage = 'No activities yet';
   static const addManualSlot = 'Add Manual Slot';
 }

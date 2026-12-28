@@ -7,9 +7,10 @@ abstract final class ListingDetailStrings {
   static const about = 'About';
   static const viewMore = 'View more';
   static const viewLess = 'View less';
-  static const checkSlots = 'Check Slot Avaliability';
+  static const checkSlots = 'Check Slot Availability';
 
-  static String reviews(int count) => '$count reviews';
+  static String reviews(int count) =>
+      count == 1 ? '1 review' : '$count reviews';
   static String reviewTotal(int count) => '( $count )';
 
   static const filterAll = 'All';
@@ -17,7 +18,6 @@ abstract final class ListingDetailStrings {
   static const filterPositive = 'Positive';
   static const filterNegative = 'Negative';
   static const filterOld = 'Old';
-
 }
 
 abstract final class ListingDetailDurations {

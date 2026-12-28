@@ -4,41 +4,41 @@ abstract final class HomeStrings {
   static const logoLight = 'trip';
   static const logoBold = 'triva';
   static const searchHint = 'Search';
-  static const datePlaceholder = 'dd / mm /yyyy';
+  static const datePlaceholder = 'dd / mm / yyyy';
   static const priceRange = 'Price Range';
   static const bookNow = 'Book Now';
   static const viewAll = 'View all';
 
   static const mostPopular = 'Most Popular';
-  static const nearBy = 'Near By';
-  static const freshUpRooms = 'Fresh up rooms';
+  static const nearBy = 'Nearby';
+  static const freshUpRooms = 'Freshen-up rooms';
   static const newAdventure = 'New Adventure';
 
   static const categoryStay = 'Stay';
-  static const categoryHouseBoat = 'House Boat';
+  static const categoryHouseBoat = 'Houseboat';
   static const categoryAdventure = 'Adventure';
 
   static const filter = 'Filter';
-  static const calendar = 'Calender';
+  static const calendar = 'Calendar';
   static const above = 'Above';
   static const below = 'Below';
   static const rupee = '₹';
 
   static const priceOptions = [
-    '₹500 Below',
+    'Below ₹500',
     '₹500 - ₹1000',
     '₹1000 - ₹5000',
-    '₹5000 Above',
+    'Above ₹5,000',
   ];
 
   static const capacityOptions = [
     '30 person capacity',
     '20 person capacity',
     '10 person capacity',
-    'couple boat',
+    'Couple boat',
   ];
 
-  static const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat'];
+  static const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   static const months = [
     'January',
     'February',

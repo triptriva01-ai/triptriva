@@ -6,15 +6,15 @@ abstract final class BookingStrings {
   static const date = 'Date';
   static const numberOfPeople = 'Number of people';
 
-  static const checkIn = 'Check in date';
-  static const checkOut = 'Check out date';
+  static const checkIn = 'Check-in date';
+  static const checkOut = 'Check-out date';
 
   static const reserve = 'Reserve';
   static const bookNow = 'Book now';
   static const viewLess = 'View less';
 
-  static const legendFull = 'Full Filled';
-  static const legendOffer = 'offer';
+  static const legendFull = 'Fully booked';
+  static const legendOffer = 'Offer';
   static const legendSeason = 'Season';
 
   static const dayTripCharge = 'Day Trip Charge';

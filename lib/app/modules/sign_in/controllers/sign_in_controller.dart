@@ -31,9 +31,10 @@ class SignInController extends GetxController {
   final isSubmitting = false.obs;
 
   /// The "I agree to the Terms & Conditions and Privacy Policy" box. Every
-  /// way of signing in waits for it. Remembered on the phone per side
-  /// (LegalConsent), so it starts ticked for a side already agreed to.
-  late final acceptedTerms = LegalConsent.hasAccepted(side).obs;
+  /// way of signing in waits for it. Always starts unticked: a phone can be
+  /// shared, so whoever signs in agrees for themselves. The tick is still
+  /// saved (LegalConsent) so it can be recorded against the account.
+  final acceptedTerms = false.obs;
 
   void toggleTerms([bool? value]) {
     acceptedTerms.value = value ?? !acceptedTerms.value;
@@ -63,10 +64,10 @@ class SignInController extends GetxController {
 
   /// The switch on the login screen. Saved straight away: whichever side
   /// someone signs in on is where the app opens from then on.
-  /// Partners agree to different documents, so the box shows whether this
-  /// side has been agreed to.
+  /// Partners agree to different documents, so switching sides clears the
+  /// box.
   void chooseSide(AppSide value) {
-    acceptedTerms.value = LegalConsent.hasAccepted(value);
+    acceptedTerms.value = false;
     AppMode.set(value);
   }
 

@@ -4,7 +4,7 @@ abstract final class EditProfileStrings {
   static const title = 'Edit Profile';
   static const changePicture = 'Change Picture';
   static const username = 'Username';
-  static const email = 'Email I’d';
+  static const email = 'Email ID';
   static const phone = 'Phone Number';
   static const update = 'Update';
 
@@ -21,6 +21,7 @@ abstract final class EditProfileStrings {
   static const savedTitle = 'Profile updated';
   static const savedMessage = 'Your changes have been saved.';
   static const photoSavedMessage = 'Your profile photo has been updated.';
+  static const photoRemovedMessage = 'Your profile photo has been removed.';
   static const failedTitle = 'Could not save';
   static const signInRequired = 'Please sign in again to edit your profile.';
   static const nothingToSave = 'Nothing has changed.';

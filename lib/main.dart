@@ -41,7 +41,7 @@ Future<void> main() async {
 
   runApp(
     GetMaterialApp(
-      title: 'Trip Trivia',
+      title: 'TripTriva',
       debugShowCheckedModeBanner: false,
       // Green and white everywhere, including stock dialogs and pickers.
       theme: AppTheme.light,

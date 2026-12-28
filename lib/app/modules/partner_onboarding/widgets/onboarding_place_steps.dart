@@ -92,7 +92,7 @@ class LocationStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Search your location',
+          title: 'Search for your location',
           alignment: CrossAxisAlignment.start,
         ),
         Container(
@@ -170,7 +170,7 @@ class LocationStep extends StatelessWidget {
                       ),
                 const SizedBox(width: 8),
                 const Text(
-                  'Choose current location',
+                  'Use current location',
                   style: TextStyle(
                     color: PartnerPalette.black,
                     fontSize: 16,
@@ -235,7 +235,7 @@ class AddressStep extends StatelessWidget {
         PartnerTextField(hint: 'State', controller: controller.state),
         const SizedBox(height: 8),
         PartnerTextField(
-          hint: 'Pin code',
+          hint: 'PIN code',
           controller: controller.pincode,
           keyboardType: TextInputType.number,
         ),
@@ -289,8 +289,8 @@ class PlanDetailsStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Fill your plan details',
-          subtitle: 'Your can change this at anytime',
+          title: 'Fill in your plan details',
+          subtitle: 'You can change this at any time',
           alignment: CrossAxisAlignment.start,
         ),
         Obx(
@@ -343,15 +343,15 @@ class SlotsStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const OnboardingStepHeading(
-          title: 'Fill your plan details',
-          subtitle: 'Your can change this at anytime',
+          title: 'Fill in your plan details',
+          subtitle: 'You can change this at any time',
           alignment: CrossAxisAlignment.start,
         ),
         Obx(
           () => Column(
             children: [
               PartnerValueRow(
-                title: 'Slot number',
+                title: 'Number of slots',
                 caption: 'Number of slots in a day',
                 value: '${controller.slots.length}',
                 onTap: controller.addSlot,

@@ -28,7 +28,7 @@ class PartnerDashboardController extends GetxController {
   /// Bookings the partner has already checked in, by booking id.
   final confirmedIds = <String>{}.obs;
 
-  static const categories = ['All', 'House boat', 'Stay', 'Adventure'];
+  static const categories = ['All', 'Houseboat', 'Stay', 'Adventure'];
 
   /// Backend listing type for each chip after "All".
   static const _categoryTypes = ['houseboat', 'stay', 'adventure'];

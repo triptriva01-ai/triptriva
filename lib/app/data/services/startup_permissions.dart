@@ -15,13 +15,15 @@ abstract final class StartupPermissions {
 
   /// What the app uses:
   /// - location: nearby stays, and pinning a listing on the map;
-  /// - camera and photos (iOS): profile, listing and document pictures.
-  ///   Android's picker and camera need no permission, so none is asked there.
   /// - notifications: bookings, payouts and partners' new-booking alarms.
+  ///
+  /// Camera and photos are not asked here. Choosing photos uses the system
+  /// picker, which needs no permission, so asking for it would only confuse
+  /// ("I said no but can still pick photos"). The camera asks the first time
+  /// it is used, and PhotoPicker explains if it was turned off.
   static List<Permission> get _wanted => [
     Permission.notification,
     Permission.locationWhenInUse,
-    if (Platform.isIOS) ...[Permission.camera, Permission.photos],
   ];
 
   static Future<void> requestOnFirstOpen() async {

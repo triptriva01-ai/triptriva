@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class PaymentStrings {
-  static const totalAmount = 'Total amount :';
+  static const totalAmount = 'Total amount:';
   static const secureCheckout = 'Secure payment by Razorpay';
   static const secureCheckoutHint =
       'Choose UPI, card, netbanking or a wallet on the next screen.';
@@ -29,7 +29,7 @@ abstract final class PaymentStrings {
   // Success screen.
   static const success = 'SUCCESS';
   static const bookingCompleted = 'Your booking has been\ncompleted';
-  static String bookingId(String id) => 'Booking ID : $id';
+  static String bookingId(String id) => 'Booking ID: $id';
   static const copied = 'Booking ID copied';
   static const goToExplore = 'Go to Explore';
   static const goToReserve = 'Go to Reserve';

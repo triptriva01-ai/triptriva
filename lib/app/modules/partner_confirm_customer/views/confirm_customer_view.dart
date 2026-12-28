@@ -329,7 +329,7 @@ class _SuccessState extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 const Text(
-                  'Your user is ready for the adventure',
+                  'Your guest is ready for the adventure',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: PartnerPalette.black,

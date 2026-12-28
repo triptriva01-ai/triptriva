@@ -84,6 +84,13 @@ class UsersService extends GetxService {
     return User.fromJson((data as Map).cast<String, dynamic>());
   }
 
+  /// DELETE /api/users/profile/image — removes the photo. Returns the
+  /// updated user.
+  Future<User> removeAvatar() async {
+    final data = await _api.deleteRequest(ProfileEndpoints.profileImage);
+    return User.fromJson((data as Map).cast<String, dynamic>());
+  }
+
   /// POST /api/auth/email/otp — emails a code to the new address.
   /// Returns `{expiresInSeconds, resendAfterSeconds}`.
   Future<Map<String, dynamic>> requestEmailCode(String email) async {
