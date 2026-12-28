@@ -28,6 +28,7 @@ class PaymentArgs {
     this.savings = 0,
     this.bookingId,
     this.imageUrl,
+    this.finalAmount,
   });
 
   final String listingName;
@@ -42,7 +43,12 @@ class PaymentArgs {
   final String? bookingId;
   final String? imageUrl;
 
-  double get total => tripFee + platformFee + gst - couponDiscount;
+  /// What the server will charge (its `finalAmount`). The payment order is
+  /// made for this amount, so the screen must show the same figure.
+  final double? finalAmount;
+
+  double get total =>
+      finalAmount ?? tripFee + platformFee + gst - couponDiscount;
 }
 
 /// What the success screen shows.
@@ -128,7 +134,12 @@ class PaymentController extends GetxController {
         listingName: args.listingName,
         tripFee: discounted,
         originalTripFee: base != null && base > discounted ? base : null,
+        platformFee: number('bookingFee') ?? args.platformFee,
+        gst: number('gst') ?? number('serviceFeeGst') ?? args.gst,
         couponDiscount: coupon,
+        // The booking total (the server's finalAmount): what the payment
+        // order charges.
+        finalAmount: number('totalAmount') ?? args.finalAmount,
         savings: ((base ?? discounted) - discounted) + coupon,
         bookingId: id,
         imageUrl: args.imageUrl,
