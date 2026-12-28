@@ -124,7 +124,7 @@ class PartnerActivityCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: const Text(
-                  'De active',
+                  'Inactive',
                   style: TextStyle(
                     color: PartnerPalette.white,
                     fontSize: 12,

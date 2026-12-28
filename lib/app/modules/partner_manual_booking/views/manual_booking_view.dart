@@ -93,8 +93,8 @@ class ManualBookingView extends GetView<ManualBookingController> {
                     const SizedBox(height: 24),
                     const CalendarLegend(
                       entries: [
-                        (color: PartnerPalette.hairline, label: 'Full Filled'),
-                        (color: PartnerPalette.headerGreen, label: 'offer'),
+                        (color: PartnerPalette.hairline, label: 'Fully booked'),
+                        (color: PartnerPalette.headerGreen, label: 'Offer'),
                         (color: PartnerPalette.blue, label: 'Season'),
                       ],
                     ),
