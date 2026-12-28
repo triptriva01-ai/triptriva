@@ -100,14 +100,16 @@ class ListingSlot {
     return h == null || m == null ? null : h * 60 + m;
   }
 
-  /// Ends before it starts → runs overnight; starts in the evening → night.
+  /// Ends at or before it starts → guests stay the night: "Night Stay" when
+  /// it starts in the evening, else "Overnight". A same-day slot is a
+  /// "Day Trip" (or an "Evening Trip" from 5 PM).
   static String _nameFor(String? start, String? end) {
     final from = _minutes(start);
     final to = _minutes(end);
     if (from == null) return 'Session';
-    if (to != null && to <= from) return 'Overnight';
-    if (from >= 17 * 60) return 'Night Stay';
-    return 'Day Trip';
+    final evening = from >= 17 * 60;
+    if (to != null && to <= from) return evening ? 'Night Stay' : 'Overnight';
+    return evening ? 'Evening Trip' : 'Day Trip';
   }
 
   /// "11:00", "17:00" → "11 AM - 05 PM".

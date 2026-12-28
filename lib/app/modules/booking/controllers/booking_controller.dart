@@ -473,6 +473,14 @@ class BookingController extends GetxController {
           _toDouble(pricing['basePrice']) ?? basePrice.value * totalDays;
       final coupon =
           _toDouble(pricing['couponDiscount']) ?? couponDiscount.value;
+      // GST and the booking fee are added on top of the trip fee; the
+      // server's finalAmount is what Razorpay will be asked to charge.
+      final gst =
+          _toDouble(pricing['gst']) ??
+          _toDouble(pricing['serviceFeeGst']) ??
+          commissionGst.value;
+      final fee = _toDouble(pricing['bookingFee']) ?? bookingFee.value;
+      final charged = _toDouble(pricing['finalAmount']) ?? finalAmount.value;
       final bookingId = booking?['id']?.toString();
       if (bookingId == null || bookingId.isEmpty) {
         throw const ApiException(message: 'The booking could not be started.');
@@ -483,7 +491,10 @@ class BookingController extends GetxController {
           listingName: detail?.name ?? '',
           tripFee: tripFee,
           originalTripFee: originalFee > tripFee ? originalFee : null,
+          platformFee: fee,
+          gst: gst,
           couponDiscount: coupon,
+          finalAmount: charged,
           savings: (originalFee - tripFee) + coupon,
           bookingId: bookingId,
           imageUrl: (detail?.imageUrls.isNotEmpty ?? false)

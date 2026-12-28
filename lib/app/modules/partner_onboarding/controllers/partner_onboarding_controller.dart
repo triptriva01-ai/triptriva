@@ -1351,6 +1351,13 @@ class PartnerOnboardingController extends GetxController {
       // The first slot's window, as the listing's check-in/out times.
       if (slotTimes.isNotEmpty) 'checkInTime': slotTimes.first.start,
       if (slotTimes.isNotEmpty) 'checkOutTime': slotTimes.first.end,
+      // Houseboats are booked by slot (Day Trip, Overnight, Night Stay):
+      // guests pick one, and only a slot that runs overnight pays stay GST.
+      if (_backendType == 'houseboat' && slotTimes.isNotEmpty)
+        'slots': [
+          for (final slot in slotTimes)
+            {'startTime': slot.start, 'endTime': slot.end},
+        ],
     };
   }
 
