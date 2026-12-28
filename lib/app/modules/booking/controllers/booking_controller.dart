@@ -177,8 +177,21 @@ class BookingController extends GetxController {
   }
 
   /// Sold by the night with no sessions: the guest picks check-in and
-  /// check-out, and every night between is booked.
-  bool get isStay => (listing.value?.isPerNight ?? false) && slots.isEmpty;
+  /// check-out, and every night between is booked. Never a houseboat: those
+  /// are booked one date at a time, by slot.
+  bool get isStay =>
+      !isHouseboat && (listing.value?.isPerNight ?? false) && slots.isEmpty;
+
+  /// Houseboats: one date, then a slot (Day Trip, Overnight, Night Stay).
+  bool get isHouseboat =>
+      (listing.value?.type ?? '').toLowerCase() == 'houseboat';
+
+  /// The chosen date's slots have been fetched (so "no slots" is real, not
+  /// still loading).
+  final slotsLoaded = false.obs;
+
+  /// A houseboat date with nothing to book: the guest picks another date.
+  bool get noSlotsOnDate => isHouseboat && slotsLoaded.value && slots.isEmpty;
 
   void selectDate(DateTime day) {
     final checkIn = selectedDate.value;
@@ -200,6 +213,7 @@ class BookingController extends GetxController {
     checkOutDate.value = null;
     awaitingCheckOut.value = false;
     finalAmount.value = null;
+    slotsLoaded.value = false;
     loadSlots();
   }
 
@@ -285,6 +299,8 @@ class BookingController extends GetxController {
       Get.log('Slots load failed: $error');
       // Fall back to the slots the listing already advertised.
       slots.assignAll(listing.value?.slots ?? const []);
+    } finally {
+      if (selectedDate.value == date) slotsLoaded.value = true;
     }
   }
 
@@ -311,6 +327,8 @@ class BookingController extends GetxController {
 
   bool get needsDateRange {
     if (isStay) return true;
+    // A houseboat's slot already says when it ends.
+    if (isHouseboat) return false;
     final slot = selectedSlot.value;
     return slot != null && _isOvernight(slot);
   }
@@ -429,7 +447,7 @@ class BookingController extends GetxController {
   /// Stays sold by the night have no sessions to pick.
   bool get canContinue =>
       selectedDate.value != null &&
-      (selectedSlot.value != null || slots.isEmpty);
+      (selectedSlot.value != null || (slots.isEmpty && !isHouseboat));
 
   void goBack() {
     if (step.value == BookingStep.people) {

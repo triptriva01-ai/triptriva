@@ -195,7 +195,7 @@ class _SplashStage extends StatelessWidget {
                 Transform.translate(
                   offset: Offset(slide, 0),
                   child: Text(
-                    'trivia',
+                    'triva',
                     style: style.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),

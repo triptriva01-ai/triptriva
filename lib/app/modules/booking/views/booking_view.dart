@@ -297,6 +297,18 @@ class _DateAndSlotStep extends StatelessWidget {
           );
         }),
         Obx(
+          () => !controller.noSlotsOnDate
+              ? const SizedBox.shrink()
+              : const Padding(
+                  padding: EdgeInsets.only(bottom: BookingSizes.sectionGap),
+                  child: Text(
+                    BookingStrings.noSlotsOnDate,
+                    textAlign: TextAlign.center,
+                    style: BookingStyle.dateLabel,
+                  ),
+                ),
+        ),
+        Obx(
           () => controller.slots.isEmpty
               ? const SizedBox.shrink()
               : const Padding(
