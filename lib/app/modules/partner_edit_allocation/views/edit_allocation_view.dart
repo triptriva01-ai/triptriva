@@ -67,7 +67,7 @@ class EditAllocationView extends GetView<EditAllocationController> {
                     const SizedBox(height: 24),
                     const CalendarLegend(
                       entries: [
-                        (color: PartnerPalette.hairline, label: 'Full Filled'),
+                        (color: PartnerPalette.hairline, label: 'Fully booked'),
                         (color: PartnerPalette.danger, label: 'Closed'),
                         (color: PartnerPalette.headerGreen, label: 'Open'),
                       ],

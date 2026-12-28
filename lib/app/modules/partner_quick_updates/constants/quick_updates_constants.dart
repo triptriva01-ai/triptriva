@@ -3,5 +3,5 @@
 abstract final class QuickUpdatesStrings {
   static const pricesAndDiscount = 'Prices & Discounts';
   static const slotAllocation = 'Slot Allocation';
-  static const emptyMessage = 'Currently no activities available';
+  static const emptyMessage = 'No activities yet';
 }

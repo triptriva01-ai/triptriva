@@ -17,7 +17,7 @@ class PartnerNotificationsView extends GetView<PartnerNotificationsController> {
         child: Column(
           children: [
             const SizedBox(height: 12),
-            PartnerPageHeader(title: 'Notification', onBack: controller.goBack),
+            PartnerPageHeader(title: 'Notifications', onBack: controller.goBack),
             const SizedBox(height: 30),
             Obx(
               () => Row(

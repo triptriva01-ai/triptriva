@@ -36,7 +36,7 @@ class EditListingController extends GetxController {
 
   static const types = [
     ('stay', 'Stay'),
-    ('houseboat', 'House Boat'),
+    ('houseboat', 'Houseboat'),
     ('adventure', 'Adventure'),
   ];
 

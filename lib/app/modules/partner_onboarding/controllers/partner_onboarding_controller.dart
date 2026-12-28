@@ -719,7 +719,11 @@ class PartnerOnboardingController extends GetxController {
           (start: '${slot['start'] ?? ''}', end: '${slot['end'] ?? ''}'),
       ]);
     }
-    selectedFacilities.assignAll(strings('facilities'));
+    // Drafts saved before the facility names were corrected.
+    const renamed = {'Wifi': 'Wi-Fi', 'Air condition': 'Air conditioning'};
+    selectedFacilities.assignAll(
+      strings('facilities').map((name) => renamed[name] ?? name),
+    );
     // Picked photos sit in a temp folder the OS may have cleared since.
     photoPaths.assignAll(
       strings('photos').where((path) => File(path).existsSync()),

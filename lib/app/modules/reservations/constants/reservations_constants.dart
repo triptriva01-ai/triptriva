@@ -6,7 +6,7 @@ abstract final class ReservationsStrings {
   static const tabAll = 'All';
   static const tabBooked = 'Booked';
   static const tabCompleted = 'Completed';
-  static const bookingIdPrefix = 'Booking ID : ';
+  static const bookingIdPrefix = 'Booking ID: ';
   static const emptyMessage = 'No bookings to show yet.';
   static const offlineNotice =
       "You're offline. Showing your reservations as of the last time you "

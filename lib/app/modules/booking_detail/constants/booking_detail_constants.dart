@@ -5,7 +5,7 @@ abstract final class BookingDetailStrings {
   static const statusCompleted = 'Completed';
   static const subtitle = 'Booking complete! Get ready for the big day.';
   static const reminder = 'Reminder';
-  static const bookingIdPrefix = 'Booking ID : ';
+  static const bookingIdPrefix = 'Booking ID: ';
   static const copy = 'Copy';
   static const copied = 'Booking ID copied';
 

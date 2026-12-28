@@ -191,11 +191,11 @@ class FacilitiesStep extends StatelessWidget {
   final PartnerOnboardingController controller;
 
   static const _icons = {
-    'Wifi': Icons.wifi,
+    'Wi-Fi': Icons.wifi,
     'TV': Icons.tv,
     'Parking space': Icons.local_parking,
     'Gym': Icons.fitness_center,
-    'Air condition': Icons.ac_unit,
+    'Air conditioning': Icons.ac_unit,
     'Breakfast': Icons.free_breakfast,
     'Meal': Icons.restaurant,
     'Dinner': Icons.dinner_dining,
