@@ -111,7 +111,11 @@ class _Form extends StatelessWidget {
           ),
         ),
         Obx(
-          () => controller.type.value != 'houseboat'
+          // With slots, each slot decides its own GST; the switch is only
+          // for houseboats booked as a whole day.
+          () =>
+              controller.type.value != 'houseboat' ||
+                  controller.slots.isNotEmpty
               ? const SizedBox.shrink()
               : SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -195,6 +199,12 @@ class _Form extends StatelessWidget {
           ),
         ),
 
+        Obx(
+          () => controller.type.value != 'houseboat'
+              ? const SizedBox.shrink()
+              : _SlotsEditor(controller: controller),
+        ),
+
         const _Section(EditListingStrings.priceAndTimes),
         _PriceField(controller: controller.price),
         const SizedBox(height: 12),
@@ -273,6 +283,95 @@ class _Form extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Houseboat slots: Day Trip, Overnight, Night Stay — what guests pick from.
+class _SlotsEditor extends StatelessWidget {
+  const _SlotsEditor({required this.controller});
+
+  final EditListingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final slots = controller.slots;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _Section(EditListingStrings.slots),
+        const Text(
+          EditListingStrings.slotsHint,
+          style: PartnerStyle.rowCaption,
+        ),
+        const SizedBox(height: 12),
+        for (var i = 0; i < slots.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _SlotRow(
+              name: EditListingController.slotName(slots[i]),
+              range: EditListingController.slotRange(slots[i]),
+              onEdit: () => controller.editSlot(i),
+              onRemove: () => controller.removeSlot(i),
+            ),
+          ),
+        if (slots.length < EditListingController.maxSlots)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: controller.addSlot,
+              icon: const Icon(Icons.add),
+              label: const Text(EditListingStrings.addSlot),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SlotRow extends StatelessWidget {
+  const _SlotRow({
+    required this.name,
+    required this.range,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  final String name;
+  final String range;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '$name, $range',
+      child: InkWell(
+        onTap: onEdit,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          padding: const EdgeInsets.only(left: 20, right: 4),
+          decoration: PartnerDecoration.field(),
+          child: Row(
+            children: [
+              Text(name, style: PartnerStyle.fieldValue),
+              Container(
+                width: 1,
+                height: 24,
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                color: PartnerPalette.muted,
+              ),
+              Expanded(child: Text(range, style: PartnerStyle.fieldValue)),
+              IconButton(
+                tooltip: EditListingStrings.removeSlot,
+                onPressed: onRemove,
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -751,6 +850,13 @@ abstract final class EditListingStrings {
   static const beds = 'Beds';
   static const bathrooms = 'Bathrooms';
   static const facilities = 'Facilities';
+  static const slots = 'Slots';
+  static const slotsHint =
+      'Guests pick one of these when they book. A slot that ends the next '
+      'morning (Overnight, Night Stay) is taxed as a stay; a Day Trip is not. '
+      'Tap a slot to change its times.';
+  static const addSlot = 'Add slot';
+  static const removeSlot = 'Remove slot';
   static const priceAndTimes = 'Price and timing';
   static const basePrice = 'Base price';
   static const checkIn = 'Check-in';

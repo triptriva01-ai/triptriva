@@ -4,6 +4,7 @@ import '../../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/listing_detail.dart';
 import '../../../data/models/partner_activity.dart';
 import '../../../data/providers/api_exception.dart';
 import '../../../data/services/media_service.dart';
@@ -68,6 +69,15 @@ class EditListingController extends GetxController {
   final checkIn = RxnString();
   final checkOut = RxnString();
 
+  /// Houseboats: the slots guests pick from ("HH:mm", 24-hour). A slot that
+  /// ends at or before it starts runs overnight and pays stay GST; a day
+  /// slot pays GST on the commission only.
+  final slots = <({String start, String end})>[].obs;
+  late final String _initialSlots;
+
+  /// Most slots a listing can have (the server's limit).
+  static const maxSlots = 6;
+
   /// flexible / moderate (or an older listing's "strict", kept unless changed).
   final policy = RxnString();
 
@@ -86,6 +96,7 @@ class EditListingController extends GetxController {
         ? args
         : const PartnerActivity(id: '', name: '');
     _load(listing.raw);
+    _initialSlots = _slotsJson;
     _initial = jsonEncode(_payload(_savedUrls()));
   }
 
@@ -128,6 +139,17 @@ class EditListingController extends GetxController {
 
     final amenities = strings('amenities');
     facilities.assignAll(amenities);
+
+    final savedSlots = d['slots'];
+    slots.assignAll([
+      if (savedSlots is List)
+        for (final slot in savedSlots.whereType<Map>())
+          if (slot['startTime'] is String && slot['endTime'] is String)
+            (
+              start: slot['startTime'] as String,
+              end: slot['endTime'] as String,
+            ),
+    ]);
     facilityChoices = {
       ...PartnerOnboardingController.essentialFacilities,
       ...PartnerOnboardingController.foodFacilities,
@@ -271,7 +293,87 @@ class EditListingController extends GetxController {
     'checkInTime': ?checkIn.value,
     'checkOutTime': ?checkOut.value,
     'cancellationPolicy': ?policy.value,
+    // Sent only when changed: saving them updates every open date.
+    if (type.value == 'houseboat' && _slotsJson != _initialSlots)
+      'slots': [
+        for (final slot in slots)
+          {'startTime': slot.start, 'endTime': slot.end},
+      ],
   };
+
+  String get _slotsJson => jsonEncode([
+    for (final slot in slots) [slot.start, slot.end],
+  ]);
+
+  // ── Slots ───────────────────────────────────────────────────────────
+
+  /// "Day Trip", "Overnight", "Night Stay" — the name guests see.
+  static String slotName(({String start, String end}) slot) =>
+      ListingSlotNames.forTimes(slot.start, slot.end);
+
+  static String slotRange(({String start, String end}) slot) =>
+      ListingSlot.formatRange(slot.start, slot.end);
+
+  Future<void> addSlot() async {
+    if (slots.length >= maxSlots) {
+      _snack('Too many slots', 'A listing can have up to $maxSlots slots.');
+      return;
+    }
+    final slot = await _askSlot(null);
+    if (slot != null) slots.add(slot);
+  }
+
+  Future<void> editSlot(int index) async {
+    final slot = await _askSlot(slots[index], skip: index);
+    if (slot != null) slots[index] = slot;
+  }
+
+  void removeSlot(int index) => slots.removeAt(index);
+
+  /// Start time, then end time. An end at or before the start means the
+  /// slot ends the next morning.
+  Future<({String start, String end})?> _askSlot(
+    ({String start, String end})? current, {
+    int? skip,
+  }) async {
+    final start = await _pickClock(current?.start ?? '11:00', 'Slot starts at');
+    if (start == null) return null;
+    final end = await _pickClock(current?.end ?? '17:00', 'Slot ends at');
+    if (end == null) return null;
+    if (start == end) {
+      _snack(
+        'Check the times',
+        'A slot can\'t start and end at the same time.',
+      );
+      return null;
+    }
+    final duplicate = [
+      for (var i = 0; i < slots.length; i++)
+        if (i != skip) slots[i],
+    ].any((s) => s.start == start && s.end == end);
+    if (duplicate) {
+      _snack('Already added', 'You already have a slot with these times.');
+      return null;
+    }
+    return (start: start, end: end);
+  }
+
+  Future<String?> _pickClock(String initial, String help) async {
+    final context = Get.context;
+    if (context == null) return null;
+    final parts = initial.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      helpText: help,
+      initialTime: TimeOfDay(
+        hour: int.tryParse(parts.first) ?? 12,
+        minute: parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0,
+      ),
+    );
+    if (picked == null) return null;
+    return '${picked.hour.toString().padLeft(2, '0')}:'
+        '${picked.minute.toString().padLeft(2, '0')}';
+  }
 
   bool get hasChanges =>
       photos.any((photo) => photo.path != null) ||
